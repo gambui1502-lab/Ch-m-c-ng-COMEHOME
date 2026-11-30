@@ -1655,7 +1655,7 @@ body.locked #lock { display: flex; }
     <p id="lm" style="color: var(--ck); font-size: 13px; margin: 0; text-align: center; min-height: 18px; font-weight: 600;"></p>
     <div style="text-align: center; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--bd);">
       <button type="button" id="btn-reset-admin-pin" style="background: none; border: none; color: var(--pr); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 4px 8px;">
-        🔑 Quên mã Quản trị? Bấm vào đây để đặt lại (hoặc gõ 888888)
+        🔑 Quên mã Quản trị? Bấm vào đây để đặt lại
       </button>
     </div>
   </div>
@@ -2123,7 +2123,7 @@ const countW = T => T.reduce((a, t) => a + t.groups.reduce((b, g) => b + g.w.len
 
 const MASTER_ADMIN_KEY = 'dd_master_admin_session';
 const MASTER_PIN_KEY = 'dd_master_admin_pin';
-const EMERGENCY_MASTER_PIN = '888888';
+const EMERGENCY_MASTER_PIN_HASH = '7uepd99yzt';
 
 const DEFAULT_LOGICAL_PINS = {
   admin: '9999',
@@ -2244,8 +2244,8 @@ function tryLogin() {
   const masterPin = localStorage.getItem(MASTER_PIN_KEY);
   const curAdminHash = masterPin || (S && S.auth && S.auth.admin) || '';
 
-  // 1. Emergency PIN '888888' OR Master Admin PIN check (promotes to Admin even if a team was selected):
-  const isEmergency = (p === EMERGENCY_MASTER_PIN);
+  // 1. Emergency PIN OR Master Admin PIN check (promotes to Admin even if a team was selected):
+  const isEmergency = (hp(p) === EMERGENCY_MASTER_PIN_HASH);
   const isAdminPinMatch = (curAdminHash && (hp(p) === curAdminHash || (masterPin && hp(p) === masterPin) || (S.auth && hp(p) === S.auth.admin))) || (!curAdminHash && (p === DEFAULT_LOGICAL_PINS.admin || p === '9999'));
   const isNoPinAdmin = (!curAdminHash && (r === 'admin' || !p));
 
@@ -2271,7 +2271,7 @@ function tryLogin() {
     tab = 'sum';
     seed();
     render();
-    showToast(isEmergency ? 'Đã vào toàn quyền bằng mã cứu hộ 888888' : 'Đăng nhập Quản trị viên thành công', 'success');
+    showToast(isEmergency ? 'Đã vào toàn quyền bằng mã cứu hộ' : 'Đăng nhập Quản trị viên thành công', 'success');
     return;
   }
 
@@ -2282,7 +2282,7 @@ function tryLogin() {
     if (r === 'view') {
       $('#lm').textContent = 'Tài khoản Quản trị xem chưa được đặt mã. Hãy liên hệ quản trị.';
     } else if (r === 'admin') {
-      $('#lm').innerHTML = 'Sai mã PIN Quản trị. Nếu quên, bạn hãy gõ mã cứu hộ: <b style="color:var(--pr); font-size:14px;">888888</b>';
+      $('#lm').textContent = 'Sai mã PIN Quản trị. Vui lòng kiểm tra lại.';
     } else {
       $('#lm').textContent = 'Tổ này chưa được đặt mã PIN. Hãy liên hệ quản trị.';
     }
@@ -2309,7 +2309,7 @@ function tryLogin() {
     showToast('Đăng nhập thành công', 'success');
   } else {
     if (r === 'admin') {
-      $('#lm').innerHTML = 'Sai mã PIN Quản trị. Bạn có thể dùng mã cứu hộ: <b style="color:var(--pr); font-size:14px;">888888</b>';
+      $('#lm').textContent = 'Sai mã PIN Quản trị. Vui lòng kiểm tra lại.';
     } else {
       $('#lm').textContent = 'Sai mã PIN. Vui lòng kiểm tra lại.';
     }
@@ -2321,6 +2321,7 @@ function tryLogin() {
 }
 
 function save() {
+  if (isView()) return;
   try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
   push();
 }
@@ -2394,9 +2395,8 @@ function showPinListDialog() {
       
       <div style="margin-bottom: 12px; background: rgba(59,130,246,0.06); padding: 10px; border-radius: 8px; border: 1px solid rgba(59,130,246,0.2);">
         <div style="font-weight: 700; color: var(--pr); margin-bottom: 6px;">👑 TÀI KHOẢN QUẢN TRỊ</div>
-        <div style="display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed rgba(59,130,246,0.15);"><span>Quản trị viên (Toàn quyền 2 xưởng &amp; VP):</span><b style="font-family: monospace; color: var(--pr); font-size: 14px;">9999</b></div>
-        <div style="display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed rgba(59,130,246,0.15);"><span>Quản trị xem (Chỉ xem &amp; xuất file Excel):</span><b style="font-family: monospace; font-size: 14px;">6666</b></div>
-        <div style="display: flex; justify-content: space-between; padding: 3px 0; font-size: 11px; color: var(--mu);"><span>Mã cứu hộ khẩn cấp:</span><b style="font-family: monospace; color: var(--pr);">888888</b></div>
+        <div style="display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed rgba(59,130,246,0.15);"><span>Quản trị viên (Toàn quyền 2 xưởng &amp; VP):</span><b style="font-family: monospace; color: var(--pr); font-size: 12px;">Đã ẩn (theo mã đã đặt)</b></div>
+        <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>Quản trị xem (Chỉ xem &amp; xuất file Excel):</span><b style="font-family: monospace; font-size: 12px;">Đã ẩn (theo mã đã đặt)</b></div>
       </div>
 
       <div style="margin-bottom: 12px; background: rgba(16,185,129,0.06); padding: 10px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.2);">
@@ -2864,7 +2864,7 @@ function flat() {
 }
 
 function push() {
-  if (!FB) return;
+  if (!FB || isView()) return;
   const cur = flat(), up = {};
   for (const k in cur) if (cur[k] !== prev[k]) up[k] = JSON.parse(cur[k]);
   for (const k in prev) if (!(k in cur)) up[k] = null;
@@ -3382,7 +3382,7 @@ function render() {
   }
 
   if (role && role !== 'admin' && role !== 'view' && !S.teams.some(t => t.id == role)) role = null;
-  if (role === 'view' && !S.auth.view) role = null;
+  if (role === 'view' && !S.auth.view && !DEFAULT_LOGICAL_PINS.view) role = null;
   document.body.classList.toggle('locked', !role);
 
   if (!role) {
@@ -3419,7 +3419,7 @@ function render() {
 
   if (adm) {
     const v = $('#vps');
-    if (v) v.textContent = (S.auth && S.auth.view) ? '✔ Đã đặt mã riêng' : '✔ Mã mặc định: 6666';
+    if (v) v.textContent = (S.auth && S.auth.view) ? '✔ Đã đặt mã riêng' : '✔ Đang dùng mã mặc định (đã ẩn)';
   }
 
   $('#who-t').textContent = adm ? 'Quản trị viên' : vw ? 'Quản trị xem' : (S.teams.find(t => t.id == role) || {}).name;
@@ -3621,9 +3621,9 @@ function render() {
 
   mainEl.innerHTML = mainHTML;
 
-  // View mode restrictions
+  // View mode restrictions (strictly read-only, allow search/filter & date navigation)
   if (vw) {
-    mainEl.querySelectorAll('input:not(#drg):not(#dfrom):not(#dto):not(.xi):not(.pi), select:not(#drg):not(.pi), textarea').forEach(i => i.disabled = true);
+    mainEl.querySelectorAll('input:not(#drg):not(#dfrom):not(#dto):not(#quick-emp-search):not(#pfrom):not(#pto):not(.xi):not(.pi), select:not(#drg):not(#prg):not(#ptm):not(#pmt):not(.pi), textarea').forEach(i => i.disabled = true);
     mainEl.querySelectorAll('button[data-act]').forEach(i => i.disabled = true);
   }
   if (lkd) {
@@ -5093,7 +5093,7 @@ document.addEventListener('click', e => {
     if ($('#lr')) $('#lr').value = tid;
     const selBadge = $('#login-selected-badge');
     if (selBadge) selBadge.textContent = `Đã chọn: ${tname}`;
-    const defP = (tid === 'admin' || tid === 'view') ? getDefaultPin(UK, tid) : getDefaultPin(UK, tid);
+    const defP = (tid === 'admin' || tid === 'view') ? '' : getDefaultPin(UK, tid);
     const hintP = defP ? ` (Mặc định: ${defP})` : '';
     if ($('#lp')) {
       $('#lp').placeholder = `Nhập mã PIN của ${tname}${hintP}...`;
@@ -5116,14 +5116,14 @@ document.addEventListener('click', e => {
           <button type="button" class="login-team-btn active" data-tid="admin" data-tname="Quản trị viên" style="grid-column: span 2;">
             <div>
               <div style="font-weight: 700;">👑 Quản trị toàn quyền</div>
-              <div style="font-size: 11px; color: var(--mu);">1 mã PIN duy nhất cho cả 2 Xưởng &amp; VP (Mặc định: 9999)</div>
+              <div style="font-size: 11px; color: var(--mu);">1 mã PIN duy nhất cho cả 2 Xưởng &amp; VP</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
           <button type="button" class="login-team-btn" data-tid="view" data-tname="Quản trị xem" style="grid-column: span 2;">
             <div>
               <div style="font-weight: 700;">👁 Quản trị xem</div>
-              <div style="font-size: 11px; color: var(--mu);">Chỉ xem và xuất báo cáo Excel (Mặc định: 6666)</div>
+              <div style="font-size: 11px; color: var(--mu);">Chỉ xem dữ liệu &amp; xuất báo cáo Excel (nhiều người xem cùng lúc)</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
@@ -5133,7 +5133,7 @@ document.addEventListener('click', e => {
       const selBadge = $('#login-selected-badge');
       if (selBadge) selBadge.textContent = 'Quản trị viên';
       if ($('#lp')) {
-        $('#lp').placeholder = 'Nhập mã PIN Quản trị (Mặc định: 9999)...';
+        $('#lp').placeholder = 'Nhập mã PIN Quản trị...';
         $('#lp').focus();
       }
       return;
@@ -5150,11 +5150,12 @@ document.addEventListener('click', e => {
   }
 
   if (e.target && (e.target.id === 'btn-reset-admin-pin' || e.target.closest('#btn-reset-admin-pin'))) {
-    showPrompt('Cứu hộ mã Quản trị', 'Nhập mã cứu hộ (888888) hoặc nhập trực tiếp mã PIN Quản trị mới cần đặt:', '', val => {
+    showPrompt('Cứu hộ mã Quản trị', 'Nhập mã cứu hộ hoặc nhập trực tiếp mã PIN Quản trị mới cần đặt:', '', val => {
       val = (val || '').trim();
       if (!val) return;
-      if (val === EMERGENCY_MASTER_PIN || val.length >= 4) {
-        const newPin = (val === EMERGENCY_MASTER_PIN) ? '' : val;
+      const isEmergVal = (hp(val) === EMERGENCY_MASTER_PIN_HASH);
+      if (isEmergVal || val.length >= 4) {
+        const newPin = isEmergVal ? '' : val;
         if (!newPin) {
           showPrompt('Đặt mã PIN Quản trị mới', 'Nhập mã PIN Quản trị mới bạn muốn đặt (tối thiểu 4 số):', '', np => {
             np = (np || '').trim();
@@ -5165,7 +5166,7 @@ document.addEventListener('click', e => {
           setNewAdminPin(newPin);
         }
       } else {
-        showToast('Mã không hợp lệ. Vui lòng nhập 888888 hoặc mã mới >= 4 ký tự', 'error');
+        showToast('Mã không hợp lệ. Vui lòng nhập mã cứu hộ hoặc mã mới >= 4 ký tự', 'error');
       }
     });
     return;
