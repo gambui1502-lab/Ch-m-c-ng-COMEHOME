@@ -1897,8 +1897,13 @@ const TEAMS_X3 = [
 
 const TEAMS_VP = [
   {id:'adt',name:'Văn phòng ADT',groups:[
-    {n:'Giờ hành chính',t:'CT',w:''},
-    {n:'Làm theo xưởng (tăng ca xưởng)',t:'CT',w:''}
+    {n:'Phòng Cung Ứng',t:'CT',w:'Đinh Công Trường An,Nguyễn Thanh Nhanh,Phan Thị Ngọc Quyên,Võ Thị Thuỳ Dung,Châu Thị Thanh Thảo,Phan Thị Kim Ngân,Lê Hồng Kháng,Huỳnh Thị Thanh Tuyền,Phạm Kim Ngân,Nguyễn Hoàng Long,Lâm Thị Mộng Hoài'},
+    {n:'Kế Toán - Kho',t:'CT',w:'Nguyễn Thị Cẩm Tú,Chế Thị Thanh Thảo,Hà Thị Cẩm Nhanh,Hà Thị Thuý An,Trần Thị Kiêm Yến'},
+    {n:'Phòng Sản Xuất',t:'CT',w:'Trần Hoàng Em,Trần Văn Hùng,Bùi Minh Điền,Nguyễn Thị Kiều Trang'},
+    {n:'Team QA + QC + GoNoGo',t:'CT',w:'Trần Nhựt Duy,Lâm Thị Mộng Cầm,Vũ Thái Hưng,Bùi Vĩnh Phú,Trần Tuấn Vũ,Nguyễn Thị Ánh Huyền,Trần Yến Linh,Nguyễn Văn Thông,Trần Duy Thanh,Nguyễn Tuấn Kiệt,Trần Tín Nghĩa'},
+    {n:'Phòng Nhân Sự',t:'CT',w:'Cao Thị Trúc Linh,Chế Thị Mai Hiếu,Huỳnh Thị Như Hằng,Lê Thị Thanh Thuý,Huỳnh Văn Tài'},
+    {n:'Shipping',t:'CT',w:'Lê Thị Trang Thư'},
+    {n:'Bảo Trì',t:'CT',w:'Nguyễn Văn Ngân,Nguyễn Quốc Dinh'}
   ]},
   {id:'ch',name:'Văn phòng CH',groups:[
     {n:'Giờ hành chính',t:'CT',w:''},
@@ -2159,6 +2164,23 @@ function load() {
   if (!S.rules) S.rules = DEFAULT_COMPANY_RULES;
   cleanNovemberQuitWorkers();
   ensureX1CatTiaGroups();
+  ensureVpAdtList();
+}
+
+function ensureVpAdtList() {
+  if (UK !== 'vp' || !S || !S.teams) return false;
+  if (!S.xt) S.xt = {};
+  if (S.xt['vp_adt_v1']) return false;
+  const defAdt = defTeams().find(t => t.id === 'adt');
+  if (!defAdt) return false;
+  const idx = S.teams.findIndex(t => t.id === 'adt');
+  if (idx >= 0) {
+    S.teams[idx].groups = defAdt.groups;
+  } else {
+    S.teams.unshift(defAdt);
+  }
+  S.xt['vp_adt_v1'] = 1;
+  return true;
 }
 
 function ensureX1CatTiaGroups() {
@@ -2191,19 +2213,23 @@ function ensureX1CatTiaGroups() {
 
 function initRole() {
   try {
+    const masterPin = localStorage.getItem(MASTER_PIN_KEY);
+    const adminHash = (S && S.auth && S.auth.admin) || masterPin || '';
     if (sessionStorage.getItem(MASTER_ADMIN_KEY) === 'admin') {
-      role = 'admin';
-      return;
+      if (!adminHash || masterPin === adminHash) {
+        role = 'admin';
+        return;
+      }
+      sessionStorage.removeItem(MASTER_ADMIN_KEY);
     }
     role = sessionStorage.getItem(U.rk);
     if (!role) {
       const savedRole = localStorage.getItem(U.rk + '_saved');
       const savedPin = localStorage.getItem(U.rk + '_saved_pin');
       if (savedRole) {
-        const masterPin = localStorage.getItem(MASTER_PIN_KEY);
         const defPin = (savedRole === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, savedRole);
-        const want = savedRole == 'admin' ? (masterPin || S.auth.admin || hp(DEFAULT_LOGICAL_PINS.admin)) : savedRole == 'view' ? (S.auth.view || hp(defPin)) : (S.auth.teams[savedRole] || (defPin ? hp(defPin) : ''));
-        if ((savedRole == 'admin' && !want) || (want && savedPin == want)) {
+        const want = savedRole == 'admin' ? (adminHash || hp(DEFAULT_LOGICAL_PINS.admin)) : savedRole == 'view' ? (S.auth.view || hp(defPin)) : (S.auth.teams[savedRole] || (defPin ? hp(defPin) : ''));
+        if (want && savedPin == want) {
           role = savedRole;
           sessionStorage.setItem(U.rk, role);
         }
@@ -2213,8 +2239,6 @@ function initRole() {
   const defRolePin = role ? ((role === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, role)) : '';
   const hasRoleAuth = role === 'admin' || (role === 'view' && (S.auth.view || defRolePin)) || (role && role !== 'view' && S.teams.some(t => t.id == role) && (S.auth.teams[role] || defRolePin));
   if (!hasRoleAuth) role = null;
-  const masterPin = localStorage.getItem(MASTER_PIN_KEY);
-  if (!S.auth.admin && !masterPin && !role) role = 'admin';
 }
 
 function showLock() {
@@ -2257,13 +2281,8 @@ function setNewAdminPin(np) {
     sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
   } catch(e) {}
   if (S && S.auth) S.auth.admin = hashed;
-  if (FB) {
-    ['x1', 'cc', 'vp'].forEach(rt => {
-      FB.ref(rt + '/auth/admin').set(hashed).catch(() => {});
-    });
-  }
-  save();
   role = 'admin';
+  save();
   tab = 'sum';
   render();
   showToast('Đã đặt lại mã PIN Quản trị thành công và tự động đăng nhập!', 'success');
@@ -2274,14 +2293,13 @@ function tryLogin() {
   const r = $('#lr') ? $('#lr').value : 'admin';
   const p = $('#lp') ? $('#lp').value.trim() : '';
   const masterPin = localStorage.getItem(MASTER_PIN_KEY);
-  const curAdminHash = masterPin || (S && S.auth && S.auth.admin) || '';
+  const curAdminHash = (S && S.auth && S.auth.admin) || masterPin || '';
 
-  // 1. Emergency PIN OR Master Admin PIN check (promotes to Admin even if a team was selected):
+  // 1. Emergency PIN OR Master Admin PIN check (requires explicit valid PIN):
   const isEmergency = (hp(p) === EMERGENCY_MASTER_PIN_HASH);
-  const isAdminPinMatch = (curAdminHash && (hp(p) === curAdminHash || (masterPin && hp(p) === masterPin) || (S.auth && hp(p) === S.auth.admin))) || (!curAdminHash && (p === DEFAULT_LOGICAL_PINS.admin || p === '9999'));
-  const isNoPinAdmin = (!curAdminHash && (r === 'admin' || !p));
+  const isAdminPinMatch = !!p && (curAdminHash ? (hp(p) === curAdminHash) : (p === DEFAULT_LOGICAL_PINS.admin));
 
-  if (isEmergency || isAdminPinMatch || isNoPinAdmin) {
+  if (isEmergency || isAdminPinMatch) {
     role = 'admin';
     try {
       sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
@@ -2949,7 +2967,7 @@ function applyRemote(v) {
   S.auth = { admin: vAuth.admin || '', view: vAuth.view || '', teams: vAuth.teams || {} };
   try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
   prev = flat();
-  if (ensureX1CatTiaGroups()) {
+  if (ensureX1CatTiaGroups() || ensureVpAdtList()) {
     try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
     if (!isView() && FB) setTimeout(push, 0);
   }
@@ -5189,23 +5207,17 @@ document.addEventListener('click', e => {
   }
 
   if (e.target && (e.target.id === 'btn-reset-admin-pin' || e.target.closest('#btn-reset-admin-pin'))) {
-    showPrompt('Cứu hộ mã Quản trị', 'Nhập mã cứu hộ hoặc nhập trực tiếp mã PIN Quản trị mới cần đặt:', '', val => {
+    showPrompt('Cứu hộ mã Quản trị', 'Nhập mã cứu hộ bí mật để đặt lại mã PIN Quản trị:', '', val => {
       val = (val || '').trim();
       if (!val) return;
-      const isEmergVal = (hp(val) === EMERGENCY_MASTER_PIN_HASH);
-      if (isEmergVal || val.length >= 4) {
-        const newPin = isEmergVal ? '' : val;
-        if (!newPin) {
-          showPrompt('Đặt mã PIN Quản trị mới', 'Nhập mã PIN Quản trị mới bạn muốn đặt (tối thiểu 4 số):', '', np => {
-            np = (np || '').trim();
-            if (!np || np.length < 4) { showToast('Mã PIN phải từ 4 số trở lên', 'error'); return; }
-            setNewAdminPin(np);
-          });
-        } else {
-          setNewAdminPin(newPin);
-        }
+      if (hp(val) === EMERGENCY_MASTER_PIN_HASH) {
+        showPrompt('Đặt mã PIN Quản trị mới', 'Nhập mã PIN Quản trị mới bạn muốn đặt (tối thiểu 4 số):', '', np => {
+          np = (np || '').trim();
+          if (!np || np.length < 4) { showToast('Mã PIN phải từ 4 số trở lên', 'error'); return; }
+          setNewAdminPin(np);
+        });
       } else {
-        showToast('Mã không hợp lệ. Vui lòng nhập mã cứu hộ hoặc mã mới >= 4 ký tự', 'error');
+        showToast('Mã cứu hộ không đúng!', 'error');
       }
     });
     return;
