@@ -3371,6 +3371,8 @@ function teamHTML(t) {
 /* ==========================================================================
    RENDER DISPATCHER
    ========================================================================== */
+let _lastRenderKey = '';
+
 function render() {
   if (connecting) {
     document.body.classList.add('locked');
@@ -3581,16 +3583,93 @@ function render() {
     mainHTML = sumHTML();
   }
 
-  $('#main').innerHTML = mainHTML;
+  const renderKey = `${UK}|${tab}|${date}`;
+  const sameContext = _lastRenderKey === renderKey;
+  _lastRenderKey = renderKey;
+
+  const mainEl = $('#main');
+  const winScrollX = window.scrollX || document.documentElement.scrollLeft || 0;
+  const winScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  const wrapScrolls = sameContext
+    ? Array.from(mainEl.querySelectorAll('.table-scroll-wrap')).map(el => ({ top: el.scrollTop, left: el.scrollLeft }))
+    : [];
+  const prevSearchEl = sameContext ? $('#quick-emp-search') : null;
+  const prevSearchVal = prevSearchEl ? prevSearchEl.value : '';
+  const prevSearchFocused = sameContext && prevSearchEl && document.activeElement === prevSearchEl;
+  const prevSearchSel = prevSearchFocused ? [prevSearchEl.selectionStart, prevSearchEl.selectionEnd] : null;
+
+  let focusSel = null;
+  if (sameContext && document.activeElement && mainEl.contains(document.activeElement) && !prevSearchFocused) {
+    const ae = document.activeElement;
+    if (ae.dataset && ae.dataset.id) {
+      if (ae.dataset.k) focusSel = `[data-id="${CSS.escape(ae.dataset.id)}"][data-k="${CSS.escape(ae.dataset.k)}"][data-v="${CSS.escape(ae.dataset.v || '')}"]`;
+      else if (ae.dataset.tf) focusSel = `[data-id="${CSS.escape(ae.dataset.id)}"][data-tf="${CSS.escape(ae.dataset.tf)}"]`;
+      else if (ae.dataset.f) focusSel = `[data-id="${CSS.escape(ae.dataset.id)}"][data-f="${CSS.escape(ae.dataset.f)}"]`;
+      else if (ae.dataset.ht) focusSel = `[data-id="${CSS.escape(ae.dataset.id)}"][data-ht]`;
+      else if (ae.dataset.qt) focusSel = `[data-id="${CSS.escape(ae.dataset.id)}"][data-qt]`;
+      else if (ae.dataset.mv) focusSel = `[data-id="${CSS.escape(ae.dataset.id)}"][data-mv]`;
+    } else if (ae.dataset && ae.dataset.sn !== undefined) {
+      focusSel = `[data-sn="${CSS.escape(ae.dataset.sn)}"]`;
+    } else if (ae.dataset && ae.dataset.cnt !== undefined) {
+      focusSel = `[data-cnt="${CSS.escape(ae.dataset.cnt)}"]`;
+    }
+  }
+
+  if (!sameContext) {
+    window.activeTeamFilter = 'all';
+  }
+
+  mainEl.innerHTML = mainHTML;
 
   // View mode restrictions
   if (vw) {
-    $('#main').querySelectorAll('input:not(#drg):not(#dfrom):not(#dto):not(.xi):not(.pi), select:not(#drg):not(.pi), textarea').forEach(i => i.disabled = true);
-    $('#main').querySelectorAll('button[data-act]').forEach(i => i.disabled = true);
+    mainEl.querySelectorAll('input:not(#drg):not(#dfrom):not(#dto):not(.xi):not(.pi), select:not(#drg):not(.pi), textarea').forEach(i => i.disabled = true);
+    mainEl.querySelectorAll('button[data-act]').forEach(i => i.disabled = true);
   }
   if (lkd) {
-    $('#main').querySelectorAll('input:not(.xi):not(.pi)').forEach(i => i.disabled = true);
-    if (!adm) $('#main').querySelectorAll('button[data-act]').forEach(i => i.disabled = true);
+    mainEl.querySelectorAll('input:not(.xi):not(.pi)').forEach(i => i.disabled = true);
+    if (!adm) mainEl.querySelectorAll('button[data-act]').forEach(i => i.disabled = true);
+  }
+
+  if (sameContext) {
+    const newSearchEl = $('#quick-emp-search');
+    if (newSearchEl && prevSearchVal) {
+      newSearchEl.value = prevSearchVal;
+    }
+    const activeF = window.activeTeamFilter || 'all';
+    if (activeF !== 'all') {
+      mainEl.querySelectorAll('.filter-pill').forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        btn.classList.toggle('active', oc.includes(`'${activeF}'`));
+      });
+    }
+    if ((activeF !== 'all' || prevSearchVal) && typeof window.applyTeamFilters === 'function') {
+      window.applyTeamFilters();
+    }
+
+    const newWraps = mainEl.querySelectorAll('.table-scroll-wrap');
+    wrapScrolls.forEach((sc, idx) => {
+      if (newWraps[idx]) {
+        newWraps[idx].scrollTop = sc.top;
+        newWraps[idx].scrollLeft = sc.left;
+      }
+    });
+
+    if (winScrollX || winScrollY) {
+      window.scrollTo(winScrollX, winScrollY);
+    }
+
+    if (prevSearchFocused && newSearchEl && !newSearchEl.disabled) {
+      newSearchEl.focus({ preventScroll: true });
+      if (prevSearchSel) {
+        try { newSearchEl.setSelectionRange(prevSearchSel[0], prevSearchSel[1]); } catch (e) {}
+      }
+    } else if (focusSel) {
+      const targetEl = mainEl.querySelector(focusSel);
+      if (targetEl && !targetEl.disabled) {
+        targetEl.focus({ preventScroll: true });
+      }
+    }
   }
 }
 
