@@ -1851,7 +1851,10 @@ const TEAMS_X1 = [
     {n:'Thời vụ',t:'TV',w:'Trần Thị Cẩm Tuyên,Trương Lý Dũng'}]},
   {id:'ct',name:'Cắt Tỉa',groups:[
     {n:'Chính thức',t:'CT',w:'Trần Thị Nhí,Nguyễn Thị Hồng Lam,Lê Thị Phương,Mai Thị Thắm,Lê Thị Thanh Dung,Lê Thị Kim Chi,Nguyễn Thị Thuỳ Dung,Trần Thị Trúc Duyên,Nguyễn Thị Mộng Quyền,Hồ Thị Ngọc Ngân,Lê Ngọc Anh,Hồ Thị Bích Tuyền,Huỳnh Ngọc Mẫn,Huỳnh Thị Thu Hiền,Nguyễn Thị Ngọc Yến,Lò Thị Thuỳ Duyên,Lê Thị Mỹ Khuyên,Dương Ngọc Tuyết Mai,Nguyễn Thị Cẩm Thương,Nguyễn Văn Tính,Huỳnh Thị Kim Liên,Trần Kim Xoa,Huỳnh Thị Trúc Ngân,Trần Thị Cẩm Tú,Hồ Thị Phi'},
-    {n:'Thời vụ',t:'TV',w:'Ngô Thị Thúy Ngân,Ngô Thị Tường Vy,Nguyễn Thị Mộng Thu,Trần Thị Kiều Diễm,Trương Ngọc Hân'}]},
+    {n:'Thời vụ',t:'TV',w:'Ngô Thị Thúy Ngân,Ngô Thị Tường Vy,Nguyễn Thị Mộng Thu,Trần Thị Kiều Diễm,Trương Ngọc Hân'},
+    {n:'Lacquer',t:'CT',w:'Ngô Thị Xuân Trang,Nguyễn Thị Bích Trâm,Nguyễn Lê Nhật Trường,Trần Thị Bảo Trâm,Võ Văn Mum'},
+    {n:'Lắp ráp',t:'CT',w:'Âu Anh Khoa,Huỳnh Thị Khánh An'},
+    {n:'Xịt nước',t:'CT',w:'Cao Nguyễn Phúc Hậu'}]},
   {id:'kho',name:'Kho',groups:[
     {n:'NPL',t:'CT',w:'Trần Thị Cẩm Tiên,Nguyễn Thanh Bình,Nguyễn Kim Hải Lý,Trần Thị Diễm,Hồ Thị Chi,Lê Quang Vinh,Trương Văn Sang'},
     {n:'Khung Sắt',t:'CT',w:'Nguyễn Thị Hồng Vân,Nguyễn Thị Hồng Nhi,Nguyễn Minh Quân,Trần Thị Ánh Trâm'}]},
@@ -2155,6 +2158,35 @@ function load() {
   if (!S.xt) S.xt = {};
   if (!S.rules) S.rules = DEFAULT_COMPANY_RULES;
   cleanNovemberQuitWorkers();
+  ensureX1CatTiaGroups();
+}
+
+function ensureX1CatTiaGroups() {
+  if (UK !== 'x1' || !S || !S.teams) return false;
+  if (!S.xt) S.xt = {};
+  if (S.xt['x1_ct_v2']) return false;
+  const ct = S.teams.find(t => t.id === 'ct');
+  if (!ct || !Array.isArray(ct.groups)) return false;
+  const extra = [
+    { n: 'Lacquer', w: ['Ngô Thị Xuân Trang', 'Nguyễn Thị Bích Trâm', 'Nguyễn Lê Nhật Trường', 'Trần Thị Bảo Trâm', 'Võ Văn Mum'] },
+    { n: 'Lắp ráp', w: ['Âu Anh Khoa', 'Huỳnh Thị Khánh An'] },
+    { n: 'Xịt nước', w: ['Cao Nguyễn Phúc Hậu'] }
+  ];
+  let changed = false;
+  extra.forEach(eg => {
+    if (!ct.groups.some(g => g.n === eg.n)) {
+      ct.groups.push({
+        id: eg.n,
+        n: eg.n,
+        t: 'CT',
+        k: null,
+        w: eg.w.map(name => ({ id: 'ct|' + eg.n + '|' + name, name, note: '' }))
+      });
+      changed = true;
+    }
+  });
+  S.xt['x1_ct_v2'] = 1;
+  return changed;
 }
 
 function initRole() {
@@ -2917,6 +2949,10 @@ function applyRemote(v) {
   S.auth = { admin: vAuth.admin || '', view: vAuth.view || '', teams: vAuth.teams || {} };
   try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
   prev = flat();
+  if (ensureX1CatTiaGroups()) {
+    try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+    if (!isView() && FB) setTimeout(push, 0);
+  }
 }
 
 function seed() {
@@ -3118,7 +3154,10 @@ function tsum(t) {
 
 function teamHTML(t) {
   const isLocked = lockedNow(t.id);
-  const canAdd = (!safeMode && isAdmin()) || (role && t && t.id == role);
+  const isTeamLeader = !isAdmin() && !isView() && role && t && t.id == role;
+  const canAdd = isAdmin() || (isTeamLeader && !isLocked);
+  const canRename = (!isView() && !safeMode) || (isTeamLeader && !isLocked);
+  const canEditList = (!isView() && !safeMode);
   const ck = (id, k, v, r, dz) => {
     const o = r[k];
     return `<td><input type="checkbox" data-k="${k}" data-v="${v}" data-id="${esc(id)}" ${o == v ? 'checked' : ''} ${(o && o != v) || dz ? 'disabled' : ''}></td>`;
@@ -3256,11 +3295,11 @@ function teamHTML(t) {
               ${w.from && w.mvf ? `<span class="emp-sub" style="color: var(--pr);">Chuyển từ ${esc(w.mvf)} (${fmtQ(w.from)})</span>` : ''}
               ${w.to && w.mvt ? `<span class="emp-sub" style="color: var(--mv);">Chuyển sang ${esc(w.mvt)} từ ${fmtQ(w.to)}</span>` : ''}
             </div>
-            ${(!isView() && !safeMode) ? `
+            ${(canRename || canEditList) ? `
               <div style="margin-top: 4px; display: flex; gap: 4px;">
-                <button data-act="ren" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Sửa tên">✎</button>
-                <button data-act="mv" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Chuyển nhóm">⇄</button>
-                <button class="btn-danger" data-act="del" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Xóa người khỏi nhóm">✕</button>
+                ${canRename ? `<button data-act="ren" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Sửa tên">✎</button>` : ''}
+                ${canEditList ? `<button data-act="mv" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Chuyển nhóm">⇄</button>` : ''}
+                ${canEditList ? `<button class="btn-danger" data-act="del" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Xóa người khỏi nhóm">✕</button>` : ''}
               </div>
             ` : ''}
           </td>
