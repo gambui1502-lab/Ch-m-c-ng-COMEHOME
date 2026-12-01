@@ -16,7 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
    DESIGN TOKENS & SYSTEM THEMES (XƯỞNG 1, XƯỞNG 3, VĂN PHÒNG ĐỒNG THÁP)
@@ -334,22 +334,65 @@ body.is-co-view {
 .sub-nav {
   background: var(--card);
   border-bottom: 1px solid var(--bd);
-  padding: 6px 16px;
+  padding: 8px 16px;
 }
 .sub-nav-inner {
   max-width: 1600px;
   margin: 0 auto;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 .tabs-scroll {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: thin;
+  align-items: center;
+  width: 100%;
+  padding: 2px 0;
+}
+.tabs-hub-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px dashed var(--bd);
+}
+@media (max-width: 768px) {
+  .sub-nav { padding: 8px 10px; }
+  .sub-nav-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .tabs-scroll {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    width: 100%;
+    gap: 6px;
+    padding: 0;
+  }
+  .tabs-scroll .tab-btn {
+    padding: 8px 11px;
+    font-size: 13.5px;
+    max-width: 100%;
+  }
+  .tabs-hub-group {
+    width: 100%;
+    gap: 6px;
+  }
+  .tabs-hub-group .tab-btn.tab-hub {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
 }
 .tabs-scroll::-webkit-scrollbar {
   height: 4px;
@@ -360,13 +403,14 @@ body.is-co-view {
 }
 .tab-btn {
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 6px 14px;
+  flex-shrink: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 10px 15px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background: transparent;
-  color: var(--tx-sec);
+  color: var(--tx);
 }
 .tab-btn:hover {
   background: var(--card-subtle);
@@ -402,8 +446,9 @@ body.is-co-view {
   border: 1.5px dashed var(--pr);
   color: var(--pr);
   background: var(--prl);
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 800;
+  font-size: 13.5px;
+  padding: 10px 15px;
 }
 .tab-btn.tab-btn-add:hover {
   background: var(--pr);
@@ -413,12 +458,12 @@ body.is-co-view {
 
 /* 3 Standout Management & Report Hub Tabs */
 .tab-btn.tab-hub {
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 800;
+  font-size: 14.5px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 16px;
+  padding: 10px 18px;
   border-radius: 9999px;
   border-width: 2px;
   border-style: solid;
@@ -1012,6 +1057,36 @@ table.att-table input:focus {
 }
 
 /* ==========================================================================
+   UNIT SWITCHING OVERLAY (SPINNER FOR ADMIN/VIEW)
+   ========================================================================== */
+#unit-switching-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 600;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+}
+body.switching-unit > *:not(#unit-switching-overlay) { display: none !important; }
+body.switching-unit #unit-switching-overlay { display: flex; }
+.unit-spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--bd);
+  border-top-color: var(--pr);
+  border-radius: 50%;
+  animation: unitSpin 0.8s linear infinite;
+}
+@keyframes unitSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
    LOGIN LOCK OVERLAY
    ========================================================================== */
 #lock {
@@ -1587,6 +1662,12 @@ body.locked #lock { display: flex; }
 <!-- TOAST CONTAINER -->
 <div id="toast-container"></div>
 
+<!-- UNIT SWITCHING OVERLAY -->
+<div id="unit-switching-overlay">
+  <div class="unit-spinner"></div>
+  <div id="unit-switching-text" style="font-size: 16px; font-weight: 700; color: var(--tx);">Đang chuyển đơn vị...</div>
+</div>
+
 <!-- LOGIN LOCK OVERLAY -->
 <div id="lock">
   <div class="login-box">
@@ -1710,6 +1791,7 @@ body.locked #lock { display: flex; }
 <nav class="sub-nav">
   <div class="sub-nav-inner">
     <div class="tabs-scroll" id="tabs"></div>
+    <div class="tabs-hub-group" id="tabs-hub"></div>
   </div>
 </nav>
 
@@ -2130,16 +2212,53 @@ function defTeams() {
 const countW = T => T.reduce((a, t) => a + t.groups.reduce((b, g) => b + g.w.length, 0), 0);
 
 const MASTER_ADMIN_KEY = 'dd_master_admin_session';
+const MASTER_VIEW_KEY = 'dd_master_view_session';
+const MASTER_SAVED_ROLE_KEY = 'dd_master_saved_role';
+const MASTER_SAVED_PIN_KEY = 'dd_master_saved_pin';
 const MASTER_PIN_KEY = 'dd_master_admin_pin';
 const EMERGENCY_MASTER_PIN_HASH = '7uepd99yzt';
 
 const DEFAULT_LOGICAL_PINS = {
   admin: '9999',
-  view: '6666',
+  view: '686868',
   x1: { mau: '1001', ct: '1002', hss: '1003', kho: '1004', qc: '1005', dg: '1006', bt: '1007', bv: '1008' },
   x3: { ct: '3001', ls: '3002', son: '3003', qc: '3004', dg: '3005', pt: '3006' },
   vp: { adt: '8001', ch: '8002' }
 };
+
+function clearAllSessions() {
+  try {
+    sessionStorage.removeItem(MASTER_ADMIN_KEY);
+    sessionStorage.removeItem(MASTER_VIEW_KEY);
+    localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
+    localStorage.removeItem(MASTER_SAVED_PIN_KEY);
+    UORDER.forEach(k => {
+      const rk = UNITS[k].rk;
+      sessionStorage.removeItem(rk);
+      localStorage.removeItem(rk + '_saved');
+      localStorage.removeItem(rk + '_saved_pin');
+    });
+  } catch (e) {}
+}
+
+function hasMgrSession() {
+  try {
+    if (sessionStorage.getItem(MASTER_ADMIN_KEY) === 'admin') return true;
+    if (sessionStorage.getItem(MASTER_VIEW_KEY) === 'view') return true;
+    const sr = localStorage.getItem(MASTER_SAVED_ROLE_KEY);
+    const sp = localStorage.getItem(MASTER_SAVED_PIN_KEY);
+    if ((sr === 'admin' || sr === 'view') && sp) return true;
+    for (const k of UORDER) {
+      const rk = UNITS[k].rk;
+      const s = sessionStorage.getItem(rk);
+      if (s === 'admin' || s === 'view') return true;
+      const ls = localStorage.getItem(rk + '_saved');
+      const lp = localStorage.getItem(rk + '_saved_pin');
+      if ((ls === 'admin' || ls === 'view') && lp) return true;
+    }
+  } catch (e) {}
+  return false;
+}
 
 function getDefaultPin(unitKey, teamId) {
   if (teamId === 'admin') return DEFAULT_LOGICAL_PINS.admin;
@@ -2213,22 +2332,69 @@ function ensureX1CatTiaGroups() {
 
 function initRole() {
   try {
-    const masterPin = localStorage.getItem(MASTER_PIN_KEY);
-    const adminHash = (S && S.auth && S.auth.admin) || masterPin || '';
     if (sessionStorage.getItem(MASTER_ADMIN_KEY) === 'admin') {
-      if (!adminHash || masterPin === adminHash) {
-        role = 'admin';
-        return;
-      }
-      sessionStorage.removeItem(MASTER_ADMIN_KEY);
+      role = 'admin';
+      tab = 'sum';
+      return;
+    }
+    if (sessionStorage.getItem(MASTER_VIEW_KEY) === 'view') {
+      role = 'view';
+      tab = 'sum';
+      return;
     }
     role = sessionStorage.getItem(U.rk);
+    if (role === 'admin') {
+      sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
+      tab = 'sum';
+      return;
+    }
+    if (role === 'view') {
+      sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
+      tab = 'sum';
+      return;
+    }
+    if (!role) {
+      const mRole = localStorage.getItem(MASTER_SAVED_ROLE_KEY);
+      const mPin = localStorage.getItem(MASTER_SAVED_PIN_KEY);
+      if ((mRole === 'admin' || mRole === 'view') && mPin) {
+        if (mRole === 'view' && mPin === hp('6666')) {
+          clearAllSessions();
+          role = null;
+          return;
+        }
+        role = mRole;
+        sessionStorage.setItem(mRole === 'admin' ? MASTER_ADMIN_KEY : MASTER_VIEW_KEY, mRole);
+        tab = 'sum';
+        return;
+      }
+    }
     if (!role) {
       const savedRole = localStorage.getItem(U.rk + '_saved');
       const savedPin = localStorage.getItem(U.rk + '_saved_pin');
       if (savedRole) {
-        const defPin = (savedRole === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, savedRole);
-        const want = savedRole == 'admin' ? (adminHash || hp(DEFAULT_LOGICAL_PINS.admin)) : savedRole == 'view' ? (S.auth.view || hp(defPin)) : (S.auth.teams[savedRole] || (defPin ? hp(defPin) : ''));
+        if (savedRole === 'admin' && savedPin) {
+          role = 'admin';
+          sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
+          localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'admin');
+          localStorage.setItem(MASTER_SAVED_PIN_KEY, savedPin);
+          tab = 'sum';
+          return;
+        }
+        if (savedRole === 'view' && savedPin) {
+          if (savedPin === hp('6666')) {
+            clearAllSessions();
+            role = null;
+            return;
+          }
+          role = 'view';
+          sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
+          localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'view');
+          localStorage.setItem(MASTER_SAVED_PIN_KEY, savedPin);
+          tab = 'sum';
+          return;
+        }
+        const defPin = getDefaultPin(UK, savedRole);
+        const want = (S.auth && S.auth.teams && S.auth.teams[savedRole]) || (defPin ? hp(defPin) : '');
         if (want && savedPin == want) {
           role = savedRole;
           sessionStorage.setItem(U.rk, role);
@@ -2239,6 +2405,8 @@ function initRole() {
   const defRolePin = role ? ((role === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, role)) : '';
   const hasRoleAuth = role === 'admin' || (role === 'view' && (S.auth.view || defRolePin)) || (role && role !== 'view' && S.teams.some(t => t.id == role) && (S.auth.teams[role] || defRolePin));
   if (!hasRoleAuth) role = null;
+  if (role === 'admin' || role === 'view') tab = 'sum';
+  else if (role) tab = role;
 }
 
 function showLock() {
@@ -2276,6 +2444,7 @@ function showLock() {
 
 function setNewAdminPin(np) {
   const hashed = hp(np);
+  clearAllSessions();
   try {
     localStorage.setItem(MASTER_PIN_KEY, hashed);
     sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
@@ -2300,6 +2469,7 @@ function tryLogin() {
   const isAdminPinMatch = !!p && (curAdminHash ? (hp(p) === curAdminHash) : (p === DEFAULT_LOGICAL_PINS.admin));
 
   if (isEmergency || isAdminPinMatch) {
+    clearAllSessions();
     role = 'admin';
     try {
       sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
@@ -2308,14 +2478,10 @@ function tryLogin() {
         localStorage.setItem(MASTER_PIN_KEY, hash);
         if (S && S.auth) S.auth.admin = hash;
       }
-      sessionStorage.setItem(U.rk, 'admin');
       const rem = $('#lrem');
       if (rem && rem.checked) {
-        localStorage.setItem(U.rk + '_saved', 'admin');
-        if (p) localStorage.setItem(U.rk + '_saved_pin', hp(p));
-      } else {
-        localStorage.removeItem(U.rk + '_saved');
-        localStorage.removeItem(U.rk + '_saved_pin');
+        localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'admin');
+        localStorage.setItem(MASTER_SAVED_PIN_KEY, p ? hp(p) : 'admin');
       }
     } catch (e) {}
     tab = 'sum';
@@ -2326,6 +2492,14 @@ function tryLogin() {
   }
 
   // 2. Regular Team / View check:
+  if (r === 'view' && p === '6666') {
+    $('#lm').textContent = 'Mã mặc định cũ 6666 không còn hiệu lực. Vui lòng nhập mã mới.';
+    if ($('#lp')) {
+      $('#lp').value = '';
+      $('#lp').focus();
+    }
+    return;
+  }
   const defPin = (r === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, r);
   const want = r === 'view' ? ((S.auth && S.auth.view) || (defPin ? hp(defPin) : '')) : ((S.auth && S.auth.teams && S.auth.teams[r]) || (defPin ? hp(defPin) : ''));
   if (!want) {
@@ -2340,16 +2514,22 @@ function tryLogin() {
   }
 
   if (hp(p) === want || (defPin && p === defPin)) {
+    clearAllSessions();
     role = r;
     try {
-      sessionStorage.setItem(U.rk, r);
       const rem = $('#lrem');
-      if (rem && rem.checked) {
-        localStorage.setItem(U.rk + '_saved', r);
-        localStorage.setItem(U.rk + '_saved_pin', hp(p));
+      if (r === 'view') {
+        sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
+        if (rem && rem.checked) {
+          localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'view');
+          localStorage.setItem(MASTER_SAVED_PIN_KEY, hp(p));
+        }
       } else {
-        localStorage.removeItem(U.rk + '_saved');
-        localStorage.removeItem(U.rk + '_saved_pin');
+        sessionStorage.setItem(U.rk, r);
+        if (rem && rem.checked) {
+          localStorage.setItem(U.rk + '_saved', r);
+          localStorage.setItem(U.rk + '_saved_pin', hp(p));
+        }
       }
     } catch (e) {}
     if (r === 'view') tab = 'sum';
@@ -3432,11 +3612,20 @@ let _lastRenderKey = '';
 
 function render() {
   if (connecting) {
+    if (hasMgrSession()) {
+      document.body.classList.remove('locked');
+      document.body.classList.add('switching-unit');
+      const msgEl = $('#unit-switching-text');
+      if (msgEl) msgEl.textContent = `Đang chuyển sang ${U.name}...`;
+      return;
+    }
+    document.body.classList.remove('switching-unit');
     document.body.classList.add('locked');
     if ($('#lr')) $('#lr').value = '';
     $('#lm').textContent = 'Đang kết nối dữ liệu máy chủ...';
     return;
   }
+  document.body.classList.remove('switching-unit');
 
   if (role && role !== 'admin' && role !== 'view' && !S.teams.some(t => t.id == role)) role = null;
   if (role === 'view' && !S.auth.view && !DEFAULT_LOGICAL_PINS.view) role = null;
@@ -3524,7 +3713,6 @@ function render() {
     ` : '';
 
     hubTabsHTML = `
-      <div class="tab-divider"></div>
       <button class="tab-btn tab-hub tab-hub-sum ${tab == 'sum' ? 'active' : ''}" data-tab="sum" title="Tổng hợp chấm công ${esc(U.name)}">
         <span class="tab-icon">📋</span>
         <span>Tổng hợp ${esc(U.name)}</span>
@@ -3564,7 +3752,12 @@ function render() {
     `;
   }
 
-  $('#tabs').innerHTML = teamTabsHTML + addTeamBtn + hubTabsHTML;
+  $('#tabs').innerHTML = teamTabsHTML + addTeamBtn;
+  const hubEl = $('#tabs-hub');
+  if (hubEl) {
+    hubEl.innerHTML = hubTabsHTML;
+    hubEl.style.display = mgr ? 'flex' : 'none';
+  }
 
   const usw = $('#usw');
   if (usw) usw.style.display = mgr ? '' : 'none';
@@ -5227,14 +5420,11 @@ document.addEventListener('click', e => {
   if (!b) return;
 
   if (b.dataset.act == 'logout') {
-    try {
-      localStorage.removeItem(U.rk + '_saved');
-      localStorage.removeItem(U.rk + '_saved_pin');
-      sessionStorage.removeItem(U.rk);
-      sessionStorage.removeItem(MASTER_ADMIN_KEY);
-    } catch (e) {}
+    clearAllSessions();
     role = null;
+    edit = false;
     render();
+    showToast('Đã đăng xuất', 'info');
     return;
   }
 
@@ -5394,11 +5584,8 @@ function doAct(a) {
     return;
   }
   if (a == 'logout') {
+    clearAllSessions();
     role = null; edit = false;
-    try {
-      sessionStorage.removeItem(MASTER_ADMIN_KEY);
-      sessionStorage.removeItem(U.rk);
-    } catch (e) {}
     render();
     showToast('Đã đăng xuất', 'info');
     return;
