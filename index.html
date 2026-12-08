@@ -2009,6 +2009,9 @@ const UNITS = {
     dm: '7h30-11h30',
     de: '13h-17h',
     dn: '17h30-19h30',
+    teamDefs: {
+      bv: { m: '6h30-11h30', e: '12h30-17h', n: '' }
+    },
     sfx: ' - XƯỞNG 1',
     fx: 'X1',
     css: `:root {
@@ -2125,6 +2128,7 @@ let S, tab = U.tab, date = iso(new Date()), edit = false, safeMode = true, role 
 const isAdmin = () => role === 'admin';
 const isView = () => role === 'view';
 const isMgr = () => role === 'admin' || role === 'view';
+const adminSelfTeam = tid => UK === 'vp' || (UK === 'x3' && tid === 'pt');
 const isVP = () => UK === 'vp';
 const UTERM = () => isVP() ? 'Bộ phận' : 'Tổ';
 const UTERMS = () => isVP() ? 'Các bộ phận' : 'Các tổ';
@@ -2207,6 +2211,42 @@ function defTeams() {
       }) : []
     }))
   }));
+}
+
+
+/* ==========================================================================
+   BẢO VỆ XƯỞNG 1: CHẤM CÔNG THEO CỔNG & KHUNG GIỜ
+   ========================================================================== */
+const GATE_SHIFTS = [
+  { g: 1, label: 'CỔNG 1', bg: 'rgba(99,102,241,0.20)', bgl: 'rgba(99,102,241,0.07)', items: ['06h-14h', '14h-22h', '22h-06h'] },
+  { g: 2, label: 'CỔNG 2', bg: 'rgba(245,158,11,0.24)', bgl: 'rgba(245,158,11,0.08)', items: ['06h-10h', '10h-14h', '14h-18h', '18h-22h', '22h-06h', '18h-06h'] }
+];
+const gtSet = r => new Set(String((r && r.gt) || '').split(';').filter(Boolean));
+const isGuardGroup = (t, g) => UK === 'x1' && t && t.id === 'bv' && g && g.n === 'Bảo vệ';
+function guardMin(set) {
+  const cov = new Uint8Array(1440);
+  set.forEach(k => {
+    const m = /(\d{1,2})h-(\d{1,2})h/.exec(k); if (!m) return;
+    let a = +m[1] * 60, b = +m[2] * 60;
+    if (b <= a) b += 1440;
+    for (let x = a; x < b; x++) cov[x % 1440] = 1;
+  });
+  let n = 0; for (let i = 0; i < 1440; i++) n += cov[i];
+  return n;
+}
+const fmtH = min => min ? (Math.round(min / 6) / 10).toString().replace('.', ',') + 'h' : '—';
+function applyGuard(r, set) {
+  const ord = [];
+  GATE_SHIFTS.forEach(G => G.items.forEach(it => { const k = G.g + ':' + it; if (set.has(k)) ord.push([k, 'C' + G.g + ' ' + it]); }));
+  r.gt = ord.map(x => x[0]).join(';');
+  if (ord.length) {
+    r.s = 'L'; r.c = 'L';
+    r.real = ord.map(x => x[1]).join(', ');
+  } else {
+    if (r.s === 'L') r.s = '';
+    if (r.c === 'L') r.c = '';
+    r.real = '';
+  }
 }
 
 const countW = T => T.reduce((a, t) => a + t.groups.reduce((b, g) => b + g.w.length, 0), 0);
@@ -2928,6 +2968,7 @@ function bulkCheckTeam(tid) {
   if (!t) return;
   let count = 0;
   t.groups.forEach(g => {
+    if (isGuardGroup(t, g)) return;
     (g.w || []).forEach(w => {
       if (here(w) && !isQ(w)) {
         const r = W(w.id);
@@ -2982,6 +3023,137 @@ function transferW(w, t, nt, ng) {
   ng.w.push(nw);
 }
 
+
+/* ==========================================================================
+   CHUYỂN TỔ TOÀN CÔNG TY (XƯỞNG 1, XƯỞNG 3, VĂN PHÒNG)
+   ========================================================================== */
+function loadUnitTeams(k) {
+  if (k === UK) return Promise.resolve(S.teams);
+  if (!FB || typeof firebase === 'undefined') return Promise.resolve(null);
+  return firebase.database().ref(UNITS[k].root + '/teams').once('value')
+    .then(sn => remoteToState({ teams: sn.val() || {} }).teams)
+    .catch(() => null);
+}
+
+function pickTransferTarget(w, tm, onPick) {
+  const modal = $('#app-modal');
+  $('#app-modal-title').textContent = 'Chuyển ' + UTERM().toLowerCase() + ' nhân sự';
+  $('#app-modal-body').innerHTML = `
+    <div style="font-size: 13px; line-height: 1.6;">
+      <p style="margin: 0 0 10px;">Chuyển <b>${esc(w.name)}</b> (đang ở <b>${esc(tm.name)}</b> – ${esc(U.name)}) từ ngày <b>${date.split('-').reverse().join('/')}</b> sang:</p>
+      <div id="mv-loading" style="color: var(--mu);">Đang tải danh sách toàn công ty...</div>
+      <select id="mv-target" style="display: none; width: 100%; padding: 9px 10px; border: 1.5px solid var(--bd); border-radius: var(--radius-sm); font-size: 14px; background: var(--bg); color: var(--tx); box-sizing: border-box;"></select>
+      <div id="mv-note" style="margin-top: 8px; font-size: 12px; color: var(--mu);"></div>
+    </div>`;
+  $('#app-modal-footer').innerHTML = `<button id="modal-btn-cancel">Hủy</button><button class="btn-primary" id="modal-btn-ok" disabled>Chuyển</button>`;
+  modal.classList.add('active');
+  const close = () => modal.classList.remove('active');
+  $('#app-modal-close').onclick = close;
+  $('#modal-btn-cancel').onclick = close;
+
+  Promise.all(UORDER.map(k => loadUnitTeams(k).then(ts => [k, ts]))).then(res => {
+    if (!modal.classList.contains('active')) return;
+    const sel = $('#mv-target'); if (!sel) return;
+    let html = '', n = 0, failed = [];
+    res.forEach(([k, ts]) => {
+      if (!ts) { failed.push(UNITS[k].name); return; }
+      const opts = ts.filter(x => !(k === UK && x.id === tm.id)).map(x => {
+        const ok = x.groups.some(g => !g.k);
+        n += ok ? 1 : 0;
+        return `<option value="${k}|${esc(x.id)}" ${ok ? '' : 'disabled'}>${esc(x.name)}${ok ? '' : ' (chưa có nhóm nhân sự)'}</option>`;
+      }).join('');
+      if (opts) html += `<optgroup label="${esc(UNITS[k].name)}${k === UK ? ' (đơn vị hiện tại)' : ''}">${opts}</optgroup>`;
+    });
+    $('#mv-loading').style.display = 'none';
+    if (!n) { $('#mv-note').textContent = 'Chưa có ' + UTERM().toLowerCase() + ' nào để chuyển đến.'; return; }
+    sel.innerHTML = html;
+    sel.style.display = 'block';
+    const first = sel.querySelector('option:not([disabled])'); if (first) sel.value = first.value;
+    $('#mv-note').textContent = failed.length ? ('⚠ Không tải được: ' + failed.join(', ') + ' (đang offline hoặc lỗi mạng).') : 'Chọn đơn vị / tổ / bộ phận đích. Có thể chuyển sang Xưởng khác hoặc Văn phòng.';
+    $('#modal-btn-ok').disabled = false;
+    $('#modal-btn-ok').onclick = () => {
+      const [k, id] = sel.value.split('|');
+      close();
+      onPick(k, id);
+    };
+  });
+}
+
+async function transferCross(w, tm, k, ntId) {
+  if (!FB || typeof firebase === 'undefined') { showToast('Đang offline, không chuyển được sang đơn vị khác', 'error'); render(); return; }
+  try {
+    const db = firebase.database(), root = UNITS[k].root;
+    const snap = await db.ref(root + '/teams').once('value');
+    const rt = remoteToState({ teams: snap.val() || {} }).teams;
+    const idx = rt.findIndex(x => x.id === ntId), nt = rt[idx];
+    if (!nt) { showToast('Không tìm thấy tổ đích', 'error'); render(); return; }
+    const gs = nt.groups.filter(x => !x.k);
+    if (!gs.length) { showToast('Tổ đích chưa có nhóm nhân sự', 'error'); render(); return; }
+    const g0 = tm.groups.find(g => g.w.includes(w));
+    const ng = gs.find(x => g0 && x.t == g0.t) || gs[0];
+    const nid = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const nw = { id: nid, name: w.name, note: w.note || '', from: date, mvf: tm.name + ' (' + U.name + ')', mvu: UK };
+    if (w.quit) nw.quit = w.quit;
+    ng.w.push(nw);
+    const up = {};
+    up['teams/' + enc(nt.id)] = JSON.parse(JSON.stringify({ ...nt, o: idx }));
+    const moved = [];
+    Object.keys(S.att).forEach(d => {
+      if (d >= date && S.att[d] && S.att[d][w.id]) {
+        up['att/' + enc(d) + '/' + enc(nid)] = JSON.parse(JSON.stringify(S.att[d][w.id]));
+        moved.push(d);
+      }
+    });
+    await db.ref(root).update(up);
+    moved.forEach(d => delete S.att[d][w.id]);
+    w.to = date;
+    w.mvt = nt.name + ' (' + UNITS[k].name + ')';
+    w.mvid = nid;
+    w.mvu = k;
+    save(); render();
+    if (CO) CO.at = 0;
+    showToast(`Đã chuyển ${w.name} sang ${nt.name} (${UNITS[k].name})`, 'success');
+  } catch (e) {
+    showToast('Lỗi chuyển tổ: ' + e.message, 'error');
+    render();
+  }
+}
+
+async function undoTransferCross(w) {
+  if (!FB || typeof firebase === 'undefined') { showToast('Đang offline, chưa hoàn tác được', 'error'); render(); return; }
+  try {
+    const k = w.mvu, db = firebase.database(), root = UNITS[k].root;
+    const snap = await db.ref(root + '/teams').once('value');
+    const rt = remoteToState({ teams: snap.val() || {} }).teams;
+    let nw = null, ti = -1;
+    rt.forEach((t, i) => t.groups.forEach(g => g.w.forEach(x => { if (x.id === w.mvid) { nw = x; ti = i; } })));
+    if (nw && nw.to) { showToast('Người này đã được chuyển tiếp sang nơi khác nên không hoàn tác được.', 'error'); render(); return; }
+    const up = {};
+    if (nw) {
+      const t = rt[ti];
+      t.groups.forEach(g => { const i = g.w.indexOf(nw); if (i >= 0) g.w.splice(i, 1); });
+      up['teams/' + enc(t.id)] = JSON.parse(JSON.stringify({ ...t, o: ti }));
+      const as = await db.ref(root + '/att').orderByKey().startAt(w.to).once('value');
+      const av = as.val() || {};
+      Object.keys(av).forEach(dk => {
+        const d = dec(dk), rec = av[dk] && av[dk][enc(w.mvid)];
+        if (rec) {
+          (S.att[d] = S.att[d] || {})[w.id] = { ...E, ...rec };
+          up['att/' + dk + '/' + enc(w.mvid)] = null;
+        }
+      });
+    }
+    if (Object.keys(up).length) await db.ref(root).update(up);
+    delete w.to; delete w.mvt; delete w.mvid; delete w.mvu;
+    save(); render();
+    if (CO) CO.at = 0;
+    showToast(`Đã hoàn tác chuyển tổ cho ${w.name}`, 'info');
+  } catch (e) {
+    showToast('Lỗi hoàn tác: ' + e.message, 'error');
+    render();
+  }
+}
+
 function undoTransfer(w) {
   const nw = w.mvid && findW(w.mvid);
   if (nw && nw.to) {
@@ -3000,7 +3172,7 @@ function undoTransfer(w) {
       }
     });
   }
-  delete w.to; delete w.mvt; delete w.mvid;
+  delete w.to; delete w.mvt; delete w.mvid; delete w.mvu;
   return true;
 }
 
@@ -3254,7 +3426,9 @@ function frameBarHTML(t) {
   const nPl = df.n || '';
   const nLbl = isVP() ? '🌙 Tăng ca' : '🌙 Tối';
   let shiftNote = '';
-  if (UK === 'x3' && t.id === 'son') {
+  if (UK === 'x1' && t.id === 'bv') {
+    shiftNote = '';
+  } else if (UK === 'x3' && t.id === 'son') {
     shiftNote = `<span style="font-size: 11px; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 6px; font-weight: 600;">ℹ️ Khung giờ mặc định Tổ Sơn (nghỉ trưa luân phiên)</span>`;
   } else if (UK === 'x3' && t.id === 'pt') {
     shiftNote = `<span style="font-size: 11px; color: #6d28d9; background: #f5f3ff; border: 1px solid #ddd6fe; padding: 3px 8px; border-radius: 6px; font-weight: 600;">ℹ️ Ca 8h (Trợ lý &amp; TV) · Riêng Tạp vụ: 6h30-11h30, 12h30-17h (9,5h)</span>`;
@@ -3274,7 +3448,7 @@ function frameBarHTML(t) {
 }
 
 function quickHTML(t) {
-  if (isMgr() || lockedNow(t.id)) return '';
+  if (isView() || lockedNow(t.id) || (isAdmin() && !adminSelfTeam(t.id))) return '';
   return `
     <button class="btn-primary" data-do="allcur" style="padding: 8px 14px; font-size: 13px; font-weight: 600;">
       ✔ Chưa chấm → Làm cả ngày
@@ -3375,6 +3549,96 @@ function teamHTML(t) {
     return `<td><input type="checkbox" data-qt="1" data-id="${esc(w.id)}" ${q ? 'checked' : ''} ${dz ? 'disabled' : ''} title="${q ? 'Nghỉ việc từ ' + fmtQ(w.quit) : 'Đánh dấu nghỉ việc'}"></td>`;
   };
 
+  const guardCard = (g, gi) => {
+    let rows = '', nn = 0, c = 0, tot = 0, sumMin = 0;
+    g.w.forEach((w, i) => {
+      const mvd = !!w.to && !!w.mvt && w.to === date;
+      if (!here(w) && !mvd) return;
+      nn++;
+      const q = isQ(w), dz = q || mvd, r0 = A(w.id), r = dz ? E : r0, set = gtSet(r);
+      if (!q && !mvd) tot++;
+      if (st(r) == 'L') c++;
+      const mins = guardMin(set); sumMin += mins;
+      const cb = (G, it) => {
+        const gk = G.g + ':' + it;
+        return `<td style="background: ${G.bgl};"><input type="checkbox" data-gt="${gk}" data-id="${esc(w.id)}" ${set.has(gk) ? 'checked' : ''} ${dz ? 'disabled' : ''} title="Cổng ${G.g} · ${it}"></td>`;
+      };
+      const pk = v => `<td><input type="checkbox" data-gs="${v}" data-id="${esc(w.id)}" ${(!set.size && r.s == v && r.c == v) ? 'checked' : ''} ${dz ? 'disabled' : ''}></td>`;
+      rows += `
+        <tr class="${q ? 'quit ' : ''}${mvd ? 'mvd' : ''}" data-st="${st(r)}" data-ot="${tk(r, 'ot') ? 1 : 0}">
+          <td class="col-sticky-1">${nn}</td>
+          <td class="col-sticky-2">
+            <div class="emp-name-box">
+              <span class="emp-name">${esc(w.name)}</span>
+              ${w.note ? `<span class="emp-sub">${esc(w.note)}</span>` : ''}
+              ${q ? `<span class="emp-sub" style="color: var(--dg);">Nghỉ việc từ ${fmtQ(w.quit)}</span>` : ''}
+              ${w.from && w.mvf ? `<span class="emp-sub" style="color: var(--pr);">Chuyển từ ${esc(w.mvf)} (${fmtQ(w.from)})</span>` : ''}
+              ${w.to && w.mvt ? `<span class="emp-sub" style="color: var(--mv);">Chuyển sang ${esc(w.mvt)} từ ${fmtQ(w.to)}</span>` : ''}
+            </div>
+            ${(canRename || canEditList) ? `
+              <div style="margin-top: 4px; display: flex; gap: 4px;">
+                ${canRename ? `<button data-act="ren" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Sửa tên">✎</button>` : ''}
+                ${canEditList ? `<button class="btn-danger" data-act="del" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Xóa người khỏi nhóm">✕</button>` : ''}
+              </div>
+            ` : ''}
+          </td>
+          ${GATE_SHIFTS.map(G => G.items.map(it => cb(G, it)).join('')).join('')}
+          <td style="font-weight: 800; color: ${mins ? 'var(--pr)' : 'var(--mu)'}; background: var(--prl); white-space: nowrap;">${fmtH(mins)}</td>
+          ${pk('P')}
+          ${pk('K')}
+          ${qc(w, mvd)}
+          <td><select data-tt="1" data-id="${esc(w.id)}" ${dz ? 'disabled' : ''} title="Chọn người được trực thay" style="max-width: 130px; padding: 3px 4px; font-size: 12px; border: 1px solid var(--bd); border-radius: 6px; background: var(--card); color: var(--tx);">
+            <option value="">—</option>
+            ${g.w.filter(x => x.id !== w.id && here(x) && !isQ(x)).map(x => `<option value="${esc(x.name)}" ${r0.tt === x.name ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
+          </select></td>
+          <td><input type="text" data-f="note" data-id="${esc(w.id)}" value="${esc(r0.note)}" placeholder="Ghi chú..."></td>
+        </tr>`;
+    });
+    return `
+      <div class="table-card" style="margin-bottom: 16px;">
+        <div style="padding: 12px 16px; border-bottom: 1px solid var(--bd); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span style="font-weight: 700; font-size: 14px;">🛡 ${esc(g.n)} — chấm theo Cổng &amp; khung giờ</span>
+          <span style="font-size: 12px; color: var(--mu);">Tích ca đã trực (nhiều ca / nhiều cổng được) → tự tính <b>Làm</b>, ghi “Giờ thực” và cộng <b>Tổng giờ</b> từng người (ca trùng giờ chỉ tính một lần).</span>
+        </div>
+        <div class="table-scroll-wrap">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-sticky-1">STT</th>
+                <th rowspan="2" class="col-sticky-2">Họ và tên</th>
+                ${GATE_SHIFTS.map(G => `<th colspan="${G.items.length}" style="background: ${G.bg};">${G.label}</th>`).join('')}
+                <th rowspan="2" style="background: var(--prl); color: var(--pr); font-weight: 800; white-space: nowrap;">⏱ Tổng giờ</th>
+                <th rowspan="2" style="color: var(--cp); font-weight: 700;">Phép</th>
+                <th rowspan="2" style="color: var(--ck); font-weight: 700;">K.phép</th>
+                <th rowspan="2" style="background: var(--dg-bg); color: var(--dg); font-weight: 700;">Nghỉ việc</th>
+                <th rowspan="2" style="background: var(--mv-bg); color: var(--mv); font-weight: 700;">Trực thay</th>
+                <th rowspan="2">Ghi chú</th>
+              </tr>
+              <tr>
+                ${GATE_SHIFTS.map(G => G.items.map(it => `<th style="background: ${G.bg}; font-size: 12px; white-space: nowrap;">${it}</th>`).join('')).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows}
+              <tr class="group-footer-row">
+                <td class="col-sticky-1" style="text-align: center; font-weight: bold; color: var(--pr); font-size: 14px;">＋</td>
+                <td class="col-sticky-2" style="padding: 4px 6px;">
+                  ${canAdd ? `<button data-act="add" data-gi="${gi}" class="btn-primary" style="width: 100%; padding: 4px 8px; font-size: 12px; font-weight: 600; text-align: left; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);">＋ Thêm người (${esc(g.n)})</button>` : ''}
+                </td>
+                <td colspan="9" style="text-align: center; font-size: 13px; font-weight: 600; background: var(--card-subtle);">
+                  <span>Đi làm: <b style="color: var(--cl); font-size: 14px;">${c}</b> / ${tot} người</span>
+                </td>
+                <td style="font-weight: 800; color: var(--pr); background: var(--prl);" title="Tổng giờ cả nhóm trong ngày">${fmtH(sumMin)}</td>
+                <td colspan="5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  };
+  let guardH = '';
+  t.groups.forEach((g, gi) => { if (isGuardGroup(t, g)) guardH += guardCard(g, gi); });
+
   let h = `
     <div class="table-card">
       <div class="table-toolbar">
@@ -3425,11 +3689,10 @@ function teamHTML(t) {
           <tbody>
   `;
 
+  let tvH = '';
   t.groups.forEach((g, gi) => {
-    h += `
-      <tr class="group-header-row">
-        <td colspan="17">
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+    if (isGuardGroup(t, g)) return;
+    const gInner = `<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-weight: 700; font-size: 13px; color: var(--tx);">📁 ${esc(g.n)}</span>
               ${(!isView() && !safeMode) ? `
@@ -3440,10 +3703,12 @@ function teamHTML(t) {
               ` : ''}
             </div>
             ${edit ? `<span style="font-size: 11px; color: var(--mu);">Đang bật chế độ sửa</span>` : ''}
-          </div>
-        </td>
-      </tr>
-    `;
+          </div>`;
+    if (UK === 'x1' && t.id === 'bv' && g.n === 'Tạp vụ') {
+      tvH = `<div style="padding: 8px 14px; background: var(--card-subtle); border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd);">${gInner}</div>`;
+    } else {
+      h += `<tr class="group-header-row"><td colspan="17">${gInner}</td></tr>`;
+    }
 
     if (g.k) {
       g.k.forEach((n, i) => {
@@ -3602,7 +3867,14 @@ function teamHTML(t) {
   }
 
   h += `</tbody></table></div></div>`;
-  return h;
+  if (UK === 'x1' && t.id === 'bv') {
+    const k = h.indexOf('<div class="table-scroll-wrap">');
+    const toolbar = h.slice(0, k) + '</div>';
+    const rest = h.slice(k);
+    const tvCard = `<div class="table-card" style="margin-bottom: 16px;"><div style="padding: 10px 14px; display: flex; justify-content: flex-start;">${frameBarHTML(t)}</div>${tvH}${rest}`;
+    return toolbar + '<div style="height: 12px;"></div>' + guardH + tvCard;
+  }
+  return guardH + h;
 }
 
 /* ==========================================================================
@@ -3777,7 +4049,7 @@ function render() {
 
   // Floating Save Bar setup
   const floatingBar = $('#floating-bar');
-  if (curT && !vw) {
+  if (curT && !vw && (!adm || adminSelfTeam(curT.id))) {
     floatingBar.style.display = 'flex';
     const D = S.done[date] && S.done[date][curT.id];
     $('#done-status-box').innerHTML = D 
@@ -3819,7 +4091,7 @@ function render() {
         </div>
         <div class="team-ws-middle">
           ${tsum(curT)}
-          ${frameBarHTML(curT)}
+          ${(UK === 'x1' && curT.id === 'bv') ? '' : frameBarHTML(curT)}
         </div>
       </div>
       ${teamHTML(curT)}
@@ -4019,7 +4291,7 @@ function persRows(days, tm) {
         const r = A(w.id, d);
         let o = M.get(w.id);
         if (!o) {
-          o = { id: w.id, name: w.name, team: t.name, P: 0, K: 0, late: 0, down: 0, ot: 0 };
+          o = { id: w.id, name: w.name, team: t.name, P: 0, K: 0, late: 0, out: 0, down: 0, ot: 0 };
           M.set(w.id, o);
         }
         o.team = t.name;
@@ -4027,6 +4299,7 @@ function persRows(days, tm) {
         o.P += ((r.s == 'P') + (r.c == 'P')) / 2;
         o.K += ((r.s == 'K') + (r.c == 'K')) / 2;
         o.late += tk(r, 'late') ? 1 : 0;
+        o.out += tk(r, 'out') ? 1 : 0;
         o.down += tk(r, 'down') ? 1 : 0;
         o.ot += tk(r, 'ot') ? 1 : 0;
       });
@@ -4042,6 +4315,7 @@ function persHTML(tid) {
     ['P', 'Nghỉ phép'],
     ['K', 'Nghỉ không phép'],
     ['late', 'Đi trễ'],
+    ['out', 'Ra ngoài'],
     ['down', 'Xuống ca'],
     ['ot', 'Tăng ca']
   ];
@@ -5161,25 +5435,49 @@ $('#main').addEventListener('change', e => {
     const tid = isAdmin() ? tab : role, tm = S.teams.find(x => x.id == tid); if (!tm) { render(); return; }
     if (t.checked) {
       if (w.to) { showToast('Người này đã có lịch chuyển tổ từ ngày ' + fmtQ(w.to), 'error'); render(); return; }
-      const ts = S.teams.filter(x => x.id !== tid);
-      if (!ts.length) { showToast('Chưa có tổ nào khác để chuyển đến', 'error'); render(); return; }
-      showPrompt('Chuyển tổ nhân sự', `Chuyển "${w.name}" sang tổ nào? Nhập số thứ tự:\n` + ts.map((x, i) => `${i + 1} = ${x.name}`).join('\n'), '1', num => {
-        const nt = ts[+num - 1];
-        if (!nt) { showToast('Số tổ không hợp lệ', 'error'); render(); return; }
-        const g0 = tm.groups.find(g => g.w.includes(w)), gs = nt.groups.filter(x => !x.k);
-        if (!gs.length) { showToast('Tổ đích chưa có nhóm nhân sự', 'error'); render(); return; }
-        const ng = gs.find(x => g0 && x.t == g0.t) || gs[0];
-        transferW(w, tm, nt, ng);
-        save(); render();
-        showToast(`Đã chuyển ${w.name} sang tổ ${nt.name}`, 'success');
+      pickTransferTarget(w, tm, (uk, ntId) => {
+        if (uk === UK) {
+          const nt = S.teams.find(x => x.id === ntId);
+          if (!nt) { showToast('Không tìm thấy ' + UTERM().toLowerCase() + ' đích', 'error'); render(); return; }
+          const g0 = tm.groups.find(g => g.w.includes(w)), gs = nt.groups.filter(x => !x.k);
+          if (!gs.length) { showToast('Tổ đích chưa có nhóm nhân sự', 'error'); render(); return; }
+          const ng = gs.find(x => g0 && x.t == g0.t) || gs[0];
+          transferW(w, tm, nt, ng);
+          save(); render();
+          showToast(`Đã chuyển ${w.name} sang tổ ${nt.name}`, 'success');
+        } else {
+          transferCross(w, tm, uk, ntId);
+        }
       });
       t.checked = false;
     } else {
-      if (w.to === date && undoTransfer(w)) {
-        save(); render();
-        showToast(`Đã hoàn tác chuyển tổ cho ${w.name}`, 'info');
+      if (w.to === date) {
+        if (w.mvu && w.mvu !== UK) undoTransferCross(w);
+        else if (undoTransfer(w)) {
+          save(); render();
+          showToast(`Đã hoàn tác chuyển tổ cho ${w.name}`, 'info');
+        }
       }
     }
+  }
+  else if (d.gt !== undefined) {
+    const r = W(d.id), set = gtSet(r);
+    if (t.checked) set.add(d.gt); else set.delete(d.gt);
+    applyGuard(r, set);
+    save(); render();
+  }
+  else if (d.tt !== undefined) {
+    const r = W(d.id), who = t.value;
+    let n = (r.note || '').replace(/\s*\(?Trực thay:[^)]*\)?/gi, '').trim();
+    if (who) { r.tt = who; r.note = n ? `${n} (Trực thay: ${who})` : `Trực thay: ${who}`; }
+    else { delete r.tt; r.note = n; }
+    save(); render();
+  }
+  else if (d.gs !== undefined) {
+    const r = W(d.id);
+    if (t.checked) { r.s = d.gs; r.c = d.gs; r.gt = ''; r.real = ''; }
+    else { r.s = ''; r.c = ''; }
+    save(); render();
   }
   else if (d.k) {
     W(d.id)[d.k] = t.checked ? d.v : '';
@@ -5546,10 +5844,10 @@ function doAct(a) {
     const tid = curTid(), t = S.teams.find(x => x.id == tid);
     if (!t || lockedNow(tid)) return;
     const todo = [];
-    t.groups.forEach(g => g.w.forEach(w => {
+    t.groups.forEach(g => { if (isGuardGroup(t, g)) return; g.w.forEach(w => {
       const r = A(w.id);
       if (!r.s && !r.c && !isQ(w) && here(w)) todo.push(w.id);
-    }));
+    }); });
     if (!todo.length) { showToast('Tất cả mọi người trong tổ đã được chấm', 'info'); return; }
     showConfirm('Chấm nhanh cả ngày', `Đánh dấu "Làm cả ngày" cho ${todo.length} người chưa chấm của tổ ${t.name}?`, () => {
       todo.forEach(id => { const x = W(id); x.s = 'L'; x.c = 'L'; });
@@ -5559,8 +5857,8 @@ function doAct(a) {
     return;
   }
   if (a == 'done') {
-    const tid = curTid(); if (!tid || isAdmin() || lockedNow(tid)) return;
-    (S.done[date] = S.done[date] || {})[tid] = { t: Date.now() };
+    const tid = curTid(); if (!tid || lockedNow(tid) || (isAdmin() && !adminSelfTeam(tid))) return;
+    (S.done[date] = S.done[date] || {})[tid] = isAdmin() ? { t: Date.now(), by: 'quản trị' } : { t: Date.now() };
     save(); render();
     showToast(FB ? 'Đã lưu và gửi số liệu chấm công' : 'Đã lưu trên máy (chế độ offline)', 'success');
     return;
@@ -5717,6 +6015,155 @@ function sig(ws, r, spans) {
   ws.getRow(r + 2).height = 70;
 }
 
+/* ==========================================================================
+   EXCEL NGÀY – TỔ BẢO VỆ & TẠP VỤ XƯỞNG 1 (Bảo vệ theo Cổng & khung giờ)
+   ========================================================================== */
+function addDayBV(wb, name, t, d) {
+  const ws = wb.addWorksheet(name, { pageSetup: PS(1) });
+  const NB = 18;
+  ws.columns = [5, 28, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 8, 8, 9, 17, 18, 13].map(width => ({ width }));
+  const [y, m, dd] = d.split('-').map(Number), X = DS(d, t.id), tot = autoTot(d, t.id);
+  titleRow(ws, 1, NB, 'DANH SÁCH CHẤM CÔNG VÀ TĂNG CA ' + teamLab(t), 14, 1, 0, 26);
+  titleRow(ws, 2, NB, `Ngày ${dd} tháng ${m} năm ${y}  (${WK(d)})`, 12, 1, 0, 22);
+
+  const rows = {}, cnt = Array(12).fill(0);
+  const addCnt = (a, qd, mvd) => {
+    cnt[0] += a.s == 'L'; cnt[1] += a.s == 'P'; cnt[2] += a.s == 'K';
+    cnt[3] += a.c == 'L'; cnt[4] += a.c == 'P'; cnt[5] += a.c == 'K';
+    cnt[6] += tk(a, 'late') ? 1 : 0; cnt[7] += tk(a, 'out') ? 1 : 0; cnt[8] += tk(a, 'down') ? 1 : 0; cnt[9] += tk(a, 'ot') ? 1 : 0;
+    cnt[10] += qd ? 1 : 0; cnt[11] += mvd ? 1 : 0;
+  };
+  const styRow = (r, lastTick) => {
+    for (let c = 1; c <= NB; c++) {
+      const x = ws.getCell(r, c);
+      x.border = BD; x.font = c >= 3 && c <= lastTick ? FT(12, 1) : FT(10); x.alignment = c == 2 ? LEF : CEN;
+    }
+    ws.getRow(r).height = 19;
+  };
+  const head = (r, v, fill) => { const x = ws.getCell(r, v[0]); x.value = v[1]; if (fill) x.fill = FL(fill); };
+  let r = 3;
+
+  /* ---------- BẢNG 1: BẢO VỆ ---------- */
+  const guards = t.groups.filter(g => isGuardGroup(t, g));
+  if (guards.length) {
+    hdrRow(ws, r, Array(NB).fill(''), 26); hdrRow(ws, r + 1, Array(NB).fill(''), 24);
+    head(r, [1, 'STT']); head(r, [2, 'Họ và tên']);
+    head(r, [3, 'CỔNG 1'], 'CCCCEE'); head(r, [6, 'CỔNG 2'], 'FFE699');
+    let c = 3;
+    GATE_SHIFTS.forEach(G => G.items.forEach(it => { head(r + 1, [c, it], G.g == 1 ? 'CCCCEE' : 'FFE699'); ws.getCell(r + 1, c).alignment = { ...CEN, wrapText: true }; c++; }));
+    head(r, [12, 'Tổng giờ']); head(r, [13, 'Phép']); head(r, [14, 'K.phép']); head(r, [15, 'Nghỉ việc'], 'C0392B');
+    head(r, [16, 'Trực thay'], '6366F1'); head(r, [17, 'Ghi chú']); head(r, [18, 'Ký tên']);
+    ws.getCell(r, 15).font = { ...FT(10, 1), color: { argb: 'FFFFFFFF' } };
+    ws.getCell(r, 16).font = { ...FT(10, 1), color: { argb: 'FFFFFFFF' } };
+    [1, 2, 12, 13, 14, 15, 16, 17, 18].forEach(k => ws.mergeCells(r, k, r + 1, k));
+    ws.mergeCells(r, 3, r, 5); ws.mergeCells(r, 6, r, 11);
+    r += 2;
+    const g0 = r, gc = Array(16).fill(0);
+    guards.forEach(g => {
+      band(ws, r++, NB, g.n.toUpperCase());
+      let gsum = 0;
+      g.w.filter(w => here(w, d) || (w.to === d && w.mvt)).forEach((w, i) => {
+        const a0 = A(w.id, d), mvd = !!w.to && !!w.mvt && w.to === d, qd = !mvd && isQ(w, d), a = (qd || mvd) ? { ...E, note: a0.note } : a0;
+        styRow(r, 14); rows[w.id] = r;
+        ws.getCell(r, 1).value = i + 1; ws.getCell(r, 2).value = w.name;
+        const set = gtSet(a);
+        let cc = 3;
+        GATE_SHIFTS.forEach(G => G.items.forEach(it => {
+          const cell = ws.getCell(r, cc);
+          cell.fill = FL(G.g == 1 ? 'F1F1FB' : 'FFF8E1');
+          if (set.has(G.g + ':' + it)) { cell.value = TICK; gc[cc]++; }
+          cc++;
+        }));
+        const mins = guardMin(set);
+        if (mins) { gc[12] += mins / 60; const h = ws.getCell(r, 12); h.value = rd(mins / 60); h.numFmt = '0.0'; h.font = FT(11, 1); }
+        if (!set.size && a.s == 'P' && a.c == 'P') { ws.getCell(r, 13).value = TICK; gc[13]++; }
+        if (!set.size && a.s == 'K' && a.c == 'K') { ws.getCell(r, 14).value = TICK; gc[14]++; }
+        if (qd) { ws.getCell(r, 15).value = TICK; gc[15]++; }
+        ws.getCell(r, 15).fill = FL('FDE0DC'); ws.getCell(r, 16).fill = FL('DCE6FA');
+        if (a.tt) ws.getCell(r, 16).value = a.tt;
+        const nt = a.note || (mvd ? 'Chuyển sang ' + w.mvt : (w.from === d && w.mvf ? 'Chuyển từ ' + w.mvf : ''));
+        if (nt) ws.getCell(r, 17).value = nt;
+        addCnt(a, qd, mvd);
+        r++;
+      });
+    });
+    const g1 = r - 1;
+    hdrRow(ws, r, Array(NB).fill(''), 19);
+    ws.getCell(r, 1).value = 'TỔNG CỘNG'; ws.mergeCells(r, 1, r, 2);
+    for (let k = 3; k <= 11; k++) ws.getCell(r, k).value = { formula: `COUNTIF(${cl(k)}${g0}:${cl(k)}${g1},"${TICK}")`, result: gc[k] };
+    ws.getCell(r, 12).value = { formula: `SUM(L${g0}:L${g1})`, result: rd(gc[12]) };
+    ws.getCell(r, 12).numFmt = '0.0';
+    ws.getCell(r, 13).value = { formula: `COUNTIF(M${g0}:M${g1},"${TICK}")`, result: gc[13] };
+    ws.getCell(r, 14).value = { formula: `COUNTIF(N${g0}:N${g1},"${TICK}")`, result: gc[14] };
+    ws.getCell(r, 15).value = { formula: `COUNTIF(O${g0}:O${g1},"${TICK}")`, result: gc[15] };
+    r += 2;
+  }
+
+  /* ---------- BẢNG 2: TẠP VỤ (và các nhóm khác) ---------- */
+  const others = t.groups.filter(g => !isGuardGroup(t, g) && !g.k);
+  if (others.length) {
+    titleRow(ws, r, NB, tot ? 'TẠP VỤ – Tổng giờ làm việc trong ngày: ' + String(tot).replace('.', ',') + ' giờ' : 'TẠP VỤ', 10, 1, 0, 20); r++;
+    hdrRow(ws, r, Array(NB).fill(''), 34); hdrRow(ws, r + 1, Array(NB).fill(''), 20);
+    const H = {
+      1: 'STT', 2: 'Họ và tên',
+      3: 'Buổi sáng' + (X.m ? '\n(' + hm(X.m) + ')' : ''),
+      6: 'Buổi chiều+tối' + ((X.e || X.n) ? '\n(' + hm([X.e, X.n].filter(Boolean).join(', ')) + ')' : ''),
+      9: 'Đi trễ', 10: 'Ra ngoài', 11: 'Xuống ca', 12: 'Tăng ca', 13: 'Nghỉ việc', 14: 'Chuyển tổ', 15: 'Giờ thực', 17: 'Ghi chú', 18: 'Ký tên'
+    };
+    Object.entries(H).forEach(([k, v]) => ws.getCell(r, +k).value = v);
+    { const x = ws.getCell(r, 13); x.fill = FL('C0392B'); x.font = { ...FT(10, 1), color: { argb: 'FFFFFFFF' } }; }
+    { const x = ws.getCell(r, 14); x.fill = FL('6366F1'); x.font = { ...FT(10, 1), color: { argb: 'FFFFFFFF' } }; }
+    ['Làm', 'Phép', 'K.phép', 'Làm', 'Phép', 'K.phép'].forEach((v, i) => ws.getCell(r + 1, 3 + i).value = v);
+    [1, 2, 9, 10, 11, 12, 13, 14, 17, 18].forEach(k => ws.mergeCells(r, k, r + 1, k));
+    ws.mergeCells(r, 3, r, 5); ws.mergeCells(r, 6, r, 8); ws.mergeCells(r, 15, r + 1, 16);
+    r += 2;
+    const t0 = r, cn2 = Array(12).fill(0);
+    const dataRow2 = (r, i) => {
+      for (let c = 1; c <= NB; c++) {
+        const x = ws.getCell(r, c);
+        x.border = BD; x.font = c >= 3 && c <= 14 ? FT(12, 1) : FT(10); x.alignment = c == 2 ? LEF : CEN;
+      }
+      ws.getCell(r, 1).value = i; ws.getRow(r).height = 19;
+      ws.getCell(r, 13).fill = FL('FDE0DC'); ws.getCell(r, 14).fill = FL('DCE6FA');
+      ws.mergeCells(r, 15, r, 16);
+    };
+    const fillRow = (r, a, qd, mvd, nt) => {
+      const put = (c, ok) => { if (ok) { ws.getCell(r, c).value = TICK; cn2[c - 3]++; } };
+      put(3, a.s == 'L'); put(4, a.s == 'P'); put(5, a.s == 'K'); put(6, a.c == 'L'); put(7, a.c == 'P'); put(8, a.c == 'K');
+      put(9, tk(a, 'late')); put(10, tk(a, 'out')); put(11, tk(a, 'down')); put(12, tk(a, 'ot')); put(13, qd); put(14, mvd);
+      if (a.real !== '' && a.real != null) ws.getCell(r, 15).value = String(a.real);
+      if (nt) ws.getCell(r, 17).value = nt;
+      addCnt(a, qd, mvd);
+    };
+    others.forEach(g => {
+      band(ws, r++, NB, g.n.toUpperCase());
+      g.w.filter(w => here(w, d) || (w.to === d && w.mvt)).forEach((w, i) => {
+        const a0 = A(w.id, d), mvd = !!w.to && !!w.mvt && w.to === d, qd = !mvd && isQ(w, d), a = (qd || mvd) ? { ...E, note: a0.note } : a0;
+        dataRow2(r, i + 1); rows[w.id] = r; ws.getCell(r, 2).value = w.name;
+        fillRow(r, a, qd, mvd, a.note || (mvd ? 'Chuyển sang ' + w.mvt : (w.from === d && w.mvf ? 'Chuyển từ ' + w.mvf : '')));
+        r++;
+      });
+    });
+    band(ws, r++, NB, 'HỖ TRỢ (người tổ khác sang giúp)');
+    const sn = supN(t.id, d);
+    for (let i = 1; i <= sn; i++) {
+      const a = A(supId(t.id, i), d); dataRow2(r, i);
+      if (a.nm) ws.getCell(r, 2).value = a.nm;
+      fillRow(r, a, false, false, a.note);
+      r++;
+    }
+    const t1 = r - 1;
+    hdrRow(ws, r, Array(NB).fill(''), 19);
+    ws.getCell(r, 1).value = 'TỔNG CỘNG'; ws.mergeCells(r, 1, r, 2);
+    for (let c = 3; c <= 14; c++) ws.getCell(r, c).value = { formula: `COUNTIF(${cl(c)}${t0}:${cl(c)}${t1},"${TICK}")`, result: cn2[c - 3] };
+    r += 2;
+  }
+
+  sig(ws, r, [[1, 4], [8, 11], [15, 18]]);
+  ws.pageSetup.printArea = 'A1:R' + (r + 2);
+  return { name, rows, kh: [], tot: r, cnt, khs: 0, stat: true };
+}
+
 function addDay(wb, name, t, d) {
   const ws = wb.addWorksheet(name, { pageSetup: PS(1) });
   ws.columns = [5, 28, 6, 6, 7, 6, 6, 7, 8, 8, 7, 7, 8, 8, 17, 18, 13].map(width => ({ width }));
@@ -5819,7 +6266,7 @@ function addSummary(ws, teams, days, R, lab, xm) {
     const lb = (teams.length > 1 ? t.name + ' – ' : '') + 'Ngày ' + (+d.slice(8)) + (xm ? '/' + (+d.slice(5, 7)) : '') + ' (' + WK(d) + ')';
     body(r, 2, { text: lb, hyperlink: '#' + q + '!A1' }, LEF);
     for (let c = 3; c <= 14; c++) {
-      body(r, c, { formula: `${q}!${cl(c)}${I.tot}`, result: I.cnt[c - 3] });
+      body(r, c, I.stat ? I.cnt[c - 3] : { formula: `${q}!${cl(c)}${I.tot}`, result: I.cnt[c - 3] });
       T[c - 3] += I.cnt[c - 3];
     }
     body(r, 15, I.kh.length ? { formula: I.kh.map(x => `${q}!C${x}`).join('+'), result: I.khs } : 0);
@@ -5862,7 +6309,8 @@ function addSummary(ws, teams, days, R, lab, xm) {
         const F = [two('C', 'F'), two('D', 'G'), two('E', 'H'), one('I'), one('J'), one('K'), one('L')];
 
         body(r, 1, k + 1); body(r, 2, w.name, LEF);
-        F.forEach((f, c) => { body(r, 3 + c, { formula: f, result: rd(res[c]) }); T2[c] += res[c]; });
+        const isStat = days.some(d => R[t.id + '|' + d] && R[t.id + '|' + d].stat);
+        F.forEach((f, c) => { body(r, 3 + c, isStat ? rd(res[c]) : { formula: f, result: rd(res[c]) }); T2[c] += res[c]; });
         const txt = ex.join('; ');
         body(r, 10, txt, LEF); for (let c = 11; c <= 15; c++) body(r, c);
         ws.mergeCells(r, 10, r, 15);
@@ -5915,7 +6363,7 @@ async function exportXL(month) {
   const sw = month ? wb.addWorksheet('Tổng hợp', { pageSetup: PS(0) }) : null, R = {};
   teams.forEach(t => days.forEach(d => {
     const nm = (xm ? (multi ? t.name.slice(0, 24) + ' ' : 'Ngày ') + (+d.slice(8)) + '-' + (+d.slice(5, 7)) : (multi ? t.name + ' ' : 'Ngày ') + (+d.slice(8))).replace(/[\\\/?*\[\]:]/g, '-').slice(0, 31);
-    R[t.id + '|' + d] = addDay(wb, nm, t, d);
+    R[t.id + '|' + d] = (UK === 'x1' && t.id === 'bv') ? addDayBV(wb, nm, t, d) : addDay(wb, nm, t, d);
   }));
   if (month) addSummary(sw, teams, days, R, lab, xm);
 
