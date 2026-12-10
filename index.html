@@ -6358,18 +6358,46 @@ async function exportXL(month) {
   }
 
   showToast('Đang tạo file Excel...', 'info');
-  const multi = teams.length > 1, wb = new ExcelJS.Workbook();
-  wb.creator = U.name;
-  const sw = month ? wb.addWorksheet('Tổng hợp', { pageSetup: PS(0) }) : null, R = {};
-  teams.forEach(t => days.forEach(d => {
-    const nm = (xm ? (multi ? t.name.slice(0, 24) + ' ' : 'Ngày ') + (+d.slice(8)) + '-' + (+d.slice(5, 7)) : (multi ? t.name + ' ' : 'Ngày ') + (+d.slice(8))).replace(/[\\\/?*\[\]:]/g, '-').slice(0, 31);
-    R[t.id + '|' + d] = (UK === 'x1' && t.id === 'bv') ? addDayBV(wb, nm, t, d) : addDay(wb, nm, t, d);
-  }));
-  if (month) addSummary(sw, teams, days, R, lab, xm);
-
-  const buf = await wb.xlsx.writeBuffer();
-  file(buf, fn + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  showToast('Đã tải xuống file Excel thành công', 'success');
+  try {
+    const multi = teams.length > 1, wb = new ExcelJS.Workbook();
+    wb.creator = U.name;
+    const sw = month ? wb.addWorksheet('Tổng hợp', { pageSetup: PS(0) }) : null, R = {};
+    const used = new Set(['tổng hợp']);
+    const clean = x => String(x).replace(/[\\\/?*\[\]:]/g, '-').replace(/^'+|'+$/g, '').trim();
+    const mkName = (t, d) => {
+      const dd = xm ? (+d.slice(8)) + '-' + (+d.slice(5, 7)) : String(+d.slice(8));
+      const pre = multi ? clean(t.name) : 'Ngày';
+      let nm = (pre + ' ' + dd);
+      if (nm.length > 31) nm = pre.slice(0, 31 - dd.length - 1).trim() + ' ' + dd;
+      let base = nm, i = 2;
+      while (used.has(nm.toLowerCase())) { const sf = '~' + i++; nm = base.slice(0, 31 - sf.length) + sf; }
+      used.add(nm.toLowerCase());
+      return nm;
+    };
+    const total = teams.length * days.length;
+    let n = 0, lastT = Date.now();
+    for (const t of teams) {
+      for (const d of days) {
+        const nm = mkName(t, d);
+        R[t.id + '|' + d] = (UK === 'x1' && t.id === 'bv') ? addDayBV(wb, nm, t, d) : addDay(wb, nm, t, d);
+        n++;
+        if (Date.now() - lastT > 400) {
+          lastT = Date.now();
+          showToast('Đang tạo file Excel... ' + Math.round(n * 100 / total) + '%', 'info');
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+    }
+    if (month) addSummary(sw, teams, days, R, lab, xm);
+    showToast('Đang đóng gói file Excel...', 'info');
+    await new Promise(r => setTimeout(r, 0));
+    const buf = await wb.xlsx.writeBuffer();
+    file(buf, fn + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    showToast('Đã tải xuống file Excel thành công', 'success');
+  } catch (e) {
+    console.error(e);
+    showToast('Lỗi tạo file Excel: ' + (e && e.message ? e.message : e), 'error');
+  }
 }
 
 async function coExport() {
