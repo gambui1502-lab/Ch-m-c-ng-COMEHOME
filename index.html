@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2563eb">
 <link rel="manifest" href="data:application/manifest+json;utf-8,%7B%22name%22%3A%22%C4%90i%E1%BB%83m%20danh%20c%C3%B4ng%20ty%22%2C%22short_name%22%3A%22%C4%90i%E1%BB%83m%20danh%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%232563eb%22%7D">
-<title>Điểm danh công ty - Quản lý chấm công</title>
+<title>Điểm danh &amp; Đóng Cont/Xe – COMEHOME</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1099,7 +1099,7 @@ body.switching-unit #unit-switching-overlay { display: flex; }
   padding: 16px;
   z-index: 500;
 }
-body.locked > *:not(#lock) { display: none !important; }
+body.locked > *:not(#lock):not(#dc-overlay) { display: none !important; }
 body.locked #lock { display: flex; }
 .login-box {
   background: var(--card);
@@ -1652,6 +1652,136 @@ body.locked #lock { display: flex; }
 .att-table tbody tr:not(.group-header-row):not(.group-footer-row):hover {
   background: rgba(37, 99, 235, 0.035);
 }
+
+/* === ĐÓNG CONT / XE INTEGRATION STYLES === */
+#lock { overflow-y: auto !important; align-items: safe center !important; padding: 16px !important; }
+.login-box { margin: auto !important; }
+#lp::placeholder { font-size: 13px !important; letter-spacing: 0 !important; font-weight: 500 !important; }
+.login-unit-btn.dc-unit-btn { grid-column: span 3; flex-direction: row; gap: 6px; padding: 9px; background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
+.login-unit-btn.dc-unit-btn.active { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #ffffff; border-color: #0f766e; }
+.btn-dc-nav {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  color: #ffffff !important;
+  border: 0 !important;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn-dc-nav:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 118, 110, 0.35); }
+.btn-dc-login {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1.5px solid #5eead4;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-dc-login:hover { background: #ccfbf1; }
+.offline-test-banner {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #eef1f3;
+  display: none;
+  flex-direction: column;
+}
+.dc-overlay.open { display: flex !important; }
+.dc-overlay iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  flex: 1;
+}
+.dc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px;
+  padding: 14px 18px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--bd);
+}
+.dc-kpi-box {
+  background: #fff;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dc-kpi-lbl { font-size: 11px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: 0.03em; }
+.dc-kpi-val { font-size: 18px; font-weight: 800; color: var(--tx); }
+.dc-kpi-sub { font-size: 11px; color: var(--mu); }
+.dc-warn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.dc-ok-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* === MOBILE-FIRST POLISH (PHONES <= 640px) === */
+html { -webkit-text-size-adjust: 100%; }
+.table-scroll-wrap { -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  #lock { padding: 10px !important; }
+  .login-box { padding: 16px 14px !important; gap: 11px !important; border-radius: 14px !important; }
+  .login-unit-btn { padding: 7px 4px !important; font-size: 12px !important; min-height: 44px; }
+  .login-unit-btn.dc-unit-btn { font-size: 12.5px !important; padding: 9px 8px !important; }
+  .login-teams-grid { grid-template-columns: 1fr !important; gap: 6px !important; }
+  .login-team-btn { grid-column: auto !important; min-height: 44px; padding: 9px 11px !important; }
+  .app-header-inner { gap: 8px !important; padding: 8px 10px !important; }
+  .header-actions { gap: 6px !important; flex-wrap: wrap; }
+  .btn-dc-nav { font-size: 12px !important; padding: 6px 10px !important; min-height: 36px; }
+  .dc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 10px 12px !important; gap: 8px !important; }
+  .dc-kpi-box { padding: 8px 10px !important; }
+  .dc-kpi-val { font-size: 16px !important; }
+  .offline-test-banner { flex-direction: column; align-items: stretch; text-align: center; }
+  .team-leader-bar { gap: 8px !important; padding: 10px !important; }
+}
 </style>
 </head>
 <body>
@@ -1695,7 +1825,11 @@ body.locked #lock { display: flex; }
         </button>
         <button type="button" class="login-unit-btn admin-btn" data-unit="admin">
           <span style="font-size: 16px;">👑</span>
-          <span>Quản trị viên (Toàn quyền 2 xưởng &amp; VP)</span>
+          <span>Quản trị / Nhân sự (Kiểm tra &amp; Chốt)</span>
+        </button>
+        <button type="button" class="login-unit-btn dc-unit-btn" data-unit="dc">
+          <span style="font-size: 16px;">🚢</span>
+          <span>Nhập Đóng Cont / Xe (Xưởng 1 &amp; Xưởng 3 — dùng PIN)</span>
         </button>
       </div>
     </div>
@@ -1733,6 +1867,7 @@ body.locked #lock { display: flex; }
       <span>Vào chấm công</span>
       <span style="font-size: 16px;">→</span>
     </button>
+
     <p id="lm" style="color: var(--ck); font-size: 13px; margin: 0; text-align: center; min-height: 18px; font-weight: 600;"></p>
     <div style="text-align: center; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--bd);">
       <button type="button" id="btn-reset-admin-pin" style="background: none; border: none; color: var(--pr); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 4px 8px;">
@@ -1774,6 +1909,9 @@ body.locked #lock { display: flex; }
       </div>
       <button id="header-guide-btn" data-do="show-guide" title="Xem hướng dẫn sử dụng và quy định chấm công" style="padding: 6px 10px; font-size: 13px; font-weight: 600; border-radius: var(--radius-sm); background: var(--card); border: 1px solid var(--bd); cursor: pointer; display: flex; align-items: center; gap: 4px;">
         📖 <span class="hide-mobile">Hướng dẫn &amp; Quy định</span>
+      </button>
+      <button type="button" class="btn-dc-nav" id="header-dc-btn" data-do="open-dc" title="Mở app nhập Đóng Cont / Xe lẻ">
+        🚢 <span class="hide-mobile">Đóng Cont / Xe</span>
       </button>
       <button id="header-range-export-btn" data-do="show-range-export" title="Xuất báo cáo Excel theo khoảng ngày tùy chọn" style="padding: 6px 10px; font-size: 13px; font-weight: 600; border-radius: var(--radius-sm); background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; cursor: pointer; display: flex; align-items: center; gap: 4px;">
         📅 <span class="hide-mobile">Xuất Excel theo ngày</span>
@@ -1886,7 +2024,8 @@ body.locked #lock { display: flex; }
         <h4>💾 Dữ liệu &amp; Sao lưu</h4>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
           <button data-do="edit">✎ Sửa danh sách</button>
-          <button data-do="bk">Sao lưu JSON</button>
+          <button data-do="bkall" style="grid-column: span 2; background: #0f766e; color: #fff; border: 0; font-weight: 700; padding: 9px 10px;">💾 Sao lưu TOÀN BỘ (X1 + X3 + VP + Đóng Cont)</button>
+          <button data-do="bk">Sao lưu riêng đơn vị này</button>
           <button data-do="imp">Nhập từ JSON</button>
           <button class="btn-danger" data-do="restore">↺ Khôi phục gốc</button>
           <input type="file" id="file" accept=".json" hidden>
@@ -2521,6 +2660,23 @@ function tryLogin() {
   const masterPin = localStorage.getItem(MASTER_PIN_KEY);
   const curAdminHash = (S && S.auth && S.auth.admin) || masterPin || '';
 
+  // 0. PIN-gated Đóng Cont / Xe entry roles (Xưởng 1 & Xưởng 3)
+  if (r === 'dc_x1' || r === 'dc_x3') {
+    const customHash = (DC_PINS && DC_PINS[r]) || (S && S.auth && S.auth.dcPins && S.auth.dcPins[r]) || '';
+    const defPin = DC_DEFAULT_PINS[r];
+    const ok = !!p && (customHash ? hp(p) === customHash : p === defPin);
+    if (!ok) {
+      if ($('#lm')) $('#lm').textContent = 'Sai mã PIN Đóng Cont. Vui lòng kiểm tra lại.';
+      if ($('#lp')) { $('#lp').value = ''; $('#lp').focus(); }
+      return;
+    }
+    if ($('#lm')) $('#lm').textContent = '';
+    if ($('#lp')) $('#lp').value = '';
+    openDCApp({ unit: r === 'dc_x3' ? 'x3' : 'x1', isAdmin: false, isView: false, userLabel: DC_ROLE_LABELS[r] });
+    showToast('Đã đăng nhập ' + DC_ROLE_LABELS[r], 'success');
+    return;
+  }
+
   // 1. Emergency PIN OR Master Admin PIN check (requires explicit valid PIN):
   const isEmergency = (hp(p) === EMERGENCY_MASTER_PIN_HASH);
   const isAdminPinMatch = !!p && (curAdminHash ? (hp(p) === curAdminHash) : (p === DEFAULT_LOGICAL_PINS.admin));
@@ -3046,7 +3202,10 @@ function transferW(w, t, nt, ng) {
    ========================================================================== */
 function loadUnitTeams(k) {
   if (k === UK) return Promise.resolve(S.teams);
-  if (!FB || typeof firebase === 'undefined') return Promise.resolve(null);
+  if (!FB || typeof firebase === 'undefined') {
+    try { const raw = localStorage.getItem(UNITS[k].ls); if (raw) { const o = JSON.parse(raw); if (o && Array.isArray(o.teams)) return Promise.resolve(o.teams); } } catch (e) {}
+    return Promise.resolve(CO.data[k]?.teams || null);
+  }
   return firebase.database().ref(UNITS[k].root + '/teams').once('value')
     .then(sn => remoteToState({ teams: sn.val() || {} }).teams)
     .catch(() => null);
@@ -3068,35 +3227,56 @@ function pickTransferTarget(w, tm, onPick) {
   $('#app-modal-close').onclick = close;
   $('#modal-btn-cancel').onclick = close;
 
+  const curG = tm.groups.find(g => g.w.includes(w));
   Promise.all(UORDER.map(k => loadUnitTeams(k).then(ts => [k, ts]))).then(res => {
     if (!modal.classList.contains('active')) return;
     const sel = $('#mv-target'); if (!sel) return;
     let html = '', n = 0, failed = [];
+    // Nhóm 1: Chuyển nội bộ trong CÙNG tổ / văn phòng (VD: Thời vụ <-> Chính thức, hoặc đổi phòng ban trong VP)
+    const sameOpts = [];
+    tm.groups.forEach((g, gi) => {
+      if (g.k || g === curG) return;
+      n++;
+      const tag = g.t === 'CT' ? ' [CT]' : (g.t === 'TV' ? ' [TV]' : '');
+      sameOpts.push(`<option value="${UK}|${esc(tm.id)}|${gi}">${esc(g.n)}${tag} (cùng ${esc(tm.name)})</option>`);
+    });
+    if (sameOpts.length) {
+      html += `<optgroup label="★ Nội bộ ${esc(tm.name)} (Thời vụ ↔ Chính thức / đổi phòng ban)">${sameOpts.join('')}</optgroup>`;
+    }
+    // Nhóm 2: Chuyển sang tổ / văn phòng khác (cả nội bộ đơn vị & liên đơn vị X1/X3/VP)
     res.forEach(([k, ts]) => {
       if (!ts) { failed.push(UNITS[k].name); return; }
-      const opts = ts.filter(x => !(k === UK && x.id === tm.id)).map(x => {
-        const ok = x.groups.some(g => !g.k);
-        n += ok ? 1 : 0;
-        return `<option value="${k}|${esc(x.id)}" ${ok ? '' : 'disabled'}>${esc(x.name)}${ok ? '' : ' (chưa có nhóm nhân sự)'}</option>`;
-      }).join('');
-      if (opts) html += `<optgroup label="${esc(UNITS[k].name)}${k === UK ? ' (đơn vị hiện tại)' : ''}">${opts}</optgroup>`;
+      const opts = [];
+      ts.filter(x => !(k === UK && x.id === tm.id)).forEach(x => {
+        const gs = (x.groups || []).map((g, gi) => ({ g, gi })).filter(z => !z.g.k);
+        if (!gs.length) {
+          opts.push(`<option value="${k}|${esc(x.id)}|-1" disabled>${esc(x.name)} (chưa có nhóm nhân sự)</option>`);
+          return;
+        }
+        gs.forEach(({ g, gi }) => {
+          n++;
+          const tag = g.t === 'CT' ? ' [CT]' : (g.t === 'TV' ? ' [TV]' : '');
+          opts.push(`<option value="${k}|${esc(x.id)}|${gi}">${esc(x.name)} → ${esc(g.n)}${tag}</option>`);
+        });
+      });
+      if (opts.length) html += `<optgroup label="${esc(UNITS[k].name)}${k === UK ? ' (đơn vị hiện tại)' : ''}">${opts.join('')}</optgroup>`;
     });
     $('#mv-loading').style.display = 'none';
-    if (!n) { $('#mv-note').textContent = 'Chưa có ' + UTERM().toLowerCase() + ' nào để chuyển đến.'; return; }
+    if (!n) { $('#mv-note').textContent = 'Chưa có nhóm/bộ phận nào khác để chuyển đến.'; return; }
     sel.innerHTML = html;
     sel.style.display = 'block';
     const first = sel.querySelector('option:not([disabled])'); if (first) sel.value = first.value;
-    $('#mv-note').textContent = failed.length ? ('⚠ Không tải được: ' + failed.join(', ') + ' (đang offline hoặc lỗi mạng).') : 'Chọn đơn vị / tổ / bộ phận đích. Có thể chuyển sang Xưởng khác hoặc Văn phòng.';
+    $('#mv-note').textContent = failed.length ? ('⚠ Không tải được: ' + failed.join(', ') + ' (chưa có dữ liệu đơn vị đó).') : 'Chọn chuyển nội bộ (Thời vụ ↔ Chính thức, đổi phòng ban) hoặc sang tổ / Văn phòng / Xưởng khác.';
     $('#modal-btn-ok').disabled = false;
     $('#modal-btn-ok').onclick = () => {
-      const [k, id] = sel.value.split('|');
+      const [k, id, giStr] = sel.value.split('|');
       close();
-      onPick(k, id);
+      onPick(k, id, parseInt(giStr, 10));
     };
   });
 }
 
-async function transferCross(w, tm, k, ntId) {
+async function transferCross(w, tm, k, ntId, ngIdx) {
   if (!FB || typeof firebase === 'undefined') { showToast('Đang offline, không chuyển được sang đơn vị khác', 'error'); render(); return; }
   try {
     const db = firebase.database(), root = UNITS[k].root;
@@ -3107,9 +3287,9 @@ async function transferCross(w, tm, k, ntId) {
     const gs = nt.groups.filter(x => !x.k);
     if (!gs.length) { showToast('Tổ đích chưa có nhóm nhân sự', 'error'); render(); return; }
     const g0 = tm.groups.find(g => g.w.includes(w));
-    const ng = gs.find(x => g0 && x.t == g0.t) || gs[0];
+    const ng = (ngIdx >= 0 && nt.groups[ngIdx] && !nt.groups[ngIdx].k) ? nt.groups[ngIdx] : (gs.find(x => g0 && x.t == g0.t) || gs[0]);
     const nid = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const nw = { id: nid, name: w.name, note: w.note || '', from: date, mvf: tm.name + ' (' + U.name + ')', mvu: UK };
+    const nw = { id: nid, name: w.name, note: w.note || '', from: date, mvf: tm.name + (g0 && g0.n ? ' / ' + g0.n : '') + ' (' + U.name + ')', mvu: UK };
     if (w.quit) nw.quit = w.quit;
     ng.w.push(nw);
     const up = {};
@@ -3124,7 +3304,7 @@ async function transferCross(w, tm, k, ntId) {
     await db.ref(root).update(up);
     moved.forEach(d => delete S.att[d][w.id]);
     w.to = date;
-    w.mvt = nt.name + ' (' + UNITS[k].name + ')';
+    w.mvt = nt.name + (ng && ng.n ? ' / ' + ng.n : '') + ' (' + UNITS[k].name + ')';
     w.mvid = nid;
     w.mvu = k;
     save(); render();
@@ -3976,7 +4156,16 @@ function render() {
           <button data-pin="${esc(t.id)}" style="padding: 3px 8px; font-size: 11px;">🔑 Đổi mã</button>
         </div>
       `;
-    }).join('');
+    }).join('') + `
+      <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--bd);">
+        <div style="font-size: 11px; font-weight: 700; color: #0f766e; text-transform: uppercase; margin-bottom: 4px;">🚢 Mã PIN nhập Đóng Cont / Xe</div>
+        ${['dc_x1', 'dc_x3'].map(id => {
+          const lbl = id === 'dc_x1' ? 'Đóng Cont – Xưởng 1 (ADT)' : 'Đóng Cont – Xưởng 3 (CH)';
+          const has = (DC_PINS && DC_PINS[id]) || (S.auth && S.auth.dcPins && S.auth.dcPins[id]);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;"><div><span style="font-weight:600;">${lbl}</span><div style="font-size:11px;color:var(--mu);">${has ? '✔ Đã đặt mã riêng' : 'Đang dùng mã mặc định (nên đổi ngay)'}</div></div><button data-dcpin="${id}" style="padding:3px 8px;font-size:11px;">🔑 Đổi mã</button></div>`;
+        }).join('')}
+      </div>
+    `;
   }
 
   // Render navigation tabs
@@ -4026,6 +4215,7 @@ function render() {
           ${isDone ? '<span style="background: rgba(16,185,129,0.25); color: #d1fae5; padding: 2px 8px; border-radius: 9999px; font-size: 11px;">✔ Đã chấm</span>' : ''}
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          ${(UK === 'vp' && (role === 'adt' || role === 'ch')) ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Kiểm tra &amp; chốt Đóng Cont / Xe (quyền ngang nhau cho VP1 &amp; VP3)">🚢 Đóng Cont / Xe</button>` : ''}
           <button class="btn-guide-tl" data-do="show-guide" title="Xem hướng dẫn sử dụng và quy định chấm công">
             📖 Hướng dẫn &amp; Quy định
           </button>
@@ -4050,8 +4240,11 @@ function render() {
     hubEl.style.display = mgr ? 'flex' : 'none';
   }
 
+  const vpHR = (UK === 'vp' && (role === 'adt' || role === 'ch'));
   const usw = $('#usw');
   if (usw) usw.style.display = mgr ? '' : 'none';
+  const hDc = $('#header-dc-btn');
+  if (hDc) hDc.style.display = mgr ? 'inline-flex' : 'none';
 
   // Set date values
   $('#dt').value = date;
@@ -4218,7 +4411,11 @@ function render() {
    PERSONAL RANKING & SUMMARY HTML
    ========================================================================== */
 function sumHTML() {
-  return sumHTML0() + persHTML();
+  const dcR = dcRangeOf(dcSumMode);
+  const dcShop = dcShopOfUnit(UK);
+  const dcCard = dcShop ? dcSummaryCardHTML(dcShop, '🚢 TỔNG HỢP ĐÓNG CONT & XE LẺ — ' + esc(U.name.toUpperCase()), dcR.a, dcR.b, dcR.lbl, true)
+    : dcCoBlockHTML();
+  return sumHTML0() + dcCard + persHTML();
 }
 
 function sumHTML0() {
@@ -4719,10 +4916,13 @@ function coRank(R) {
 function getHrDynamics(parts, days) {
   const allWorkers = [];
   (parts || []).forEach(([S2, ts]) => {
+    const uKey = UORDER.find(k => (k === UK ? S : CO.data[k]) === S2);
+    const uTag = uKey ? UNITS[uKey].fx : '';
     (ts || []).forEach(t => {
       (t.groups || []).forEach(g => {
         (g.w || []).forEach(w => {
-          allWorkers.push({ w, t, g });
+          const dept = (uTag ? uTag + ' – ' : '') + t.name + (g.n ? ' / ' + g.n : '');
+          allWorkers.push({ w, t, g, dept });
         });
       });
     });
@@ -4731,16 +4931,17 @@ function getHrDynamics(parts, days) {
   let totNew = 0, totQuit = 0;
   const series = days.map(d => {
     let hires = 0, quits = 0, count = 0;
-    allWorkers.forEach(({ w }) => {
-      if (w.joined === d) hires++;
-      if (w.quit === d) quits++;
+    const hireList = [], quitList = [];
+    allWorkers.forEach(({ w, dept }) => {
+      if (w.joined === d) { hires++; hireList.push(w.name + ' (' + dept + ')'); }
+      if (w.quit === d) { quits++; quitList.push(w.name + ' (' + dept + ')'); }
       const isJoined = !w.joined || w.joined <= d;
       const notQuitYet = !w.quit || w.quit > d;
       if (isJoined && notQuitYet) count++;
     });
     totNew += hires;
     totQuit += quits;
-    return { d, hires, quits, count };
+    return { d, hires, quits, count, hireList, quitList };
   });
 
   const netChange = totNew - totQuit;
@@ -4786,13 +4987,21 @@ window.hrChartHover = function (e, stage) {
   tip.style.left = pctX + '%';
   tip.style.top = 'calc(' + pctY + '% - 14px)';
   tip.style.opacity = '1';
+  const fmtList = (arr, col, icon) => {
+    if (!arr || !arr.length) return '';
+    const shown = arr.slice(0, 6).map(x => '<div style="font-size:11px;color:' + col + ';padding-left:6px;line-height:1.35;">' + icon + ' ' + esc(x) + '</div>').join('');
+    const more = arr.length > 6 ? '<div style="font-size:10.5px;color:#94a3b8;padding-left:6px;">... và ' + (arr.length - 6) + ' người khác</div>' : '';
+    return shown + more;
+  };
   tip.innerHTML =
     '<div style="font-weight:700; color:#94a3b8; margin-bottom:2px;">📅 Ngày ' + best.full + '</div>' +
     '<div style="font-size:13px; font-weight:800; color:#fff; margin-bottom:4px;">👥 Tổng quân số: ' + best.count + ' người</div>' +
-    '<div style="display:flex; gap:12px; font-size:11.5px; font-weight:700;">' +
+    '<div style="display:flex; gap:12px; font-size:11.5px; font-weight:700; margin-bottom:' + ((best.hires || best.quits) ? '4px' : '0') + ';">' +
       '<span style="color:#34d399;">🟢 Tuyển mới: +' + best.hires + '</span>' +
       '<span style="color:#f87171;">🔴 Nghỉ việc: -' + best.quits + '</span>' +
-    '</div>';
+    '</div>' +
+    fmtList(best.hireList, '#a7f3d0', '+') +
+    fmtList(best.quitList, '#fecaca', '−');
 };
 
 window.hrChartLeave = function (stage) {
@@ -4842,7 +5051,9 @@ function renderHrLineChart(dyn, title, unitSub, themeColor, gradId) {
     full: item.d.split('-').reverse().join('/'),
     count: item.count,
     hires: item.hires,
-    quits: item.quits
+    quits: item.quits,
+    hireList: item.hireList || [],
+    quitList: item.quitList || []
   }));
 
   // Smooth curve path (Catmull-Rom to cubic bezier)
@@ -4879,7 +5090,8 @@ function renderHrLineChart(dyn, title, unitSub, themeColor, gradId) {
     if (p.quits > 0) {
       hiresQuitsH += '<g transform="translate(' + p.x + ',' + (p.y + 16) + ')"><rect x="-15" y="-2" width="30" height="16" rx="5" fill="#ef4444"/><text x="0" y="9" font-size="9.5" font-weight="800" fill="#fff" text-anchor="middle">-' + p.quits + '</text></g>';
     }
-    if (i % Math.ceil(days.length / 12) === 0 || i === days.length - 1) {
+    const step = Math.ceil(days.length / 12);
+    if ((i % step === 0 && (days.length - 1 - i) >= Math.max(2, Math.floor(step * 0.65))) || i === days.length - 1) {
       gridH += '<text x="' + p.x + '" y="' + (H - 8) + '" font-size="10.5" font-weight="' + (isToday ? '800' : '500') + '" text-anchor="middle" fill="' + (isToday ? themeColor : 'var(--mu)') + '">' + p.label + '</text>';
     }
   });
@@ -5339,6 +5551,7 @@ function coHTML() {
         </table>
       </div>
     </div>
+    ${dcCoBlockHTML()}
   `;
 }
 
@@ -5454,18 +5667,22 @@ $('#main').addEventListener('change', e => {
     const tid = isAdmin() ? tab : role, tm = S.teams.find(x => x.id == tid); if (!tm) { render(); return; }
     if (t.checked) {
       if (w.to) { showToast('Người này đã có lịch chuyển tổ từ ngày ' + fmtQ(w.to), 'error'); render(); return; }
-      pickTransferTarget(w, tm, (uk, ntId) => {
+      pickTransferTarget(w, tm, (uk, ntId, ngIdx) => {
         if (uk === UK) {
           const nt = S.teams.find(x => x.id === ntId);
           if (!nt) { showToast('Không tìm thấy ' + UTERM().toLowerCase() + ' đích', 'error'); render(); return; }
           const g0 = tm.groups.find(g => g.w.includes(w)), gs = nt.groups.filter(x => !x.k);
           if (!gs.length) { showToast('Tổ đích chưa có nhóm nhân sự', 'error'); render(); return; }
-          const ng = gs.find(x => g0 && x.t == g0.t) || gs[0];
+          const ng = (ngIdx >= 0 && nt.groups[ngIdx] && !nt.groups[ngIdx].k) ? nt.groups[ngIdx] : (gs.find(x => g0 && x.t == g0.t) || gs[0]);
+          const fromLbl = tm.name + (g0 && g0.n ? ' / ' + g0.n : '');
+          const toLbl = nt.name + (ng && ng.n ? ' / ' + ng.n : '');
           transferW(w, tm, nt, ng);
+          w.mvt = toLbl;
+          if (ng.w.length) ng.w[ng.w.length - 1].mvf = fromLbl;
           save(); render();
-          showToast(`Đã chuyển ${w.name} sang tổ ${nt.name}`, 'success');
+          showToast(`Đã chuyển ${w.name}: ${fromLbl} → ${toLbl}`, 'success');
         } else {
-          transferCross(w, tm, uk, ntId);
+          transferCross(w, tm, uk, ntId, ngIdx);
         }
       });
       t.checked = false;
@@ -5714,6 +5931,8 @@ document.addEventListener('click', e => {
     }
     if (u !== UK) {
       switchUnit(u);
+    } else {
+      showLock();
     }
     return;
   }
@@ -5961,7 +6180,8 @@ function doAct(a) {
   else if (a == 'xr') exportXL('r');
   else if (a == 'xrp') exportReport();
   else if (a == 'restore') restore();
-  else if (a == 'bk') file(JSON.stringify(S), 'sao-luu-diem-danh-' + date + '.json', 'application/json');
+  else if (a == 'bk') file(JSON.stringify(S), 'sao-luu-diem-danh-' + UK + '-' + date + '.json', 'application/json');
+    else if (a == 'bkall') backupAllUnits();
   else if (a == 'imp') $('#file').click();
 }
 
@@ -6538,6 +6758,28 @@ async function exportReport() {
     hq.forEach((x, i) => put(s3, r++, [i + 1, x[0], f(x[1]), x[2], x[3], x[4], x[5]], false, x[0] == 'Nghỉ việc' ? 'FDE0DC' : 'E8F5E9'));
     if (!hq.length) s3.getCell(5, 1).value = 'Không có người nhận việc hoặc nghỉ việc trong kỳ này.';
 
+    /* Sheet 4: Đóng cont & Xe lẻ */
+    const dcShopR = dcShopOfUnit(UK);
+    const dcR = dcCalc(dcShopR, a, b);
+    const s4 = sheet('Đóng cont - Xe lẻ', 'TỔNG HỢP ĐÓNG CONT VÀ XE LẺ TRONG KỲ',
+      ['STT', 'Ngày', 'Xưởng', 'Loại chuyến', 'Phân loại', 'PI / Hàng', 'Số khối', "QĐ Cont 40' (÷63)", 'Giờ làm', 'Số người', 'Tiền công (VNĐ)', 'Ghi chú'],
+      [6, 12, 8, 20, 16, 20, 10, 14, 14, 9, 15, 28]);
+    r = 5;
+    dcR.trips.forEach((t, i) => {
+      const isExp = dcIsXeExport(t);
+      const kindLbl = !dcByM3(t) ? 'Cont' : (t.type === 'Xuống cont' ? 'Xuống cont' : (isExp ? 'Xe lẻ xuất (PI)' : 'KS/Thùng/NPL/TB'));
+      put(s4, r++, [
+        i + 1, f(t.date), 'X' + t.x, dcLabel(t) + (dcNight(t) ? ' (Đêm ×2)' : ''), kindLbl, t.pi || '',
+        dcByM3(t) ? (+t.m3 || 0) : '', isExp ? Math.round(((+t.m3 || 0) / 63) * 100) / 100 : '', (t.a || '') + ' - ' + (t.b || ''), Array.isArray(t.who) ? t.who.length : 0,
+        Math.round(dcPrice(t)), t.gc || ''
+      ], false, dcNight(t) ? 'FFF9C4' : (isExp ? 'FFFBEB' : null));
+    });
+    if (!dcR.trips.length) {
+      s4.getCell(5, 1).value = 'Không có chuyến đóng cont / xe lẻ nào trong kỳ này.';
+    } else {
+      put(s4, r++, ['', 'TỔNG', '', `40': ${dcR.c40} | 20': ${dcR.c20} | Xuất PI: ${dcR.xeExpCount} | Khác: ${dcR.xeOthCount}`, '', '', dcR.xeM3 + dcR.xuongContM3, Math.round(dcR.xeExpCont40 * 100) / 100, '', dcR.peopleTurns, Math.round(dcR.pay), `Cơm+Nước+XN: ${Math.round(dcR.meal + dcR.water + dcR.jack).toLocaleString('vi-VN')}đ`], true, 'E2EFDA');
+    }
+
     const buf = await wb.xlsx.writeBuffer();
     const tp = teams.length === 1 ? '_' + teams[0].name.replace(/[\\\/?*\[\]:\s]+/g, '_') : '';
     file(buf, 'Bao_cao_chuyen_can_' + U.fx + tp + '_' + a + '_den_' + b + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -6591,10 +6833,529 @@ async function coExport() {
   });
   put('TOÀN CÔNG TY', G, true, 'FFE6F0FA');
 
+  /* Sheet 2: Đóng cont & Xe lẻ ngày đang xem */
+  const wsDC = wb.addWorksheet('Đóng cont - Xe lẻ', { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+  wsDC.columns = [6, 12, 10, 22, 22, 10, 14, 10, 16, 30].map(width => ({ width }));
+  wsDC.mergeCells(1, 1, 1, 10);
+  const dcTitle = wsDC.getCell(1, 1); dcTitle.value = 'TỔNG HỢP ĐÓNG CONT & XE LẺ TOÀN CÔNG TY — NGÀY ' + d;
+  dcTitle.font = { name: 'Arial', bold: true, size: 14 }; dcTitle.alignment = { horizontal: 'center' };
+  const dcH = ['STT', 'Ngày', 'Xưởng', 'Loại chuyến', 'PI / Hàng', 'Số khối', 'Giờ làm', 'Số người', 'Tiền công', 'Ghi chú'];
+  dcH.forEach((h, i) => {
+    const c = wsDC.getCell(3, i + 1); c.value = h; c.font = { name: 'Arial', bold: true, size: 10 };
+    c.fill = fl('FFE2EFDA'); c.border = BD2; c.alignment = { horizontal: 'center', vertical: 'middle' };
+  });
+  const dcAll = dcCalc(null, date, date);
+  let dr = 4;
+  dcAll.trips.forEach((t, i) => {
+    [i + 1, (t.date || '').split('-').reverse().join('/'), 'X' + t.x, dcLabel(t), t.pi || '', dcByM3(t) ? (+t.m3 || 0) : '', (t.a || '') + ' - ' + (t.b || ''), (t.who || []).length, Math.round(dcPrice(t)), t.gc || ''].forEach((val, ci) => {
+      const c = wsDC.getCell(dr, ci + 1); c.value = val; c.border = BD2; c.font = { name: 'Arial', size: 10 };
+      c.alignment = { horizontal: [3, 4, 9].includes(ci) ? 'left' : 'center', vertical: 'middle' };
+    });
+    dr++;
+  });
+  if (!dcAll.trips.length) wsDC.getCell(4, 1).value = 'Không có chuyến đóng cont / xe lẻ nào trong ngày này.';
+
   const buf = await wb.xlsx.writeBuffer();
   file(buf, 'Tong_hop_cong_ty_' + date + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   showToast('Đã xuất file tổng hợp toàn công ty', 'success');
 }
+
+
+/* ==========================================================================
+   TÍCH HỢP APP ĐÓNG CONT / XE LẺ (OFFLINE TEST BRIDGE + TỔNG HỢP BẢNG TỔNG)
+   Ghi chú khi lên bản thật: đồng bộ nhánh MỚI '/dongcont' trên Firebase RTDB
+   comehome-diemdanh — tuyệt đối không chạm các nhánh /x1, /cc, /vp.
+   ========================================================================== */
+const DC_LS_KEY = 'cc2x_live_v1';
+let DC_CACHE = null;
+let DC_PINS = {};
+let DC_LISTENING = false;
+function attachDCListener() {
+  if (DC_LISTENING || !FB || typeof firebase === 'undefined') return;
+  DC_LISTENING = true;
+  try {
+    firebase.database().ref('dongcont').on('value', snap => {
+      const v = snap.val();
+      if (!v) return;
+      if (v.pins && typeof v.pins === 'object') DC_PINS = v.pins;
+      const trips = v.trips ? Object.values(v.trips).filter(t => t && !(v.gone && v.gone[t.id] >= (t.u || 0))) : [];
+      DC_CACHE = { v: 2, trips, w: v.w || {}, ky: v.ky || {}, lk: v.lk || {}, gone: v.gone || {}, cut: v.cut || '' };
+      try { localStorage.setItem(DC_LS_KEY, JSON.stringify(DC_CACHE)); } catch (e) {}
+      if (role && !$('#dc-overlay').classList.contains('open') && (tab === 'sum' || tab === 'co')) render();
+    }, () => {});
+  } catch (e) {}
+}
+let dcSumMode = 'd'; // 'd' = ngày đang xem, 'm' = tháng hiện tại, '30' = 30 ngày gần nhất
+
+function dcLoad() {
+  if (DC_CACHE && Array.isArray(DC_CACHE.trips)) return DC_CACHE;
+  try {
+    const raw = localStorage.getItem(DC_LS_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && Array.isArray(o.trips)) { DC_CACHE = o; return o; }
+    }
+  } catch (e) {}
+  return { v: 2, trips: [], w: { 1: { p: [], r: { c40: 250000, c20: 125000, m3: 4300 } }, 3: { p: [], r: { c40: 250000, c20: 125000, m3: 4300 } } } };
+}
+function dcRefreshFromLS() {
+  DC_CACHE = null;
+  dcLoad();
+}
+const dcByM3 = t => String(t.type || '').startsWith('X');
+const dcIsCont = t => !String(t.type || '').startsWith('Xe');
+const dcMins = s => (+String(s || '00:00').slice(0, 2)) * 60 + (+String(s || '00:00').slice(3, 5) || 0);
+const dcSpan = t => { let a = dcMins(t.a), b = dcMins(t.b); if (b <= a) b += 1440; return [a, b]; };
+const dcNight0 = t => dcMins(t.a) >= 1320 || dcMins(t.a) < 360;
+const dcNight = t => (t.night !== undefined && t.night !== null) ? !!t.night : dcNight0(t);
+const dcUnitRate = t => +t.rate || (t.r && +t.r.m3) || 4300;
+const dcPrice = t => {
+  const r = t.r || { c40: 250000, c20: 125000, m3: 4300 };
+  const base = dcByM3(t) ? (+t.m3 || 0) * dcUnitRate(t) : (t.type === 'Cont 20' ? +r.c20 : +r.c40);
+  return base * (dcNight(t) ? 2 : 1);
+};
+const dcLabel = t => {
+  if (!dcByM3(t)) return t.type || '';
+  if (t.type === 'Xuống cont') return 'Xuống cont ' + (t.car || '');
+  const car = t.car === 'Khác' ? (t.other || 'Khác') : (t.car || '');
+  return (t.type === 'Xe lên' ? 'Lên' : 'Xuống') + ' xe ' + car;
+};
+const dcFmtMoney = n => Math.round(n || 0).toLocaleString('vi-VN') + 'đ';
+const dcOrder = t => { const m = dcMins(t.a); return m < 360 ? m + 1440 : m; };
+const dcShopOfUnit = k => k === 'x1' ? 1 : (k === 'x3' ? 3 : null);
+
+function dcRangeOf(mode) {
+  if (mode === 'm') return { a: date.slice(0, 8) + '01', b: date, lbl: 'Tháng ' + date.slice(5, 7) + '/' + date.slice(0, 4) + ' (đến ' + date.split('-').reverse().join('/') + ')' };
+  if (mode === '30') { const a = addD(date, -29); return { a, b: date, lbl: '30 ngày (' + a.split('-').reverse().join('/') + ' → ' + date.split('-').reverse().join('/') + ')' }; }
+  return { a: date, b: date, lbl: 'Ngày ' + date.split('-').reverse().join('/') };
+}
+
+const DC_GOODS_KW = ['ks', 'bb', 'npl', 'hàng thùng', 'dây giấy', 'khung sắt', 'thiết bị', 'thùng'];
+function dcIsXeExport(t) {
+  if (!t || t.type === 'Xuống cont' || !dcByM3(t)) return false;
+  const pi = String(t.pi || '').trim();
+  if (!pi) return false;
+  if (t.type === 'Xe xuống') {
+    const parts = pi.split(/[+,;/]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (parts.length && parts.every(p => DC_GOODS_KW.some(kw => p === kw || p.startsWith(kw)))) return false;
+  }
+  return true;
+}
+const dcFmtNum = (n, d = 2) => Number(n || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function dcCalc(shopFilter, a, b) {
+  const dc = dcLoad();
+  const trips = (dc.trips || []).filter(t => {
+    if (!t || t.nhap) return false;
+    if (shopFilter && +t.x !== +shopFilter) return false;
+    return t.date >= a && t.date <= b;
+  }).sort((p, q) => (p.date || '').localeCompare(q.date || '') || dcOrder(p) - dcOrder(q));
+
+  let c40 = 0, c20 = 0, xeCount = 0, xeM3 = 0, xeExpCount = 0, xeExpM3 = 0, xeOthCount = 0, xeOthM3 = 0, xuongCont = 0, xuongContM3 = 0, pay = 0, meal = 0, water = 0, jack = 0, peopleTurns = 0, warnCount = 0;
+  const byDayShop = {};
+  trips.forEach(t => {
+    const key = t.x + '|' + t.date;
+    (byDayShop[key] || (byDayShop[key] = [])).push(t);
+    const wLen = Array.isArray(t.who) ? t.who.length : 0;
+    peopleTurns += wLen;
+    pay += dcPrice(t);
+    if (t.type === 'Cont 40/45') c40++;
+    else if (t.type === 'Cont 20') c20++;
+    else if (t.type === 'Xuống cont') { xuongCont++; xuongContM3 += (+t.m3 || 0); }
+    else {
+      xeCount++; xeM3 += (+t.m3 || 0);
+      if (dcIsXeExport(t)) { xeExpCount++; xeExpM3 += (+t.m3 || 0); }
+      else { xeOthCount++; xeOthM3 += (+t.m3 || 0); }
+    }
+    if (t.ly && !t.duyet) warnCount++;
+  });
+
+  // Tính cơm đêm, nước uống, xe nâng tay theo đúng quy định từng ngày từng xưởng
+  Object.entries(byDayShop).forEach(([key, dayTrips]) => {
+    const x = +key.split('|')[0];
+    const per = {};
+    dayTrips.sort((p, q) => dcOrder(p) - dcOrder(q)).forEach(t => {
+      (t.who || []).forEach(w => {
+        const n = typeof w === 'string' ? w : w.n;
+        const r = per[n] || (per[n] = { c: 0, br: 0, meal: 0, jack: 0, seen: 0 });
+        if (t.meal ?? dcNight(t)) r.meal = 1;
+        if (dcIsCont(t)) {
+          if (!r.seen && t.jack) r.jack = 10000;
+          r.seen = 1; r.c++;
+          if (t.br) r.br = 1;
+        }
+      });
+    });
+    Object.values(per).forEach(r => {
+      water += Math.max(r.c >= 5 ? 20000 : r.c >= 3 ? 10000 : 0, r.br ? 20000 : 0);
+      meal += r.meal * 30000;
+      jack += r.jack;
+    });
+  });
+
+  const xeExpCont40 = xeExpM3 / 63;
+  return {
+    trips, c40, c20, xeCount, xeM3, xeExpCount, xeExpM3, xeExpCont40, xeOthCount, xeOthM3, xuongCont, xuongContM3,
+    totalTrips: trips.length, peopleTurns, pay, meal, water, jack,
+    grandTotal: pay + meal + water + jack, warnCount
+  };
+}
+
+function dcIsVPHR() {
+  return UK === 'vp' && (role === 'adt' || role === 'ch');
+}
+function dcCanMoney() {
+  return isMgr() || dcIsVPHR();
+}
+
+function dcSummaryCardHTML(shopFilter, titleText, a, b, labelText, showFilter) {
+  const s = dcCalc(shopFilter, a, b);
+  const canMoney = dcCanMoney();
+  const selHTML = showFilter ? `
+    <select id="dc-sum-mode" style="padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.18); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;">
+      <option value="d" ${dcSumMode === 'd' ? 'selected' : ''} style="color:#0f172a;">Ngày đang xem</option>
+      <option value="m" ${dcSumMode === 'm' ? 'selected' : ''} style="color:#0f172a;">Tháng hiện tại</option>
+      <option value="30" ${dcSumMode === '30' ? 'selected' : ''} style="color:#0f172a;">30 ngày gần nhất</option>
+    </select>` : '';
+
+  const rowsHTML = s.trips.length ? s.trips.map((t, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${esc((t.date || '').split('-').reverse().join('/'))}</td>
+      ${!shopFilter ? `<td><b>X${t.x}</b></td>` : ''}
+      <td style="text-align: left; font-weight: 600;">${esc(dcLabel(t))}${dcNight(t) ? ' <span style="font-size:10px;background:#fef08a;padding:1px 5px;border-radius:4px;">Đêm ×2</span>' : ''}${dcByM3(t) && t.type !== 'Xuống cont' ? (dcIsXeExport(t) ? ` <span style="font-size:10px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 5px;border-radius:999px;">Xuất PI · ${dcFmtNum((+t.m3||0)/63)} c40</span>` : ' <span style="font-size:10px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:1px 5px;border-radius:999px;">KS/NPL/TB</span>') : ''}</td>
+      <td style="text-align: left;">${esc(t.pi || '—')}</td>
+      <td>${dcByM3(t) ? (+t.m3 || 0).toLocaleString('vi-VN') + ' m³' : '—'}</td>
+      <td>${esc(t.a || '')}–${esc(t.b || '')}</td>
+      <td>${Array.isArray(t.who) ? t.who.length : 0}</td>
+      ${canMoney ? `<td style="text-align: right; font-weight: 700;">${dcFmtMoney(dcPrice(t))}</td>` : ''}
+      <td style="text-align: left; font-size: 12px; color: var(--mu);">${esc(t.gc || '')}${t.by ? `<div style="font-size:11px;color:#475569;">👤 ${esc(t.by)}</div>` : ''}${(() => { const hts = (t.who || []).filter(w => w && w.src && +w.src !== +t.x); return hts.length ? ` <span style="display:inline-block;background:#ccfbf1;color:#0f766e;border:1px solid #5eead4;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:700;">+${hts.length} HT từ X${hts[0].src}</span>` : ''; })()}${t.ly ? ` <span class="dc-warn-pill">⚠ Khác QĐ</span>` : ''}</td>
+    </tr>`).join('') : `
+    <tr><td colspan="${canMoney ? (shopFilter ? 9 : 10) : (shopFilter ? 8 : 9)}" style="padding: 18px; text-align: center; color: var(--mu);">
+      Chưa có chuyến đóng cont / xe lẻ nào trong ${esc(labelText)}. Bấm <b>"Nhập / Quản lý Cont"</b> để xem hoặc thêm chuyến.
+    </td></tr>`;
+
+  return `
+    <div class="table-card" style="margin-top: 24px; border-top: 4px solid #0f766e;">
+      <div style="padding: 14px 18px; background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #fff;">${titleText}</h3>
+          <span style="font-size: 12px; opacity: 0.92;">Tổng hợp chuyến cont, xe lẻ, xuống cont tương tự phần Nhận việc / Nghỉ việc · ${esc(labelText)}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          ${selHTML}
+          <button type="button" data-do="open-dc" style="padding: 6px 12px; border-radius: 6px; border: 0; background: #fff; color: #0f766e; font-size: 12px; font-weight: 800; cursor: pointer;">＋ Nhập / Quản lý Cont →</button>
+        </div>
+      </div>
+      <div class="dc-kpi-grid">
+        <div class="dc-kpi-box" style="border-left: 3px solid #0284c7;">
+          <span class="dc-kpi-lbl">Cont 40'/45'</span>
+          <span class="dc-kpi-val">${s.c40}</span>
+          <span class="dc-kpi-sub">chuyến</span>
+        </div>
+        <div class="dc-kpi-box" style="border-left: 3px solid #0d9488;">
+          <span class="dc-kpi-lbl">Cont 20'</span>
+          <span class="dc-kpi-val">${s.c20}</span>
+          <span class="dc-kpi-sub">chuyến</span>
+        </div>
+        <div class="dc-kpi-box" style="border-left: 3px solid #f59e0b;">
+          <span class="dc-kpi-lbl">Xe lẻ xuất (PI)</span>
+          <span class="dc-kpi-val">${s.xeExpCount} <span style="font-size:12px;font-weight:600;color:#b45309;">(${dcFmtNum(s.xeExpCont40)} c40)</span></span>
+          <span class="dc-kpi-sub">${s.xeExpM3.toLocaleString('vi-VN')} m³ ÷ 63</span>
+        </div>
+        <div class="dc-kpi-box" style="border-left: 3px solid #64748b;">
+          <span class="dc-kpi-lbl">Xe lẻ khác</span>
+          <span class="dc-kpi-val">${s.xeOthCount}</span>
+          <span class="dc-kpi-sub">${s.xeOthM3.toLocaleString('vi-VN')} m³ · KS/Thùng/NPL/TB</span>
+        </div>
+        <div class="dc-kpi-box" style="border-left: 3px solid #6366f1;">
+          <span class="dc-kpi-lbl">Xuống cont</span>
+          <span class="dc-kpi-val">${s.xuongCont}</span>
+          <span class="dc-kpi-sub">${s.xuongContM3.toLocaleString('vi-VN')} m³</span>
+        </div>
+        <div class="dc-kpi-box">
+          <span class="dc-kpi-lbl">Lượt người</span>
+          <span class="dc-kpi-val">${s.peopleTurns}</span>
+          <span class="dc-kpi-sub">${s.totalTrips} chuyến tổng</span>
+        </div>
+        ${canMoney ? `
+        <div class="dc-kpi-box" style="border-left: 3px solid #059669; background: #ecfdf5;">
+          <span class="dc-kpi-lbl" style="color: #047857;">Tổng chi phí</span>
+          <span class="dc-kpi-val" style="color: #047857; font-size: 16px;">${dcFmtMoney(s.grandTotal)}</span>
+          <span class="dc-kpi-sub">Công ${dcFmtMoney(s.pay)} · CN ${dcFmtMoney(s.meal + s.water + s.jack)}</span>
+        </div>` : ''}
+      </div>
+      ${s.warnCount ? `<div style="padding: 8px 18px; background: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: 600; border-bottom: 1px solid #fecaca;">⚠ Có ${s.warnCount} chuyến khác quy định đang chờ nhân sự đối chiếu.</div>` : ''}
+      <div class="table-scroll-wrap">
+        <table class="att-table">
+          <thead>
+            <tr>
+              <th style="width: 46px;">STT</th>
+              <th>Ngày</th>
+              ${!shopFilter ? '<th>Xưởng</th>' : ''}
+              <th style="text-align: left;">Loại chuyến</th>
+              <th style="text-align: left;">PI / Hàng</th>
+              <th>Số khối</th>
+              <th>Giờ</th>
+              <th>Số người</th>
+              ${canMoney ? '<th style="text-align: right;">Tiền công</th>' : ''}
+              <th style="text-align: left;">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHTML}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function dcCoBlockHTML() {
+  const r = dcRangeOf(dcSumMode);
+  const s1 = dcCalc(1, r.a, r.b);
+  const s3 = dcCalc(3, r.a, r.b);
+  const sAll = dcCalc(null, r.a, r.b);
+  const canMoney = dcCanMoney();
+  const row = (lbl, s, bg) => `
+    <tr style="${bg ? 'background:' + bg + ';font-weight:700;' : ''}">
+      <td style="text-align: left; font-weight: 700;">${lbl}</td>
+      <td style="background:#eff6ff;font-weight:600;color:#1e40af;">${s.c40}</td>
+      <td style="background:#eff6ff;font-weight:600;color:#1e40af;">${s.c20}</td>
+      <td style="background:#fffbeb;">${s.xeExpCount}</td>
+      <td style="background:#fffbeb;">${s.xeExpM3.toLocaleString('vi-VN')}</td>
+      <td style="background:#fef3c7;font-weight:700;color:#92400e;">${dcFmtNum(s.xeExpCont40)}</td>
+      <td style="background:#f8fafc;">${s.xeOthCount}</td>
+      <td style="background:#f8fafc;">${s.xeOthM3.toLocaleString('vi-VN')}</td>
+      <td style="background:#f1f5f9;">${s.xuongCont}</td>
+      <td style="background:#f1f5f9;">${s.xuongContM3.toLocaleString('vi-VN')}</td>
+      <td>${s.totalTrips}</td>
+      <td>${s.peopleTurns}</td>
+      ${canMoney ? `<td style="text-align:right;">${dcFmtMoney(s.pay)}</td><td style="text-align:right;">${dcFmtMoney(s.meal + s.water + s.jack)}</td><td style="text-align:right;">${dcFmtMoney(s.grandTotal)}</td>` : ''}
+    </tr>`;
+  return `
+    <div class="table-card" style="margin-top: 20px; border-top: 4px solid #0f766e;">
+      <div style="padding: 14px 18px; border-bottom: 1px solid var(--bd); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <h3 style="margin: 0; font-size: 16px; font-weight: 800;">🚢 Tổng hợp Đóng Cont &amp; Xe lẻ toàn công ty (X1 + X3)</h3>
+          <span style="font-size: 12px; color: var(--mu);">${esc(r.lbl)} · <b>Xuất hàng công ty</b> = Lên cont (40'/45', 20') + Xe lẻ có PI (quy đổi ÷63) · <b>Còn lại</b> = Xe lẻ KS/Thùng/NPL/TB + Xuống cont</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <select id="dc-sum-mode" style="padding: 6px 10px; border-radius: 6px; border: 1px solid var(--bd); font-size: 12px; font-weight: 600;">
+            <option value="d" ${dcSumMode === 'd' ? 'selected' : ''}>Ngày đang xem</option>
+            <option value="m" ${dcSumMode === 'm' ? 'selected' : ''}>Tháng hiện tại</option>
+            <option value="30" ${dcSumMode === '30' ? 'selected' : ''}>30 ngày gần nhất</option>
+          </select>
+          <button type="button" class="btn-dc-nav" data-do="open-dc" style="font-size: 12px; padding: 6px 11px;">Mở Đóng Cont →</button>
+        </div>
+      </div>
+      <div class="table-scroll-wrap">
+        <table class="att-table">
+          <thead>
+            <tr>
+              <th style="text-align: left;" rowspan="2">Xưởng</th>
+              <th colspan="2" style="background:#dbeafe;color:#1e3a8a;border-left:2px solid #93c5fd;">🚢 Lên Cont (xuất hàng)</th>
+              <th colspan="3" style="background:#fef3c7;color:#92400e;">🚚 Lên xe lẻ xuất (có PI)</th>
+              <th colspan="2" style="background:#e2e8f0;color:#334155;border-left:2px solid #94a3b8;">📦 Xe lẻ khác (KS/Thùng/NPL/TB)</th>
+              <th colspan="2" style="background:#e2e8f0;color:#334155;">⬇️ Xuống cont</th>
+              <th rowspan="2" style="border-left:2px solid #cbd5e1;">Tổng chuyến</th>
+              <th rowspan="2">Lượt người</th>
+              ${canMoney ? '<th rowspan="2" style="text-align:right;">Tiền công</th><th rowspan="2" style="text-align:right;">Cơm + Nước + XN</th><th rowspan="2" style="text-align:right;">Tổng chi phí</th>' : ''}
+            </tr>
+            <tr>
+              <th style="background:#eff6ff;color:#1e40af;border-left:2px solid #93c5fd;">40'/45'</th>
+              <th style="background:#eff6ff;color:#1e40af;">20'</th>
+              <th style="background:#fffbeb;color:#92400e;">Chuyến</th>
+              <th style="background:#fffbeb;color:#92400e;">Khối (m³)</th>
+              <th style="background:#fef3c7;color:#92400e;">QĐ Cont 40' (÷63)</th>
+              <th style="background:#f8fafc;color:#475569;border-left:2px solid #94a3b8;">Chuyến</th>
+              <th style="background:#f8fafc;color:#475569;">Khối (m³)</th>
+              <th style="background:#f1f5f9;color:#475569;">Chuyến</th>
+              <th style="background:#f1f5f9;color:#475569;">Khối (m³)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${row('🏭 Xưởng 1 (ADT)', s1, '')}
+            ${row('🏭 Xưởng 3 (CH)', s3, '')}
+            ${row('🌐 TỔNG CỘNG (X1 + X3)', sAll, 'var(--prl)')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function backupAllUnits() {
+  showToast('Đang gom dữ liệu toàn bộ 3 đơn vị & Đóng Cont...', 'info');
+  const out = { type: 'comehome_full_backup_v1', exportedAt: new Date().toISOString(), date, units: {}, dongcont: null };
+  try {
+    if (FB && typeof firebase !== 'undefined') {
+      const db = firebase.database();
+      const [s1, s3, svp, sdc] = await Promise.all([
+        db.ref(UNITS.x1.root).once('value'),
+        db.ref(UNITS.x3.root).once('value'),
+        db.ref(UNITS.vp.root).once('value'),
+        db.ref('dongcont').once('value')
+      ]);
+      out.units.x1 = s1.val() || null;
+      out.units.x3 = s3.val() || null;
+      out.units.vp = svp.val() || null;
+      out.dongcont = sdc.val() || null;
+    } else {
+      UORDER.forEach(k => {
+        if (k === UK) out.units[k] = S;
+        else {
+          try { const raw = localStorage.getItem(UNITS[k].ls); out.units[k] = raw ? JSON.parse(raw) : (CO.data[k] || null); }
+          catch (e) { out.units[k] = null; }
+        }
+      });
+      out.dongcont = dcLoad();
+    }
+    const ts = new Date().toTimeString().slice(0, 5).replace(':', 'h');
+    const fname = 'sao-luu-TOAN-BO-COMEHOME-' + date + '_' + ts + '.json';
+    file(JSON.stringify(out, null, 2), fname, 'application/json');
+    const okList = UORDER.filter(k => out.units[k]).map(k => UNITS[k].short);
+    if (out.dongcont) okList.push('ĐÓNG CONT');
+    showToast('Đã sao lưu 1 file toàn bộ: ' + okList.join(' + '), 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Lỗi sao lưu toàn bộ: ' + (err && err.message ? err.message : err), 'error');
+  }
+}
+
+function openDCApp(opts = {}) {
+  const ov = $('#dc-overlay');
+  const fr = $('#dc-frame');
+  if (!ov || !fr) return;
+  ov.classList.add('open');
+  const vpIs1 = UK === 'vp' && role === 'adt';
+  const vpIs3 = UK === 'vp' && role === 'ch';
+  const isA = opts.isAdmin !== undefined ? opts.isAdmin : (role === 'admin' || vpIs1);
+  const isV = opts.isView !== undefined ? opts.isView : (role === 'view' || vpIs3);
+  const unitKey = opts.unit || (vpIs3 ? 'x3' : vpIs1 ? 'x1' : (UK || 'x1'));
+  const userLabel = opts.userLabel || (vpIs1 ? 'Văn phòng 1 – Nhân sự 1' : vpIs3 ? 'Văn phòng 3 – Nhân sự' : (isA ? 'Quản trị toàn quyền (Nhân sự 2)' : isV ? 'Quản trị xem' : ((S.teams.find(t => t.id == role) || {}).name || UNITS[unitKey]?.name || '')));
+  const send = () => {
+    try {
+      fr.contentWindow.postMessage({ type: 'ch-init', unit: unitKey, isAdmin: isA, isView: isV, userLabel, openTab: (isA || isV) && !opts.openTab ? 2 : opts.openTab }, '*');
+    } catch (e) {}
+  };
+  if (fr.contentDocument && fr.contentDocument.readyState === 'complete') send();
+  setTimeout(send, 150);
+  setTimeout(send, 500);
+}
+
+function closeDCApp() {
+  const ov = $('#dc-overlay');
+  if (ov) ov.classList.remove('open');
+  dcRefreshFromLS();
+  if (role) render();
+}
+
+window.addEventListener('message', e => {
+  const m = e.data;
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'dc-state' && m.data) {
+    DC_CACHE = m.data;
+    try { localStorage.setItem(DC_LS_KEY, JSON.stringify(m.data)); } catch (err) {}
+    if (role && !$('#dc-overlay').classList.contains('open') && (tab === 'sum' || tab === 'co')) render();
+  } else if (m.type === 'dc-close') {
+    closeDCApp();
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'dc-sum-mode') {
+    dcSumMode = e.target.value || 'd';
+    render();
+  }
+});
+
+document.addEventListener('click', e => {
+  const dcBtn = e.target.closest('[data-do="open-dc"]');
+  if (dcBtn) {
+    e.preventDefault();
+    openDCApp();
+    return;
+  }
+  const dcPinBtn = e.target.closest('[data-dcpin]');
+  if (dcPinBtn && isAdmin()) {
+    const id = dcPinBtn.dataset.dcpin;
+    const lbl = id === 'dc_x1' ? 'Đóng Cont – Xưởng 1 (ADT)' : 'Đóng Cont – Xưởng 3 (CH)';
+    showPrompt('Đổi mã PIN ' + lbl, 'Nhập mã PIN mới (tối thiểu 4 số):', '', np => {
+      np = (np || '').trim();
+      if (!np || np.length < 4) { showToast('Mã PIN phải từ 4 số trở lên', 'error'); return; }
+      const hash = hp(np);
+      DC_PINS[id] = hash;
+      if (FB && typeof firebase !== 'undefined') {
+        firebase.database().ref('dongcont/pins/' + id).set(hash)
+          .then(() => { render(); showToast('Đã lưu mã PIN mới cho ' + lbl, 'success'); })
+          .catch(err => showToast('Lỗi lưu mã PIN: ' + err.message, 'error'));
+      } else {
+        S.auth.dcPins = S.auth.dcPins || {};
+        S.auth.dcPins[id] = hash;
+        save(); render();
+        showToast('Đã lưu mã PIN (cục bộ) cho ' + lbl, 'success');
+      }
+    });
+    return;
+  }
+
+});
+
+// Hỗ trợ chọn vai trò "Nhập Đóng Cont / Xe" với mã PIN riêng trên màn hình đăng nhập
+const DC_DEFAULT_PINS = { dc_x1: '1101', dc_x3: '3101' };
+const DC_ROLE_LABELS = { dc_x1: 'Đóng Cont – Xưởng 1 (ADT)', dc_x3: 'Đóng Cont – Xưởng 3 (CH)' };
+document.addEventListener('click', e => {
+  const tbtn = e.target.closest('.login-team-btn');
+  if (tbtn && (tbtn.dataset.tid === 'dc_x1' || tbtn.dataset.tid === 'dc_x3')) {
+    const tid = tbtn.dataset.tid;
+    const defP = DC_DEFAULT_PINS[tid];
+    if ($('#lp')) $('#lp').placeholder = `Nhập mã PIN ${DC_ROLE_LABELS[tid]}...`;
+    const lgBtn = $('#lg span:first-child');
+    if (lgBtn) lgBtn.textContent = 'Vào Đóng Cont / Xe';
+    return;
+  }
+  const ubtn = e.target.closest('.login-unit-btn');
+  if (!ubtn) return;
+  const lgBtn = $('#lg span:first-child');
+  if (ubtn.dataset.unit === 'dc') {
+    e.stopImmediatePropagation();
+    document.querySelectorAll('.login-unit-btn').forEach(x => x.classList.remove('active'));
+    ubtn.classList.add('active');
+    const lbl = $('#login-team-lbl');
+    if (lbl) lbl.textContent = '2. Chọn Xưởng nhập Đóng Cont / Xe';
+    const grid = $('#login-teams-grid');
+    if (grid) {
+      grid.innerHTML = `
+        <button type="button" class="login-team-btn active" data-tid="dc_x1" data-tname="Đóng Cont Xưởng 1" style="grid-column: span 2;">
+          <div>
+            <div style="font-weight: 700; color: #0f766e;">🚢 Đóng Cont – Xưởng 1 (ADT)</div>
+            <div style="font-size: 11px; color: var(--mu);">Chỉ nhập chuyến &amp; xuất phiếu danh sách Xưởng 1</div>
+          </div>
+          <span class="btn-check">✔</span>
+        </button>
+        <button type="button" class="login-team-btn" data-tid="dc_x3" data-tname="Đóng Cont Xưởng 3" style="grid-column: span 2;">
+          <div>
+            <div style="font-weight: 700; color: #1b6b3a;">🚢 Đóng Cont – Xưởng 3 (CH)</div>
+            <div style="font-size: 11px; color: var(--mu);">Chỉ nhập chuyến &amp; xuất phiếu danh sách Xưởng 3</div>
+          </div>
+          <span class="btn-check">✔</span>
+        </button>
+      `;
+    }
+    if ($('#lr')) $('#lr').value = 'dc_x1';
+    if ($('#login-selected-badge')) $('#login-selected-badge').textContent = 'Đóng Cont Xưởng 1';
+    if ($('#lp')) {
+      $('#lp').placeholder = 'Nhập mã PIN Đóng Cont – Xưởng 1...';
+      $('#lp').value = '';
+      $('#lp').focus();
+    }
+    if ($('#lm')) $('#lm').textContent = '';
+    if (lgBtn) lgBtn.textContent = 'Vào Đóng Cont / Xe';
+  } else {
+    if (lgBtn) lgBtn.textContent = 'Vào chấm công';
+  }
+}, true);
+
+/* Production mode: live Firebase data loaded automatically */
 
 /* ==========================================================================
    APP INITIALIZATION & UNIT CHOOSER
@@ -6695,6 +7456,8 @@ if (NOUNIT) {
   load();
   if (FB_CONFIG.databaseURL) {
     connect();
+  setTimeout(attachDCListener, 1500);
+  setInterval(attachDCListener, 4000);
   } else {
     netState('Chế độ offline', false);
     initRole();
@@ -6705,5 +7468,9 @@ if (NOUNIT) {
 $('#lg').addEventListener('click', tryLogin);
 $('#lp').addEventListener('keydown', e => { if (e.key == 'Enter') tryLogin(); });
 </script>
+
+<div id="dc-overlay" class="dc-overlay" aria-label="App Đóng Cont / Xe">
+  <iframe id="dc-frame" src="dong-cont.html?v=20261229_live1" title="App Nhập Đóng Cont / Xe"></iframe>
+</div>
 </body>
 </html>
