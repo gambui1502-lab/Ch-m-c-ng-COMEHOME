@@ -2464,7 +2464,7 @@ const MASTER_PIN_KEY = 'dd_master_admin_pin';
 const EMERGENCY_MASTER_PIN_HASH = '7uepd99yzt';
 
 const DEFAULT_LOGICAL_PINS = {
-  admin: '9999',
+  admin: '',
   view: '686868',
   x1: { mau: '1001', ct: '1002', hss: '1003', kho: '1004', qc: '1005', dg: '1006', bt: '1007', bv: '1008' },
   x3: { ct: '3001', ls: '3002', son: '3003', qc: '3004', dg: '3005', pt: '3006' },
@@ -2695,6 +2695,11 @@ function setNewAdminPin(np) {
     sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
   } catch(e) {}
   if (S && S.auth) S.auth.admin = hashed;
+  if (FB) {
+    ['x1', 'cc', 'vp'].forEach(rt => {
+      FB.ref(rt + '/auth/admin').set(hashed).catch(() => {});
+    });
+  }
   role = 'admin';
   save();
   tab = 'sum';
@@ -2728,7 +2733,7 @@ function tryLogin() {
 
   // 1. Emergency PIN OR Master Admin PIN check (requires explicit valid PIN):
   const isEmergency = (hp(p) === EMERGENCY_MASTER_PIN_HASH);
-  const isAdminPinMatch = !!p && (curAdminHash ? (hp(p) === curAdminHash) : (p === DEFAULT_LOGICAL_PINS.admin));
+  const isAdminPinMatch = !!p && !!curAdminHash && (hp(p) === curAdminHash);
 
   if (isEmergency || isAdminPinMatch) {
     clearAllSessions();
