@@ -1783,6 +1783,55 @@ html { -webkit-text-size-adjust: 100%; }
   .team-leader-bar { gap: 8px !important; padding: 10px !important; }
 }
 </style>
+<link rel="icon" href="data:,">
+<style>
+.off-banner{position:sticky;top:0;z-index:1200;background:#fef3c7;color:#92400e;border-bottom:2px solid #f59e0b;padding:5px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.btn-phep-nav{background:#ea580c;color:#fff;border:0;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn-phep-nav:hover{background:#c2410c}
+.phep-mini-btn{margin-top:4px;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.phep-mini-btn:hover{background:#ffedd5}
+.phep-badge{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;font-weight:800;min-width:18px;text-align:center;line-height:18px}
+.phep-pill{display:inline-block;margin-top:2px;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;border:1px solid}
+.phep-pill.wait{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.phep-pill.ok{background:#dcfce7;color:#166534;border-color:#86efac}
+.phep-pill.no{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.phep-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,0.58);align-items:center;justify-content:center;padding:10px}
+.phep-overlay.open{display:flex !important}
+.phep-modal{background:var(--card,#fff);color:var(--tx,#0f172a);width:min(960px,100%);max-height:92vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.phep-hd{padding:12px 16px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.phep-hd h3{margin:0;font-size:16px}
+.phep-tabs{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--bd,#e2e8f0);background:var(--card-subtle,#f8fafc);flex-wrap:wrap}
+.phep-tabs button{padding:7px 12px;border-radius:8px;border:1px solid var(--bd,#cbd5e1);background:#fff;color:#334155;font-weight:700;font-size:12.5px;cursor:pointer}
+.phep-tabs button.active{background:#ea580c;color:#fff;border-color:#ea580c}
+.phep-body{padding:14px 16px;overflow:auto;flex:1}
+.phep-card{border:1px solid var(--bd,#cbd5e1);border-left:5px solid #94a3b8;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.phep-card.wait_tt{border-left-color:#d97706}
+.phep-card.wait_ql{border-left-color:#0284c7}
+.phep-card.approved{border-left-color:#16a34a}
+.phep-card.rejected{border-left-color:#dc2626}
+.phep-card.overdue{border-color:#dc2626;background:#fef2f2}
+.phep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.phep-grid{grid-template-columns:1fr}}
+.phep-fld label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}
+.phep-fld input,.phep-fld select,.phep-fld textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font:inherit;font-size:13.5px}
+.phep-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.phep-chips button{padding:6px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.phep-chips button.on{background:#ea580c;color:#fff;border-color:#ea580c}
+.phep-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.phep-btn-ok{background:#16a34a;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+.phep-btn-no{background:#dc2626;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+.phep-btn-sec{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12.5px}
+.phep-print-area{display:none}
+@media print{
+  body.printing-phep > *:not(#phep-print-area){display:none !important}
+  body.printing-phep #phep-print-area{display:block !important;font:12.5px/1.35 "Times New Roman",serif;color:#000;padding:10px}
+  body.printing-phep #phep-print-area table{width:100%;border-collapse:collapse;margin:8px 0}
+  body.printing-phep #phep-print-area th,body.printing-phep #phep-print-area td{border:1px solid #000;padding:4px 5px;text-align:center}
+  body.printing-phep #phep-print-area td.l{text-align:left}
+  body.printing-phep #phep-print-area .sg{display:flex;justify-content:space-around;margin-top:24px;text-align:center;height:90px}
+}
+</style>
+
 </head>
 <body>
 
@@ -2896,6 +2945,16 @@ function showGuideDialog() {
 
       <!-- Tab 1: User Guide -->
       <div id="guide-tab-content">
+        <div style="background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 8px; padding: 12px; margin-bottom: 10px;">
+          <h4 style="margin: 0 0 6px 0; color: #c2410c; font-size: 14px;">📋 Phê duyệt phép online (Xưởng 1 &amp; Xưởng 3 — Giảm giấy tờ)</h4>
+          <ul style="margin: 0; padding-left: 18px; color: #431407; font-size: 12.5px;">
+            <li><b>Hàng ngày:</b> Tạo đơn ngay cạnh tên (nút <b>＋ Phép</b>) → <b>Tổ trưởng duyệt cấp 1</b> (PIN xác nhận 4 số) → <b>QLSX duyệt cấp 2</b> ngay trong ngày.</li>
+            <li><b>Chỉ 1 tờ / tổ mỗi 10 ngày:</b> Ngày <b>10, 20 và cuối tháng</b> vào mục <b>Phép → Tổng hợp 10 ngày / In A4</b> để in cho NLĐ ký xác nhận từng dòng; Tổ trưởng, QLSX &amp; Nhân sự ký chốt cuối bảng.</li>
+            <li><b>Cảnh báo — KHÔNG tự phạt KP:</b> Đơn tạo trong ngày/sau ngày nghỉ tự gắn <b>⚠ Đột xuất/tạo muộn</b> &amp; đếm số lần/tháng. Đơn quên duyệt quá 48h chỉ báo đỏ nhắc nhở, <b>chỉ chuyển KP khi chủ động bấm Không duyệt kèm lý do</b>.</li>
+            <li><b>Đơn nghỉ đột xuất chưa ký được:</b> Duyệt online trước, khi NLĐ đi làm lại ký bù rồi tick <b>✓ Đã xác nhận</b>. Không ai ký thay.</li>
+          </ul>
+        </div>
+
         <div style="background: var(--card); border: 1px solid var(--bd); border-radius: 8px; padding: 12px; margin-bottom: 10px;">
           <h4 style="margin: 0 0 6px 0; color: var(--pr); font-size: 14px;">1. Điểm danh Sáng &amp; Chiều</h4>
           <p style="margin: 0; color: var(--tx-sec);">
@@ -3768,16 +3827,17 @@ function teamHTML(t) {
             <div class="emp-name-box">
               <span class="emp-name">${esc(w.name)}</span>
               ${w.note ? `<span class="emp-sub">${esc(w.note)}</span>` : ''}
-              ${q ? `<span class="emp-sub" style="color: var(--dg);">Nghỉ việc từ ${fmtQ(w.quit)}</span>` : ''}
+              ${q ? `<span class="emp-sub" style="color: var(--dg);">Nghỉ việc từ ${fmtQ(w.quit)}</span><button type="button" class="phep-mini-btn" style="background:#fef2f2;color:#b91c1c;border-color:#fca5a5;" data-print-quit="${esc(w.id)}">🖨 In đơn nghỉ việc</button>` : ''}
               ${w.from && w.mvf ? `<span class="emp-sub" style="color: var(--pr);">Chuyển từ ${esc(w.mvf)} (${fmtQ(w.from)})</span>` : ''}
               ${w.to && w.mvt ? `<span class="emp-sub" style="color: var(--mv);">Chuyển sang ${esc(w.mvt)} từ ${fmtQ(w.to)}</span>` : ''}
+              ${(typeof phepEmpBadgeHTML === 'function') ? phepEmpBadgeHTML(UK, t.id, w.id, w.name, date) : ''}
             </div>
             ${(canRename || canEditList) ? `
               <div style="margin-top: 4px; display: flex; gap: 4px;">
                 ${canRename ? `<button data-act="ren" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Sửa tên">✎</button>` : ''}
                 ${canEditList ? `<button class="btn-danger" data-act="del" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Xóa người khỏi nhóm">✕</button>` : ''}
               </div>
-            ` : ''}
+            ` : ''}${(UK === 'x1' || UK === 'x3') && !q && !mvd && !isView() ? `<button type="button" class="phep-mini-btn" data-phep-new="1" data-ptid="${esc(t.id)}" data-pwid="${esc(w.id)}" data-pwname="${esc(w.name)}" data-pwtype="${esc(g.t || '')}">＋ Phép</button>` : ''}
           </td>
           ${GATE_SHIFTS.map(G => G.items.map(it => cb(G, it)).join('')).join('')}
           <td><input type="text" data-gx="1" data-id="${esc(w.id)}" value="${esc(dz ? '' : gxv)}" ${dz ? 'disabled' : ''} placeholder="${oldL ? 'Làm (chấm mẫu cũ)' : 'VD: 07h-19h'}" title="Ca đặc biệt ngoài các ca có sẵn, ghi dạng 07h-19h (nhiều ca cách nhau dấu phẩy)" style="width: 110px; font-size: 12px;"></td>
@@ -3953,9 +4013,10 @@ function teamHTML(t) {
               <span class="emp-name">${esc(w.name)}</span>
               ${w.note ? `<span class="emp-sub">${esc(w.note)}</span>` : ''}
               ${isTapVuX3 ? `<span class="emp-sub" style="color: #7c3aed; font-weight: 600;">⏰ Ca riêng: 6h30-11h30, 12h30-17h (9,5h)</span>` : ''}
-              ${q ? `<span class="emp-sub" style="color: var(--dg);">Nghỉ việc từ ${fmtQ(w.quit)}</span>` : ''}
+              ${q ? `<span class="emp-sub" style="color: var(--dg);">Nghỉ việc từ ${fmtQ(w.quit)}</span><button type="button" class="phep-mini-btn" style="background:#fef2f2;color:#b91c1c;border-color:#fca5a5;" data-print-quit="${esc(w.id)}">🖨 In đơn nghỉ việc</button>` : ''}
               ${w.from && w.mvf ? `<span class="emp-sub" style="color: var(--pr);">Chuyển từ ${esc(w.mvf)} (${fmtQ(w.from)})</span>` : ''}
               ${w.to && w.mvt ? `<span class="emp-sub" style="color: var(--mv);">Chuyển sang ${esc(w.mvt)} từ ${fmtQ(w.to)}</span>` : ''}
+              ${(typeof phepEmpBadgeHTML === 'function') ? phepEmpBadgeHTML(UK, t.id, w.id, w.name, date) : ''}
             </div>
             ${(canRename || canEditList) ? `
               <div style="margin-top: 4px; display: flex; gap: 4px;">
@@ -3963,7 +4024,7 @@ function teamHTML(t) {
                 ${canEditList ? `<button data-act="mv" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Chuyển nhóm">⇄</button>` : ''}
                 ${canEditList ? `<button class="btn-danger" data-act="del" data-gi="${gi}" data-wi="${i}" style="padding: 1px 5px; font-size: 11px;" title="Xóa người khỏi nhóm">✕</button>` : ''}
               </div>
-            ` : ''}
+            ` : ''}${(UK === 'x1' || UK === 'x3') && !q && !mvd && !isView() ? `<button type="button" class="phep-mini-btn" data-phep-new="1" data-ptid="${esc(t.id)}" data-pwid="${esc(w.id)}" data-pwname="${esc(w.name)}" data-pwtype="${esc(g.t || '')}">＋ Phép</button>` : ''}
           </td>
           ${ck(w.id, 's', 'L', r, dz)}
           ${ck(w.id, 's', 'P', r, dz)}
@@ -4201,6 +4262,14 @@ function render() {
         <span class="tab-icon">🏢</span>
         <span>Báo cáo Toàn cty &amp; Xếp hạng</span>
       </button>
+      <button class="tab-btn tab-hub" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;" data-do="open-phep" title="Duyệt phép online &amp; Tổng hợp 10 ngày">
+        <span class="tab-icon">🔔</span>
+        <span>Duyệt Phép ${typeof phepBadgeHTML==='function'?phepBadgeHTML('mgr'):''}</span>
+      </button>
+      <button class="tab-btn tab-hub" style="background:#f0fdfa;border-color:#5eead4;color:#0f766e;" data-do="open-dc" title="Duyệt Đóng Cont / Cơm nước">
+        <span class="tab-icon">🚚</span>
+        <span>Duyệt Đóng Cont ${typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML(isAdmin()?'hr':'ql'):''}</span>
+      </button>
     `;
   } else {
     const myTeam = S.teams.find(t => t.id == role) || { name: 'Tổ của bạn' };
@@ -4215,7 +4284,7 @@ function render() {
           ${isDone ? '<span style="background: rgba(16,185,129,0.25); color: #d1fae5; padding: 2px 8px; border-radius: 9999px; font-size: 11px;">✔ Đã chấm</span>' : ''}
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          ${(UK === 'vp' && (role === 'adt' || role === 'ch')) ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Kiểm tra &amp; chốt Đóng Cont / Xe (quyền ngang nhau cho VP1 &amp; VP3)">🚢 Đóng Cont / Xe</button>` : ''}
+          ${(UK === 'vp' && (role === 'adt' || role === 'ch')) ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Kiểm tra &amp; chốt Đóng Cont / Xe (quyền ngang nhau cho VP1 &amp; VP3)">🚢 Đóng Cont / Xe</button>` : ''}${(UK === 'x1' || UK === 'x3') ? `<button type="button" class="btn-phep-nav" data-do="open-phep" title="Tạo &amp; duyệt phép online tổ mình">📋 Phép ${typeof phepBadgeHTML==='function'?phepBadgeHTML('team'):''}</button>` : ''}${((UK === 'x1' || UK === 'x3') && role === 'dg') ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Tổ trưởng Tổ Đóng Gói duyệt cấp 1 Đóng Cont / Cơm nước">🚚 Duyệt Đóng Cont ${typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML('tt'):''}</button>` : ''}
           <button class="btn-guide-tl" data-do="show-guide" title="Xem hướng dẫn sử dụng và quy định chấm công">
             📖 Hướng dẫn &amp; Quy định
           </button>
@@ -5650,6 +5719,11 @@ $('#main').addEventListener('change', e => {
         if (x) ['s', 'c', 'late', 'out', 'down', 'ot', 'f_late', 'f_out', 'f_down', 'f_ot', 'real'].forEach(k => x[k] = '');
         save(); render();
         showToast(`Đã đánh dấu ${w.name} nghỉ việc`, 'info');
+        if (typeof printQuitForm === 'function') {
+          setTimeout(() => {
+            showConfirm('In đơn nghỉ việc trình ký?', `Đã đánh dấu "${w.name}" nghỉ việc từ ${dd}. Bạn có muốn mở biểu mẫu A4 để in trình ký ngay không?`, () => { printQuitForm(w.id); });
+          }, 250);
+        }
       });
       t.checked = false;
     } else {
@@ -6222,7 +6296,11 @@ const FL = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c 
 const FT = (sz, b, i) => ({ name: 'Arial', size: sz, bold: !!b, italic: !!i });
 const CEN = { horizontal: 'center', vertical: 'middle', wrapText: true };
 const LEF = { horizontal: 'left', vertical: 'middle', wrapText: true };
-const PS = h => ({ paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: h, horizontalCentered: true, margins: { left: .4, right: .4, top: .5, bottom: .5, header: .3, footer: .3 } });
+const PS = h => ({ paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: h, horizontalCentered: true, margins: { left: .22, right: .22, top: .32, bottom: .32, header: .18, footer: .18 } });
+const autoSignSize = n => n <= 6 ? { h: 42, kw: 26 } : n <= 14 ? { h: 32, kw: 22 } : n <= 25 ? { h: 24, kw: 18 } : { h: 20, kw: 16 };
+const countTeamRows = (t, d) => (t.groups || []).reduce((s, g) => s + (g.k ? g.k.length : (g.w || []).filter(w => here(w, d) || (w.to === d && w.mvt)).length), 0) + supN(t.id, d);
+const fitLineCount = (txt, colW) => { const s = String(txt || ''); if (!s) return 1; const cap = Math.max(4, Math.floor((colW - 1.5) * 0.92)); return s.split('\n').reduce((tot, part) => tot + Math.max(1, Math.ceil(part.length / cap)), 0); };
+const fitRowH = (baseH, pairs) => Math.max(baseH, ...pairs.map(([txt, w]) => fitLineCount(txt, w) * 15 + 6));
 const cl = n => String.fromCharCode(64 + n), qn = n => "'" + n + "'";
 const WK = d => { const x = new Date(d + 'T00:00:00').getDay(); return x == 0 ? 'Chủ nhật' : 'Thứ ' + (x + 1); };
 const hm = x => {
@@ -6270,7 +6348,8 @@ function addDayBV(wb, name, t, d) {
   const NSH = GATE_SHIFTS.reduce((n, G) => n + G.items.length, 0);
   const cX = 3 + NSH, cH = cX + 1, cPh = cH + 1, cKp = cPh + 1, cQv = cKp + 1, cTt = cQv + 1, cGc = cTt + 1, cKy = cGc + 1;
   const NB = cKy, NT = 18;
-  ws.columns = [5, 28, ...Array(NSH).fill(7.5), 12, 9, 8, 8, 9, 17, 18, 13].map(width => ({ width }));
+  const _szBV = autoSignSize(countTeamRows(t, d));
+  ws.columns = [5, 30, ...Array(NSH).fill(8), 14, 10, 8.5, 8.5, 10, 22, 28, _szBV.kw].map(width => ({ width }));
   const [y, m, dd] = d.split('-').map(Number), X = DS(d, t.id), tot = autoTot(d, t.id);
   titleRow(ws, 1, NB, 'DANH SÁCH CHẤM CÔNG VÀ TĂNG CA ' + teamLab(t), 14, 1, 0, 26);
   titleRow(ws, 2, NB, `Ngày ${dd} tháng ${m} năm ${y}  (${WK(d)})`, 12, 1, 0, 22);
@@ -6379,7 +6458,7 @@ function addDayBV(wb, name, t, d) {
         const x = ws.getCell(r, c);
         x.border = BD; x.font = c >= 3 && c <= 14 ? FT(12, 1) : FT(10); x.alignment = c == 2 ? LEF : CEN;
       }
-      ws.getCell(r, 1).value = i; ws.getRow(r).height = 19;
+      ws.getCell(r, 1).value = i; ws.getRow(r).height = _szBV.h;
       ws.getCell(r, 13).fill = FL('FDE0DC'); ws.getCell(r, 14).fill = FL('DCE6FA');
       ws.mergeCells(r, 15, r, 16);
     };
@@ -6422,12 +6501,13 @@ function addDayBV(wb, name, t, d) {
 
 function addDay(wb, name, t, d) {
   const ws = wb.addWorksheet(name, { pageSetup: PS(1) });
-  ws.columns = [5, 28, 6, 6, 7, 6, 6, 7, 8, 8, 7, 7, 8, 8, 17, 18, 13].map(width => ({ width }));
+  const _szD = autoSignSize(countTeamRows(t, d));
+  ws.columns = [5, 30, 6.5, 6.5, 7.5, 6.5, 6.5, 7.5, 8.5, 8.5, 7.5, 7.5, 8.5, 8.5, 22, 28, _szD.kw].map(width => ({ width }));
   const [y, m, dd] = d.split('-').map(Number), X = DS(d, t.id), tot = autoTot(d, t.id);
   titleRow(ws, 1, N, 'DANH SÁCH CHẤM CÔNG VÀ TĂNG CA ' + teamLab(t), 14, 1, 0, 26);
   titleRow(ws, 2, N, `Ngày ${dd} tháng ${m} năm ${y}  (${WK(d)})`, 12, 1, 0, 22);
   titleRow(ws, 3, N, tot ? 'Tổng giờ làm việc trong ngày: ' + String(tot).replace('.', ',') + ' giờ' : '', 10, 0, 1, 18);
-  hdrRow(ws, 4, Array(N).fill(''), 34); hdrRow(ws, 5, Array(N).fill(''), 20);
+  hdrRow(ws, 4, Array(N).fill(''), 48); hdrRow(ws, 5, Array(N).fill(''), 22);
 
   const H = {
     1: 'STT', 2: 'Họ và tên',
@@ -6449,7 +6529,7 @@ function addDay(wb, name, t, d) {
       const x = ws.getCell(r, c);
       x.border = BD; x.font = c >= 3 && c <= 14 ? FT(12, 1) : FT(10); x.alignment = c == 2 ? LEF : CEN;
     }
-    ws.getCell(r, 1).value = i; ws.getRow(r).height = 19;
+    ws.getCell(r, 1).value = i; ws.getRow(r).height = _szD.h;
     ws.getCell(r, 13).fill = FL('FDE0DC'); ws.getCell(r, 14).fill = FL('DCE6FA');
   };
 
@@ -6476,6 +6556,7 @@ function addDay(wb, name, t, d) {
       if (a.real !== '' && a.real != null) ws.getCell(r, 15).value = String(a.real);
       const nt = a.note || (mvd ? 'Chuyển sang ' + w.mvt : (w.from === d && w.mvf ? 'Chuyển từ ' + w.mvf : ''));
       if (nt) ws.getCell(r, 16).value = nt;
+      ws.getRow(r).height = fitRowH(_szD.h, [[w.name, 30], [a.real, 22], [nt, 28]]);
       r++;
     });
   });
@@ -6490,12 +6571,13 @@ function addDay(wb, name, t, d) {
     put(9, tk(a, 'late')); put(10, tk(a, 'out')); put(11, tk(a, 'down')); put(12, tk(a, 'ot'));
     if (a.real !== '' && a.real != null) ws.getCell(r, 15).value = String(a.real);
     if (a.note) ws.getCell(r, 16).value = a.note;
+    ws.getRow(r).height = fitRowH(_szD.h, [[a.nm, 30], [a.real, 22], [a.note, 28]]);
     r++;
   }
 
   const last = r - 1;
   hdrRow(ws, r, Array(N).fill(''), 19);
-  ws.getCell(r, 1).value = 'TỔNG CỘNG'; ws.mergeCells(r, 1, r, 2);
+  ws.getCell(r, 1).value = 'TỔNG CỘNG'; ws.mergeCells(r, 1, r, 2); ws.getRow(r).height = 24;
   for (let c = 3; c <= 14; c++) ws.getCell(r, c).value = { formula: `COUNTIF(${cl(c)}6:${cl(c)}${last},"${TICK}")`, result: cnt[c - 3] };
   sig(ws, r + 2, [[1, 3], [7, 9], [15, 17]]);
   ws.pageSetup.printArea = 'A1:Q' + (r + 4);
@@ -6862,7 +6944,7 @@ async function coExport() {
 
 
 /* ==========================================================================
-   TÍCH HỢP APP ĐÓNG CONT / XE LẺ (OFFLINE TEST BRIDGE + TỔNG HỢP BẢNG TỔNG)
+   TÍCH HỢP APP ĐÓNG CONT / XE LẺ (BRIDGE + TỔNG HỢP BẢNG TỔNG)
    Ghi chú khi lên bản thật: đồng bộ nhánh MỚI '/dongcont' trên Firebase RTDB
    comehome-diemdanh — tuyệt đối không chạm các nhánh /x1, /cc, /vp.
    ========================================================================== */
@@ -7189,16 +7271,18 @@ async function backupAllUnits() {
   try {
     if (FB && typeof firebase !== 'undefined') {
       const db = firebase.database();
-      const [s1, s3, svp, sdc] = await Promise.all([
+      const [s1, s3, svp, sdc, sph] = await Promise.all([
         db.ref(UNITS.x1.root).once('value'),
         db.ref(UNITS.x3.root).once('value'),
         db.ref(UNITS.vp.root).once('value'),
-        db.ref('dongcont').once('value')
+        db.ref('dongcont').once('value'),
+        db.ref('phep').once('value').catch(() => ({ val: () => null }))
       ]);
       out.units.x1 = s1.val() || null;
       out.units.x3 = s3.val() || null;
       out.units.vp = svp.val() || null;
       out.dongcont = sdc.val() || null;
+      out.phep = sph.val() || null;
     } else {
       UORDER.forEach(k => {
         if (k === UK) out.units[k] = S;
@@ -7228,13 +7312,23 @@ function openDCApp(opts = {}) {
   ov.classList.add('open');
   const vpIs1 = UK === 'vp' && role === 'adt';
   const vpIs3 = UK === 'vp' && role === 'ch';
+  const isTTDG = opts.isTTDG !== undefined ? opts.isTTDG : ((UK === 'x1' || UK === 'x3') && role === 'dg');
+  const isQLSX = opts.isQLSX !== undefined ? opts.isQLSX : (role === 'view');
   const isA = opts.isAdmin !== undefined ? opts.isAdmin : (role === 'admin' || vpIs1);
   const isV = opts.isView !== undefined ? opts.isView : (role === 'view' || vpIs3);
   const unitKey = opts.unit || (vpIs3 ? 'x3' : vpIs1 ? 'x1' : (UK || 'x1'));
-  const userLabel = opts.userLabel || (vpIs1 ? 'Văn phòng 1 – Nhân sự 1' : vpIs3 ? 'Văn phòng 3 – Nhân sự' : (isA ? 'Quản trị toàn quyền (Nhân sự 2)' : isV ? 'Quản trị xem' : ((S.teams.find(t => t.id == role) || {}).name || UNITS[unitKey]?.name || '')));
+  const lockedShop = opts.lockedShop !== undefined ? opts.lockedShop : (isTTDG ? (UK === 'x3' ? 3 : 1) : null);
+  const userLabel = opts.userLabel || (
+    isTTDG ? ('Tổ trưởng Tổ Đóng Gói – ' + (UK === 'x3' ? 'Xưởng 3' : 'Xưởng 1'))
+    : isQLSX ? 'Quản lý sản xuất (duyệt cấp 2)'
+    : vpIs1 ? 'Văn phòng 1 – Nhân sự 1'
+    : vpIs3 ? 'Văn phòng 3 – Nhân sự'
+    : (isA ? 'Quản trị toàn quyền (Nhân sự 2)' : ((S.teams.find(t => t.id == role) || {}).name || UNITS[unitKey]?.name || ''))
+  );
+  const defTab = (opts.openTab !== undefined) ? opts.openTab : ((isTTDG || isQLSX || isA || isV) ? 5 : 0);
   const send = () => {
     try {
-      fr.contentWindow.postMessage({ type: 'ch-init', unit: unitKey, isAdmin: isA, isView: isV, userLabel, openTab: (isA || isV) && !opts.openTab ? 2 : opts.openTab }, '*');
+      fr.contentWindow.postMessage({ type: 'ch-init', unit: unitKey, isAdmin: isA, isView: isV, isTTDG, isQLSX, lockedShop, userLabel, openTab: defTab }, '*');
     } catch (e) {}
   };
   if (fr.contentDocument && fr.contentDocument.readyState === 'complete') send();
@@ -7470,7 +7564,747 @@ $('#lp').addEventListener('keydown', e => { if (e.key == 'Enter') tryLogin(); })
 </script>
 
 <div id="dc-overlay" class="dc-overlay" aria-label="App Đóng Cont / Xe">
-  <iframe id="dc-frame" src="dong-cont.html?v=20261229_live1" title="App Nhập Đóng Cont / Xe"></iframe>
+  <iframe id="dc-frame" src="dong-cont.html?v=20261231_prod1" title="App Nhập Đóng Cont / Xe"></iframe>
 </div>
+
+<div id="phep-overlay" class="phep-overlay" aria-label="Phê duyệt phép online">
+  <div class="phep-modal">
+    <div class="phep-hd">
+      <div>
+        <h3>📋 Phê duyệt phép online — Xưởng 1 &amp; Xưởng 3</h3>
+        <div style="font-size:11.5px;color:#cbd5e1;" id="phep-role-info">Duyệt kịp thời hàng ngày (P chờ duyệt → P / KP) · Tổng hợp in kỳ 10 / 20 / cuối tháng</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        
+        <button type="button" class="phep-btn-sec" id="phep-close-btn">✕ Đóng</button>
+      </div>
+    </div>
+    <div class="phep-tabs" id="phep-tabs"></div>
+    <div class="phep-body" id="phep-body"></div>
+  </div>
+</div>
+<div id="phep-print-area" class="phep-print-area"></div>
+
+<script>
+/* ==========================================================================
+   PHÊ DUYỆT PHÉP ONLINE (XƯỞNG 1 & XƯỞNG 3)
+   PIN xác nhận Tổ trưởng mặc định (test): X1 = 1111, X3 = 3333
+   ========================================================================== */
+const PHEP_KEY = 'dd_phep_live_v1';
+const TT_PIN_DEF = { x1: '1111', x3: '3333' };
+let PHEP_TAB = 'queue'; // 'queue' | 'new' | 'sum10' | 'reconcile'
+let PHEP_DRAFT = null;
+let PHEP_PERIOD = null; // { ym, idx: 1|2|3 }
+let PHEP_TT_OK_UNTIL = 0;
+
+function phepLoad() {
+  try {
+    const raw = localStorage.getItem(PHEP_KEY);
+    if (raw) {
+      const a = JSON.parse(raw);
+      if (Array.isArray(a)) return a;
+    }
+  } catch (e) {}
+  return [];
+}
+function phepSave(list) {
+  try { localStorage.setItem(PHEP_KEY, JSON.stringify(list)); } catch (e) {}
+  if (typeof phepPushFirebase === 'function') phepPushFirebase(list);
+}
+let PHEP_LISTENING = false;
+let PHEP_PREV = {};
+function phepSnapPrev(list) {
+  const m = {};
+  (list || []).forEach(p => { if (p && p.id) m[p.id] = JSON.stringify(p); });
+  PHEP_PREV = m;
+}
+function attachPhepListener() {
+  if (PHEP_LISTENING || !FB || typeof firebase === 'undefined') return;
+  PHEP_LISTENING = true;
+  try {
+    firebase.database().ref('phep').on('value', snap => {
+      const v = snap.val();
+      const arr = !v ? [] : (Array.isArray(v) ? v.filter(Boolean) : Object.values(v).filter(Boolean));
+      phepSnapPrev(arr);
+      try { localStorage.setItem(PHEP_KEY, JSON.stringify(arr)); } catch (e) {}
+      if (role) {
+        const ov = $('#phep-overlay');
+        if (ov && ov.classList.contains('open')) phepRender();
+        else if (tab === 'sum' || tab === 'co' || tab === role) render();
+      }
+    }, () => {});
+  } catch (e) {}
+}
+function phepPushFirebase(list) {
+  try {
+    if (FB && typeof firebase !== 'undefined') {
+      const up = {};
+      const cur = {};
+      (list || []).forEach(p => {
+        if (!p || !p.id) return;
+        const s = JSON.stringify(p);
+        cur[p.id] = s;
+        if (PHEP_PREV[p.id] !== s) up[p.id] = JSON.parse(s);
+      });
+      Object.keys(PHEP_PREV).forEach(id => {
+        if (!(id in cur)) up[id] = null;
+      });
+      PHEP_PREV = cur;
+      if (Object.keys(up).length) {
+        firebase.database().ref('phep').update(up).catch(() => {});
+      }
+    }
+  } catch (e) {}
+}
+setTimeout(attachPhepListener, 1800);
+setInterval(attachPhepListener, 4500);
+
+function phepNowISO() { return new Date().toISOString(); }
+function phepFmtDT(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ' ' + d.toTimeString().slice(0, 5);
+}
+function phepDMY(s) { return s ? s.split('-').reverse().join('/') : ''; }
+function phepPeriodOf(dStr) {
+  const ym = (dStr || date).slice(0, 7);
+  const dd = +(dStr || date).slice(8, 10);
+  return { ym, idx: dd <= 10 ? 1 : dd <= 20 ? 2 : 3 };
+}
+function phepPeriodRange(ym, idx) {
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  if (idx === 1) return { a: ym + '-01', b: ym + '-10', lbl: `Kỳ 1 (01–10/${String(m).padStart(2,'0')}/${y})` };
+  if (idx === 2) return { a: ym + '-11', b: ym + '-20', lbl: `Kỳ 2 (11–20/${String(m).padStart(2,'0')}/${y})` };
+  return { a: ym + '-21', b: ym + '-' + String(last).padStart(2, '0'), lbl: `Kỳ 3 (21–${last}/${String(m).padStart(2,'0')}/${y})` };
+}
+function phepDaysBetween(a, b) {
+  const out = [];
+  const d = new Date(a + 'T12:00:00');
+  const end = new Date(b + 'T12:00:00');
+  let guard = 0;
+  while (d <= end && guard++ < 62) {
+    out.push(d.toISOString().slice(0, 10));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+function phepHoursOrDays(p) {
+  if (p.mode === 'full') return { label: 'Cả ngày', val: p.daysCount * 1 };
+  if (p.mode === 'am') return { label: 'Sáng (0,5 công)', val: p.daysCount * 0.5 };
+  if (p.mode === 'pm') return { label: 'Chiều (0,5 công)', val: p.daysCount * 0.5 };
+  return { label: `Theo giờ (${p.fromT || ''}–${p.toT || ''})`, val: p.hours || 0 };
+}
+function phepIsLateOrUrgent(p) {
+  if (!p) return false;
+  if (p.leaveType === 'urgent') return true;
+  const cd = (p.createdAt || '').slice(0, 10);
+  return !!cd && cd >= p.fromDate;
+}
+function phepLateCountInMonth(listAll, empId, empName, ym) {
+  return listAll.filter(p => (p.empId === empId || p.empName === empName) && (p.fromDate || '').slice(0, 7) === ym && phepIsLateOrUrgent(p) && p.status !== 'rejected').length;
+}
+function phepIsOverdue(p) {
+  if (p.status !== 'wait_tt' && p.status !== 'wait_ql') return false;
+  return (Date.now() - new Date(p.createdAt).getTime()) > 48 * 3600 * 1000;
+}
+function phepIsWarn24(p) {
+  if (p.status !== 'wait_tt' && p.status !== 'wait_ql') return false;
+  return (Date.now() - new Date(p.createdAt).getTime()) > 24 * 3600 * 1000;
+}
+function phepFilteredForRole(list) {
+  if (isAdmin() || (UK === 'vp' && (role === 'adt' || role === 'ch'))) return list;
+  if (isView()) return list.filter(p => p.unit === UK);
+  return list.filter(p => p.unit === UK && p.teamId === role);
+}
+function phepCountPending(mode) {
+  const L = phepLoad();
+  if (mode === 'team') return L.filter(p => p.unit === UK && p.teamId === role && p.status === 'wait_tt').length;
+  if (isView()) return L.filter(p => p.unit === UK && p.status === 'wait_ql').length;
+  return L.filter(p => p.status === 'wait_tt' || p.status === 'wait_ql').length;
+}
+function phepBadgeHTML(mode) {
+  const n = phepCountPending(mode);
+  return n ? `<span class="phep-badge">${n}</span>` : '';
+}
+function dcPendBadgeHTML(kind) {
+  try {
+    const dc = dcLoad();
+    const ps = Object.values(dc.prop || {});
+    let n = 0;
+    if (kind === 'tt') {
+      const sh = UK === 'x3' ? 3 : 1;
+      n = ps.filter(p => p && +p.x === sh && p.status === 'wait_tt').length;
+    } else if (kind === 'ql') {
+      const sh = UK === 'x3' ? 3 : 1;
+      n = ps.filter(p => p && +p.x === sh && p.status === 'wait_ql').length;
+    } else {
+      n = ps.filter(p => p && p.status === 'wait_hr').length + (dc.trips || []).filter(t => t && !t.nhap && t.ap !== 'approved' && t.ap !== 'rejected').length;
+    }
+    return n ? `<span class="phep-badge">${n}</span>` : '';
+  } catch (e) { return ''; }
+}
+function phepEmpBadgeHTML(unitKey, teamId, empId, empName, dStr) {
+  if (unitKey !== 'x1' && unitKey !== 'x3') return '';
+  const hit = phepLoad().find(p => p.unit === unitKey && p.teamId === teamId && (p.empId === empId || p.empName === empName) && dStr >= p.fromDate && dStr <= p.toDate);
+  if (!hit) return '';
+  if (hit.status === 'approved') return `<span class="phep-pill ok">P ✓ Đã duyệt</span>`;
+  if (hit.status === 'rejected') return `<span class="phep-pill no" title="${esc(hit.rejectNote || '')}">KP ✕ Từ chối phép</span>`;
+  if (hit.status === 'wait_ql') return `<span class="phep-pill wait">P · Chờ QLSX</span>`;
+  return `<span class="phep-pill wait">P · Chờ Tổ trưởng</span>`;
+}
+function phepApplyToAttendance(p, targetStatus) {
+  // targetStatus: 'P' | 'K' (chỉ áp dụng khi cùng đơn vị đang mở hoặc cập nhật vào localStorage đơn vị đó!)
+  const days = phepDaysBetween(p.fromDate, p.toDate);
+  const applyObj = (stateObj) => {
+    stateObj.att = stateObj.att || {};
+    days.forEach(d => {
+      stateObj.att[d] = stateObj.att[d] || {};
+      const rec = stateObj.att[d][p.empId] || { s: '', c: '', late: 0, out: 0, down: 0, ot: 0, real: '', note: '' };
+      if (p.mode === 'am') rec.s = targetStatus;
+      else if (p.mode === 'pm') rec.c = targetStatus;
+      else if (p.mode === 'full') { rec.s = targetStatus; rec.c = targetStatus; }
+      const tag = targetStatus === 'K' ? '[KP: từ chối phép' + (p.rejectNote ? ' - ' + p.rejectNote : '') + ']' : (p.status === 'approved' ? '[P đã duyệt]' : '[P chờ duyệt]');
+      let cleanedNote = String(rec.note || '').replace(/\[P\??\s*chờ duyệt\]|\[P đã duyệt\]|\[KP:[^\]]*\]/g, '').trim();
+      rec.note = (cleanedNote ? cleanedNote + ' ' : '') + tag;
+      stateObj.att[d][p.empId] = rec;
+    });
+  };
+  if (p.unit === UK) {
+    applyObj(S);
+    save();
+  } else {
+    try {
+      const k = UNITS[p.unit].ls;
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const o = JSON.parse(raw);
+        applyObj(o);
+        localStorage.setItem(k, JSON.stringify(o));
+      }
+    } catch (e) {}
+  }
+}
+function phepCheckTTPin(unitKey) {
+  if (Date.now() < PHEP_TT_OK_UNTIL) return true;
+  const def = TT_PIN_DEF[unitKey] || '1111';
+  const inp = (prompt(`Nhập mã PIN xác nhận 4 số của Tổ trưởng (${unitKey.toUpperCase()}).\nNhớ tạm 15 phút để duyệt liền nhiều đơn:`) || '').trim();
+  if (inp === def) {
+    PHEP_TT_OK_UNTIL = Date.now() + 15 * 60 * 1000;
+    return true;
+  }
+  if (inp) showToast('Sai mã PIN xác nhận Tổ trưởng!', 'error');
+  return false;
+}
+function phepOpen(prefill) {
+  const ov = $('#phep-overlay');
+  if (!ov) return;
+  if (!PHEP_PERIOD) PHEP_PERIOD = phepPeriodOf(date);
+  if (prefill) {
+    PHEP_DRAFT = {
+      unit: UK,
+      teamId: prefill.teamId,
+      empId: prefill.empId,
+      empName: prefill.empName,
+      empType: prefill.empType || 'CT',
+      fromDate: date,
+      toDate: date,
+      mode: 'full',
+      fromT: '07:30',
+      toT: '11:30',
+      reasonCat: 'Việc riêng',
+      reasonNote: '',
+      byLeader: false
+    };
+    PHEP_TAB = 'new';
+  } else if (isView() || isAdmin()) {
+    PHEP_TAB = 'queue';
+  }
+  ov.classList.add('open');
+  phepRender();
+}
+function phepClose() {
+  const ov = $('#phep-overlay');
+  if (ov) ov.classList.remove('open');
+  render();
+}
+function phepStatusPill(st) {
+  const m = { wait_tt: ['Chờ Tổ trưởng', '#d97706'], wait_ql: ['Chờ QLSX', '#0284c7'], approved: ['Đã duyệt (P)', '#16a34a'], rejected: ['Không duyệt (KP)', '#dc2626'] }[st] || [st, '#64748b'];
+  return `<span style="background:${m[1]};color:#fff;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;">${m[0]}</span>`;
+}
+function phepRender() {
+  const tabsEl = $('#phep-tabs'), bodyEl = $('#phep-body');
+  if (!tabsEl || !bodyEl) return;
+  const listAll = phepLoad();
+  const list = phepFilteredForRole(listAll);
+  const waitTT = list.filter(p => p.status === 'wait_tt').length;
+  const waitQL = list.filter(p => p.status === 'wait_ql').length;
+  const canCreate = (UK === 'x1' || UK === 'x3') && !isView();
+  tabsEl.innerHTML = `
+    <button type="button" data-ptab="queue" class="${PHEP_TAB==='queue'?'active':''}">🔔 Chờ duyệt &amp; Danh sách (${isView() ? waitQL : (!isAdmin() ? waitTT : (waitTT + waitQL))})</button>
+    ${canCreate ? `<button type="button" data-ptab="new" class="${PHEP_TAB==='new'?'active':''}">＋ Tạo đơn phép</button>` : ''}
+    <button type="button" data-ptab="sum10" class="${PHEP_TAB==='sum10'?'active':''}">📅 Tổng hợp 10 ngày / In A4</button>
+    ${isAdmin() ? `<button type="button" data-ptab="reconcile" class="${PHEP_TAB==='reconcile'?'active':''}">🔍 Đối chiếu chấm công</button>` : ''}
+    <button type="button" data-ptab="guide" class="${PHEP_TAB==='guide'?'active':''}">📖 Hướng dẫn</button>
+  `;
+  if (PHEP_TAB === 'new') bodyEl.innerHTML = phepNewFormHTML();
+  else if (PHEP_TAB === 'sum10') bodyEl.innerHTML = phepSum10HTML(list);
+  else if (PHEP_TAB === 'reconcile') bodyEl.innerHTML = phepReconcileHTML(listAll);
+  else if (PHEP_TAB === 'guide') bodyEl.innerHTML = phepGuideHTML();
+  else bodyEl.innerHTML = phepQueueHTML(list);
+}
+function phepQueueHTML(list) {
+  const isQL = isView(), isAdm = isAdmin(), isTL = !isQL && !isAdm;
+  const sorted = [...list].sort((a, b) => {
+    const pri = s => (s === 'wait_tt' || s === 'wait_ql') ? 0 : 1;
+    return pri(a.status) - pri(b.status) || b.fromDate.localeCompare(a.fromDate);
+  });
+  const zaloBtn = `<button type="button" class="phep-btn-sec" id="phep-copy-zalo">📨 Copy nhắc duyệt gửi Zalo</button>`;
+  if (!sorted.length) {
+    return `<div style="text-align:center;padding:24px;color:#64748b;">Chưa có đơn phép nào. Bấm <b>"＋ Tạo đơn phép"</b> hoặc nút <b>"＋ Phép"</b> ngay cạnh tên công nhân.</div>`;
+  }
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+    <span style="font-size:12.5px;color:#475569;">Đang xem <b>${sorted.length}</b> đơn · Quá 24h nhắc vàng, quá 48h cảnh báo đỏ.</span>
+    ${zaloBtn}
+  </div>` + sorted.map(p => {
+    const hd = phepHoursOrDays(p);
+    const over = phepIsOverdue(p), w24 = phepIsWarn24(p);
+    const isLate = phepIsLateOrUrgent(p);
+    const lateCnt = isLate ? phepLateCountInMonth(phepLoad(), p.empId, p.empName, (p.fromDate || '').slice(0, 7)) : 0;
+    const showTTBtn = p.status === 'wait_tt' && (isTL || isAdm);
+    const showQLBtn = p.status === 'wait_ql' && (isQL || isAdm);
+    return `<div class="phep-card ${p.status} ${over ? 'overdue' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div><b>${esc(p.empName)}</b> <span style="font-size:12px;color:#475569;">(${p.unit.toUpperCase()} · ${esc(p.teamName)} · ${esc(p.empType || 'CT')})</span></div>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+          ${isLate ? `<span style="background:#ffedd5;color:#9a3412;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">⚠ Đột xuất/tạo muộn${lateCnt>=2?' (lần '+lateCnt+'/tháng)':''}</span>` : ''}
+          ${over ? `<span style="background:#991b1b;color:#fff;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;">QUÁ 48H (nhắc duyệt)</span>` : (w24 ? `<span style="background:#fef08a;color:#854d0e;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">Chờ >24h</span>` : '')}
+          ${phepStatusPill(p.status)}
+        </div>
+      </div>
+      <div style="margin-top:5px;font-size:13px;">
+        🗓 <b>${phepDMY(p.fromDate)}${p.toDate !== p.fromDate ? ' → ' + phepDMY(p.toDate) : ''}</b> · ⏱ <b>${hd.label}</b> · 💬 ${esc(p.reasonCat)}${p.reasonNote ? ' — ' + esc(p.reasonNote) : ''}
+      </div>
+      <div style="margin-top:3px;font-size:11.5px;color:#64748b;">
+        Lập: ${esc(p.createdBy)} (${phepFmtDT(p.createdAt)})
+        ${p.ttAt ? ` · TT duyệt: <b>${esc(p.ttBy)}</b> (${phepFmtDT(p.ttAt)})` : ''}
+        ${p.qlAt ? ` · QLSX duyệt: <b>${esc(p.qlBy)}</b> (${phepFmtDT(p.qlAt)})` : ''}
+        ${p.rejectNote ? `<br><span style="color:#b91c1c;font-weight:700;">✕ Lý do không duyệt (${esc(p.rejectBy || '')}): ${esc(p.rejectNote)} → Đã tự chuyển KP</span>` : ''}
+      </div>
+      <div class="phep-actions">
+        ${showTTBtn ? `<button type="button" class="phep-btn-ok" data-papp="tt|${p.id}">✓ Tổ trưởng duyệt</button><button type="button" class="phep-btn-no" data-prej="tt|${p.id}">✕ Không duyệt</button>` : ''}
+        ${showQLBtn ? `<button type="button" class="phep-btn-ok" data-papp="ql|${p.id}">✓ QLSX duyệt (→ P)</button><button type="button" class="phep-btn-no" data-prej="ql|${p.id}">✕ Không duyệt (→ KP)</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function phepNewFormHTML() {
+  const myTeamId = isAdmin() ? (S.teams[0]?.id || 'dg') : role;
+  const tm = S.teams.find(t => t.id === myTeamId) || S.teams[0];
+  const d = PHEP_DRAFT || (PHEP_DRAFT = { unit: UK, teamId: tm.id, empId: '', empName: '', empType: 'CT', fromDate: date, toDate: date, mode: 'full', fromT: '07:30', toT: '11:30', reasonCat: 'Việc riêng', reasonNote: '', byLeader: false });
+  const workers = [];
+  (tm.groups || []).forEach(g => {
+    if (g.t === 'K') return;
+    (g.w || []).forEach(w => { if (!w.quit) workers.push({ id: w.id, name: w.name, type: g.t || 'CT' }); });
+  });
+  if (!d.empId && workers.length) { d.empId = workers[0].id; d.empName = workers[0].name; d.empType = workers[0].type; }
+  const reasons = ['Bệnh', 'Việc riêng', 'Gia đình / Hiếu - Hỷ', 'Thai sản / Con ốm', 'Khác'];
+  return `<div class="phep-card" style="border-left-color:#ea580c;">
+    <div style="font-weight:800;margin-bottom:10px;font-size:14.5px;">📝 Lập đơn xin nghỉ phép (${U.name} — ${esc(tm.name)})</div>
+    <div class="phep-grid">
+      <div class="phep-fld">
+        <label>Họ và tên công nhân</label>
+        <select id="pf-emp">${workers.map(w => `<option value="${esc(w.id)}" data-ptype="${esc(w.type)}" data-pname="${esc(w.name)}" ${w.id === d.empId ? 'selected' : ''}>${esc(w.name)} (${w.type})</option>`).join('')}</select>
+      </div>
+      <div class="phep-fld">
+        <label>Người đang lập đơn</label>
+        <div class="phep-chips">
+          <button type="button" data-pby="0" class="${!d.byLeader?'on':''}">Trợ lý điểm danh</button>
+          <button type="button" data-pby="1" class="${d.byLeader?'on':''}">Chính Tổ trưởng (chuyển thẳng QLSX)</button>
+        </div>
+      </div>
+      <div class="phep-fld">
+        <label>Từ ngày</label>
+        <input type="date" id="pf-from" value="${esc(d.fromDate)}">
+      </div>
+      <div class="phep-fld">
+        <label>Đến ngày</label>
+        <input type="date" id="pf-to" value="${esc(d.toDate)}">
+      </div>
+    </div>
+    <div class="phep-fld" style="margin-top:10px;">
+      <label>Thời gian nghỉ</label>
+      <div class="phep-chips">
+        ${[['full','Cả ngày (1,0 công)'],['am','Sáng (0,5 công)'],['pm','Chiều (0,5 công)'],['hour','Theo giờ cụ thể']].map(([k,lbl]) => `<button type="button" data-pmode="${k}" class="${d.mode===k?'on':''}">${lbl}</button>`).join('')}
+      </div>
+      ${d.mode === 'hour' ? `<div class="phep-grid" style="margin-top:8px;"><div><label>Từ giờ</label><input type="time" id="pf-ft" value="${esc(d.fromT)}"></div><div><label>Đến giờ</label><input type="time" id="pf-tt" value="${esc(d.toT)}"></div></div>` : ''}
+    </div>
+    <div class="phep-fld" style="margin-top:10px;">
+      <label>Hình thức xin phép</label>
+      <div class="phep-chips">
+        <button type="button" data-pltype="plan" class="${(d.leaveType||'plan')==='plan'?'on':''}">🟢 Báo trước (NLĐ ký trước khi nghỉ)</button>
+        <button type="button" data-pltype="urgent" class="${d.leaveType==='urgent'?'on':''}">🟠 Đột xuất / Ốm (duyệt online trước, ký bổ sung khi đi làm lại)</button>
+      </div>
+    </div>
+    <div class="phep-fld" style="margin-top:10px;">
+      <label>Lý do nghỉ</label>
+      <div class="phep-chips">${reasons.map(r => `<button type="button" data-prcat="${esc(r)}" class="${d.reasonCat===r?'on':''}">${r}</button>`).join('')}</div>
+      <input type="text" id="pf-rnote" style="margin-top:6px;" placeholder="Ghi chú chi tiết lý do (nếu có)..." value="${esc(d.reasonNote)}">
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="phep-btn-ok" id="pf-submit">✓ Gửi đơn phép (tạm ghi P chờ duyệt vào chấm công)</button>
+    </div>
+  </div>`;
+}
+function phepSum10HTML(list) {
+  if (!PHEP_PERIOD) PHEP_PERIOD = phepPeriodOf(date);
+  const pr = phepPeriodRange(PHEP_PERIOD.ym, PHEP_PERIOD.idx);
+  const inPr = list.filter(p => p.fromDate <= pr.b && p.toDate >= pr.a);
+  const okL = inPr.filter(p => p.status === 'approved');
+  const noL = inPr.filter(p => p.status === 'rejected');
+  const waitL = inPr.filter(p => p.status === 'wait_tt' || p.status === 'wait_ql');
+  const lateL = inPr.filter(p => phepIsLateOrUrgent(p) && p.status !== 'rejected');
+  const unSigned = inPr.filter(p => p.status !== 'rejected' && !p.workerSigned);
+  const totDays = okL.reduce((a, p) => a + (p.mode === 'hour' ? 0 : phepHoursOrDays(p).val), 0);
+  const rows = (arr) => arr.length ? arr.map((p, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td style="text-align:left;font-weight:600;">${esc(p.empName)}</td>
+      <td>${esc(p.teamName)}</td>
+      <td>${phepDMY(p.fromDate)}${p.toDate !== p.fromDate ? '→' + phepDMY(p.toDate) : ''}</td>
+      <td>${phepHoursOrDays(p).label}</td>
+      <td style="text-align:left;">${phepIsLateOrUrgent(p)?'<span style="font-size:10.5px;background:#fef3c7;color:#92400e;border:1px solid #fdba74;border-radius:4px;padding:1px 5px;font-weight:700;">⚠ Đột xuất/tạo muộn</span> ':''}${esc(p.reasonCat)}${p.reasonNote ? ' – ' + esc(p.reasonNote) : ''}${p.rejectNote ? `<br><b style="color:#b91c1c;">Lý do từ chối: ${esc(p.rejectNote)}</b>` : ''}</td>
+      <td>${phepStatusPill(p.status)}</td>
+      <td>${p.status==='rejected'?'—':`<button type="button" data-psign="${p.id}" style="padding:3px 7px;border-radius:6px;border:1px solid ${p.workerSigned?'#86efac':'#cbd5e1'};background:${p.workerSigned?'#dcfce7':'#fff'};color:${p.workerSigned?'#166534':'#475569'};font-size:11px;font-weight:700;cursor:pointer;">${p.workerSigned?'✓ Đã xác nhận':'☐ Chưa ký bù'}</button>`}</td>
+    </tr>`).join('') : `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:12px;">Không có mục nào.</td></tr>`;
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <input type="month" id="phep-ym" value="${PHEP_PERIOD.ym}" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;">
+      ${[1,2,3].map(k => `<button type="button" class="phep-btn-sec" style="${PHEP_PERIOD.idx===k?'background:#ea580c;color:#fff;border-color:#ea580c;':''}" data-pper="${k}">Kỳ ${k} (${k===1?'01–10':k===2?'11–20':'21–cuối tháng'})</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      ${waitL.length ? `<button type="button" class="phep-btn-sec" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;" id="phep-remind-period">🔔 Copy nhắc duyệt (${waitL.length} đơn treo)</button>` : ''}
+      <button type="button" class="phep-btn-ok" id="phep-print-10">🖨 In A4 tổng hợp ký duyệt</button>
+    </div>
+  </div>
+  <div style="font-weight:800;margin-bottom:6px;">${pr.lbl} — Hợp lệ: <span style="color:#16a34a;">${okL.length} đơn (${totDays} công)</span> · Đột xuất/tạo muộn (cảnh báo): <span style="color:#c2410c;">${lateL.length}</span> · Không duyệt (→ KP): <span style="color:#dc2626;">${noL.length}</span> · Còn treo (chờ duyệt): <span style="color:#d97706;">${waitL.length}</span> · Chưa ký bù: <span style="color:#475569;">${unSigned.length}</span></div>
+  ${waitL.length?`<div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:8px;">ℹ Còn <b>${waitL.length} đơn đang chờ duyệt</b> (chỉ cảnh báo nhắc Tổ trưởng/QLSX xử lý, <b>KHÔNG tự động chuyển Không phép</b> để tránh oan công nhân khi tổ trưởng quên).</div>`:''}
+  <div style="overflow:auto;">
+    <table class="att-table" style="min-width:650px;">
+      <thead><tr><th>STT</th><th style="text-align:left;">Họ tên</th><th>Tổ</th><th>Ngày nghỉ</th><th>Thời gian</th><th style="text-align:left;">Lý do</th><th>Trạng thái</th><th>NLĐ ký</th></tr></thead>
+      <tbody>${rows([...okL, ...noL, ...waitL])}</tbody>
+    </table>
+  </div>`;
+}
+function phepGuideHTML() {
+  return `
+  <div style="font-size:13.5px;line-height:1.6;">
+    <div class="phep-card" style="border-left-color:#ea580c;background:#fff7ed;">
+      <b style="font-size:14.5px;color:#9a3412;">1. Quy trình 3 bước (giảm giấy tờ — chỉ 1 tờ / tổ mỗi 10 ngày)</b>
+      <ol style="margin:6px 0 0;padding-left:20px;">
+        <li><b>Tạo đơn ngay trên app:</b> Bấm nút <b>＋ Phép</b> ngay cạnh tên công nhân (hoặc tab <b>＋ Tạo đơn phép</b>). Chọn <i>Từ ngày → Đến ngày</i>, <i>Cả ngày / Sáng / Chiều / Theo giờ</i>, lý do nghỉ và hình thức <b>Báo trước</b> hay <b>Đột xuất / Ốm</b>.</li>
+        <li><b>Duyệt online ngay trong ngày (không đợi 10 ngày):</b><br>
+          • Trợ lý lập đơn → <b>Tổ trưởng duyệt cấp 1</b> *(gõ PIN xác nhận 4 số, nhớ tạm 15 phút)* → <b>Quản lý sản xuất duyệt cấp 2</b>.<br>
+          • Chính Tổ trưởng lập đơn → tự chuyển thẳng lên <b>Quản lý sản xuất duyệt</b>.</li>
+        <li><b>Ngày 10, ngày 20 và cuối tháng:</b> Mở tab <b>Tổng hợp 10 ngày / In A4</b> → bấm <b>In A4</b> để in <b>duy nhất 1 tờ / tổ</b>. NLĐ ký xác nhận trực tiếp ở cột <b>NLĐ ký xác nhận</b>; <b>Tổ trưởng, QLSX &amp; Nhân sự</b> ký chốt ở cuối bảng.</li>
+      </ol>
+    </div>
+
+    <div class="phep-card" style="border-left-color:#0284c7;">
+      <b style="font-size:14px;color:#075985;">2. Ý nghĩa nhãn trạng thái trên bảng chấm công</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><span class="phep-pill wait">P · Chờ Tổ trưởng</span> / <span class="phep-pill wait">P · Chờ QLSX</span> — Đã lập đơn, <b>tạm ghi P chờ duyệt</b>.</li>
+        <li><span class="phep-pill ok">P ✓ Đã duyệt</span> — Đủ cả 2 cấp duyệt, chính thức tính <b>P (Phép)</b>.</li>
+        <li><span class="phep-pill no">KP ✕ Từ chối phép</span> — Tổ trưởng hoặc QLSX <b>chủ động không duyệt</b> (bắt buộc ghi lý do) → app tự chuyển ô chấm công sang <b>KP (Không phép)</b>.</li>
+      </ul>
+    </div>
+
+    <div class="phep-card" style="border-left-color:#d97706;background:#fffbeb;">
+      <b style="font-size:14px;color:#92400e;">3. Nguyên tắc công bằng — Chỉ cảnh báo, KHÔNG tự phạt KP</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>Đơn tạo trong ngày hoặc sau ngày nghỉ</b> tự gắn nhãn <b>⚠ Đột xuất/tạo muộn</b> và đếm số lần trong tháng để nhắc nhở kiểm tra thực tế.</li>
+        <li>Đơn chờ duyệt quá <b>24 giờ</b> nhắc vàng, quá <b>48 giờ</b> báo đỏ <b>QUÁ 48H (nhắc duyệt)</b>.</li>
+        <li><b>Không tự động chuyển KP</b> khi Tổ trưởng hoặc QLSX quên duyệt — tránh ảnh hưởng oan công nhân. Chỉ chuyển <b>KP</b> khi cấp duyệt chủ động bấm <b>✕ Không duyệt</b> kèm lý do rõ ràng.</li>
+      </ul>
+    </div>
+
+    <div class="phep-card" style="border-left-color:#16a34a;">
+      <b style="font-size:14px;color:#166534;">4. Xử lý khi công nhân nghỉ đột xuất / không có mặt để ký</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>Ngay ngày nghỉ:</b> Công nhân nhắn/gọi báo Tổ trưởng (kèm ảnh giấy khám bệnh nếu có). Tổ trưởng lập đơn online chọn <b>Đột xuất / Ốm</b> → duyệt online ngay trong ngày.</li>
+        <li><b>Ngày đầu đi làm lại:</b> Công nhân ký bổ sung vào đúng dòng của mình trên bảng tổng hợp 10 ngày của tổ, sau đó tick nút <b>✓ Đã xác nhận</b> trong tab <b>Tổng hợp 10 ngày</b> để Nhân sự dễ theo dõi.</li>
+        <li><b>Nghỉ xuyên qua ngày chốt kỳ (10 / 20 / cuối tháng):</b> Ghi chú <i>Đang nghỉ — ký bù kỳ sau</i> kèm tin nhắn/giấy bệnh. <b>Tuyệt đối không ai được ký thay.</b></li>
+      </ul>
+    </div>
+
+    <div class="phep-card" style="border-left-color:#0f766e;background:#f0fdfa;">
+      <b style="font-size:14px;color:#0f766e;">5. Mẹo thao tác 1 lần đăng nhập (Tổ trưởng &amp; QLSX)</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>Tổ trưởng các tổ:</b> Dùng chính tài khoản tổ mình để chấm công + lập đơn + duyệt phép cấp 1 + in bảng 10 ngày.</li>
+        <li><b>Riêng Tổ trưởng Tổ Đóng Gói (X1 &amp; X3):</b> Có thêm nút <b>🚚 Duyệt Đóng Cont</b> ngay trên đầu màn hình tổ để duyệt cấp 1 Đóng Cont / Cơm nước mà không cần thoát ra vào app khác.</li>
+        <li><b>Quản lý sản xuất:</b> Dùng tài khoản <i>Quản trị xem</i> để xem chấm công (vẫn khoá sửa) + duyệt phép cấp 2 + duyệt Đóng Cont cấp 2 trong cùng 1 màn hình.</li>
+        <li>Dùng nút <b>📨 Copy nhắc duyệt gửi Zalo</b> để nhắc nhanh các đơn còn chờ cuối ngày.</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+function phepReconcileHTML(listAll) {
+  // Kiểm tra ô P trên bảng chấm công hiện tại mà chưa có đơn phép
+  const missing = [];
+  if (UK === 'x1' || UK === 'x3') {
+    S.teams.forEach(t => (t.groups || []).forEach(g => (g.w || []).forEach(w => {
+      const r = (S.att[date] && S.att[date][w.id]) || {};
+      if (r.s === 'P' || r.c === 'P') {
+        const has = listAll.some(p => p.unit === UK && (p.empId === w.id || p.empName === w.name) && date >= p.fromDate && date <= p.toDate);
+        if (!has) missing.push({ team: t.name, name: w.name, sc: (r.s==='P'?'Sáng ':'') + (r.c==='P'?'Chiều':'') });
+      }
+    })));
+  }
+  const overdue = listAll.filter(phepIsOverdue);
+  return `<div class="phep-card ${overdue.length?'overdue':''}">
+    <b>⏰ Đơn phép quá 48h chưa duyệt (${overdue.length})</b>
+    <div style="font-size:12.5px;margin-top:4px;">${overdue.length ? overdue.map(p => `• <b>${esc(p.empName)}</b> (${p.unit.toUpperCase()} · ${esc(p.teamName)}) ngày ${phepDMY(p.fromDate)} — ${p.status==='wait_tt'?'Chờ Tổ trưởng':'Chờ QLSX'}`).join('<br>') : '✓ Không có đơn quá hạn.'}</div>
+  </div>
+  <div class="phep-card" style="border-left-color:${missing.length?'#dc2626':'#16a34a'};">
+    <b>⚠ Chấm công ghi "P" ngày ${phepDMY(date)} nhưng CHƯA có đơn phép (${missing.length})</b>
+    <div style="font-size:12.5px;margin-top:4px;">${missing.length ? missing.map(m => `• <b>${esc(m.name)}</b> (${esc(m.team)}) — ${m.sc}`).join('<br>') : '✓ Tất cả ô Phép ngày đang xem đều khớp đơn.'}</div>
+  </div>`;
+}
+function phepPrint10() {
+  if (!PHEP_PERIOD) PHEP_PERIOD = phepPeriodOf(date);
+  const pr = phepPeriodRange(PHEP_PERIOD.ym, PHEP_PERIOD.idx);
+  const list = phepFilteredForRole(phepLoad()).filter(p => p.fromDate <= pr.b && p.toDate >= pr.a);
+  const byTeam = {};
+  list.forEach(p => { const k = p.unit.toUpperCase() + ' – ' + p.teamName; (byTeam[k] || (byTeam[k] = [])).push(p); });
+  const area = $('#phep-print-area');
+  if (!area) return;
+  const pages = Object.entries(byTeam).map(([teamLbl, arr]) => `
+    <div style="page-break-after:always;">
+      <h2 style="text-align:center;margin:0 0 4px;">BẢNG TỔNG HỢP ĐƠN PHÉP 10 NGÀY — ${esc(teamLbl)}</h2>
+      <p style="text-align:center;margin:0 0 10px;">${pr.lbl}<br><i style="font-size:11.5px;">(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại trước khi nộp chốt kỳ. Tổ trưởng &amp; QLSX ký duyệt chung ở cuối bảng.)</i></p>
+      <table>
+        <thead><tr><th>STT</th><th>Họ tên</th><th>CT/TV</th><th>Ngày nghỉ</th><th>Thời gian nghỉ</th><th>Loại</th><th>Lý do</th><th>Kết quả duyệt online</th><th style="min-width:84px;">NLĐ ký xác nhận</th></tr></thead>
+        <tbody>${arr.map((p,i)=>`<tr style="height:${arr.length<=5?52:arr.length<=12?40:30}px;"><td>${i+1}</td><td class="l">${esc(p.empName)}</td><td>${esc(p.empType||'CT')}</td><td>${phepDMY(p.fromDate)}${p.toDate!==p.fromDate?'→'+phepDMY(p.toDate):''}</td><td>${phepHoursOrDays(p).label}</td><td>${phepIsLateOrUrgent(p)?'Đột xuất/tạo muộn<br><i style="font-size:10px;">(ký bổ sung)</i>':'Báo trước'}</td><td class="l">${esc(p.reasonCat)}${p.reasonNote?' - '+esc(p.reasonNote):''}${p.rejectNote?' [Từ chối: '+esc(p.rejectNote)+']':''}</td><td>${p.status==='approved'?'Đã duyệt (P)':p.status==='rejected'?'Không duyệt (KP)':'Chờ duyệt (P tạm)'}</td><td>${p.workerSigned?'✓ Đã XN':''}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="sg">
+        <div><b>Tổ trưởng (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i>${/Đóng Gói/i.test(teamLbl)?`<div style="margin-top:46px;font-weight:700;">${/^X1/i.test(teamLbl)?'Trần Văn Hùng':'Lê Thị Bạch Lê'}</div>`:''}</div>
+        <div><b>Quản lý sản xuất</b><br><i>(ký, ghi rõ họ tên)</i><div style="margin-top:46px;font-weight:700;">Trần Hoàng Em</div></div>
+        <div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>
+      </div>
+    </div>`).join('') || '<p>Không có đơn phép trong kỳ này.</p>';
+  area.innerHTML = pages;
+  document.body.classList.add('printing-phep');
+  window.print();
+  document.body.classList.remove('printing-phep');
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-do="open-phep"]')) { e.preventDefault(); phepOpen(); return; }
+  const pn = e.target.closest('[data-phep-new]');
+  if (pn) { e.preventDefault(); phepOpen({ teamId: pn.dataset.ptid, empId: pn.dataset.pwid, empName: pn.dataset.pwname, empType: pn.dataset.pwtype }); return; }
+  if (e.target.id === 'phep-close-btn' || e.target.id === 'phep-overlay') { phepClose(); return; }
+  
+  if (e.target.id === 'phep-print-10') { phepPrint10(); return; }
+  const pt = e.target.closest('[data-ptab]');
+  if (pt) { PHEP_TAB = pt.dataset.ptab; phepRender(); return; }
+  const pp = e.target.closest('[data-pper]');
+  if (pp) { PHEP_PERIOD = { ...(PHEP_PERIOD || phepPeriodOf(date)), idx: +pp.dataset.pper }; phepRender(); return; }
+  const pm = e.target.closest('[data-pmode]');
+  if (pm && PHEP_DRAFT) { PHEP_DRAFT.mode = pm.dataset.pmode; phepRender(); return; }
+  const pb = e.target.closest('[data-pby]');
+  if (pb && PHEP_DRAFT) { PHEP_DRAFT.byLeader = pb.dataset.pby === '1'; phepRender(); return; }
+  const plt = e.target.closest('[data-pltype]');
+  if (plt && PHEP_DRAFT) { PHEP_DRAFT.leaveType = plt.dataset.pltype; phepRender(); return; }
+  const rc = e.target.closest('[data-prcat]');
+  if (rc && PHEP_DRAFT) { PHEP_DRAFT.reasonCat = rc.dataset.prcat; phepRender(); return; }
+  if (e.target.id === 'pf-submit' && PHEP_DRAFT) {
+    const fd = $('#pf-from')?.value || date, td = $('#pf-to')?.value || fd;
+    if (td < fd) { showToast('Đến ngày phải lớn hơn hoặc bằng Từ ngày!', 'error'); return; }
+    const daysCount = phepDaysBetween(fd, td).length;
+    let hours = 0;
+    const ft = $('#pf-ft')?.value || '', tt = $('#pf-tt')?.value || '';
+    if (PHEP_DRAFT.mode === 'hour') {
+      const m1 = (+ft.slice(0,2))*60 + (+ft.slice(3,5)||0), m2 = (+tt.slice(0,2))*60 + (+tt.slice(3,5)||0);
+      hours = Math.max(0, Math.round((m2 - m1) / 6) / 10);
+    }
+    const list = phepLoad();
+    const dup = list.some(p => p.unit === UK && p.empId === PHEP_DRAFT.empId && fd <= p.toDate && td >= p.fromDate && p.status !== 'rejected');
+    if (dup && !confirm('Công nhân này đã có đơn phép trùng ngày! Vẫn muốn tạo thêm?')) return;
+    const tm = S.teams.find(t => t.id === PHEP_DRAFT.teamId) || { name: '' };
+    const rec = {
+      id: 'ph_' + Date.now().toString(36),
+      unit: UK,
+      teamId: PHEP_DRAFT.teamId,
+      teamName: tm.name,
+      empId: PHEP_DRAFT.empId,
+      empName: PHEP_DRAFT.empName,
+      empType: PHEP_DRAFT.empType || 'CT',
+      fromDate: fd, toDate: td, daysCount,
+      mode: PHEP_DRAFT.mode, fromT: ft, toT: tt, hours,
+      reasonCat: PHEP_DRAFT.reasonCat,
+      reasonNote: ($('#pf-rnote')?.value || '').trim(),
+      leaveType: PHEP_DRAFT.leaveType || 'plan',
+      status: PHEP_DRAFT.byLeader ? 'wait_ql' : 'wait_tt',
+      createdBy: PHEP_DRAFT.byLeader ? ('Tổ trưởng ' + tm.name) : ('Trợ lý ' + tm.name),
+      createdAt: phepNowISO(),
+      ...(PHEP_DRAFT.byLeader ? { ttBy: 'Tổ trưởng ' + tm.name, ttAt: phepNowISO() } : {})
+    };
+    list.push(rec);
+    phepSave(list);
+    phepApplyToAttendance(rec, 'P');
+    PHEP_DRAFT = null;
+    PHEP_TAB = 'queue';
+    showToast(rec.status === 'wait_ql' ? 'Đã gửi thẳng QLSX duyệt & tạm ghi P (chờ duyệt)' : 'Đã gửi Tổ trưởng duyệt & tạm ghi P (chờ duyệt)', 'success');
+    phepRender(); render();
+    return;
+  }
+  const pa = e.target.closest('[data-papp]');
+  if (pa) {
+    const [lv, id] = pa.dataset.papp.split('|');
+    const L = phepLoad(), p = L.find(x => x.id === id);
+    if (!p) return;
+    if (lv === 'tt') {
+      if (!isAdmin() && !phepCheckTTPin(p.unit)) return;
+      p.status = 'wait_ql'; p.ttBy = isAdmin() ? 'Nhân sự (thay TT)' : 'Tổ trưởng ' + p.teamName; p.ttAt = phepNowISO();
+      phepSave(L); showToast('Tổ trưởng đã duyệt → chuyển lên QLSX!', 'success');
+    } else if (lv === 'ql') {
+      p.status = 'approved'; p.qlBy = isAdmin() ? 'Nhân sự (thay QLSX)' : 'QLSX ' + p.unit.toUpperCase(); p.qlAt = phepNowISO();
+      phepSave(L); phepApplyToAttendance(p, 'P');
+      showToast('QLSX đã duyệt → Chốt chính thức P!', 'success');
+    }
+    phepRender(); render(); return;
+  }
+  const prj = e.target.closest('[data-prej]');
+  if (prj) {
+    const [lv, id] = prj.dataset.prej.split('|');
+    const L = phepLoad(), p = L.find(x => x.id === id);
+    if (!p) return;
+    if (lv === 'tt' && !isAdmin() && !phepCheckTTPin(p.unit)) return;
+    const ly = (prompt('Nhập lý do KHÔNG DUYỆT phép (bắt buộc):\nKhi không duyệt, chấm công sẽ tự động chuyển thành KP (Không phép).') || '').trim();
+    if (!ly) { showToast('Cần nhập lý do không duyệt!', 'error'); return; }
+    p.status = 'rejected'; p.rejectNote = ly;
+    p.rejectBy = lv === 'tt' ? ('Tổ trưởng ' + p.teamName) : (isAdmin() ? 'Nhân sự' : 'QLSX ' + p.unit.toUpperCase());
+    p.rejectAt = phepNowISO();
+    phepSave(L); phepApplyToAttendance(p, 'K');
+    showToast('Đã từ chối phép & tự động chuyển sang KP (Không phép)!', 'success');
+    phepRender(); render(); return;
+  }
+  if (e.target.id === 'phep-remind-period' || e.target.id === 'phep-copy-zalo') {
+    const L = phepFilteredForRole(phepLoad()).filter(p => p.status === 'wait_tt' || p.status === 'wait_ql');
+    const txt = L.length ? (`🔔 NHẮC DUYỆT PHÉP ONLINE (${L.length} đơn đang chờ — chưa tự chuyển KP)\n` + L.map((p,i)=>`${i+1}. ${p.empName} (${p.unit.toUpperCase()}·${p.teamName}) – ${phepDMY(p.fromDate)} (${phepHoursOrDays(p).label})${phepIsLateOrUrgent(p)?' [⚠ Đột xuất/tạo muộn]':''} – ${p.status==='wait_tt'?'Chờ Tổ trưởng':'Chờ QLSX'}`).join('\n')) : 'Không có đơn phép đang chờ duyệt.';
+    navigator.clipboard?.writeText(txt).then(() => showToast('Đã copy tin nhắc duyệt Zalo!', 'success')).catch(() => prompt('Copy nội dung này:', txt));
+    return;
+  }
+  const ps = e.target.closest('[data-psign]');
+  if (ps) {
+    const id = ps.dataset.psign, L = phepLoad(), p = L.find(x => x.id === id);
+    if (p) { p.workerSigned = !p.workerSigned; p.workerSignedAt = p.workerSigned ? phepNowISO() : ''; phepSave(L); phepRender(); }
+    return;
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'pf-emp' && PHEP_DRAFT) {
+    const opt = e.target.selectedOptions && e.target.selectedOptions[0];
+    if (opt) { PHEP_DRAFT.empId = opt.value; PHEP_DRAFT.empType = opt.dataset.ptype || 'CT'; PHEP_DRAFT.empName = opt.dataset.pname || ''; }
+  }
+  if (e.target.id === 'pf-from' && PHEP_DRAFT) PHEP_DRAFT.fromDate = e.target.value;
+  if (e.target.id === 'pf-to' && PHEP_DRAFT) PHEP_DRAFT.toDate = e.target.value;
+  if (e.target.id === 'phep-ym' && PHEP_PERIOD) { PHEP_PERIOD.ym = e.target.value; phepRender(); }
+});
+// Production: no offline test banner or sample attendance seed button
+
+/* ==========================================================================
+   IN ĐƠN NGHỈ VIỆC TRÌNH KÝ A4
+   ========================================================================== */
+
+function findWorkerFull(wid) {
+  for (const t of (S.teams || [])) {
+    for (const g of (t.groups || [])) {
+      const w = (g.w || []).find(x => x.id === wid);
+      if (w) return { w, t, g };
+    }
+  }
+  return null;
+}
+
+function printQuitForm(wid) {
+  const info = findWorkerFull(wid);
+  if (!info) { showToast('Không tìm thấy thông tin nhân viên để in đơn.', 'error'); return; }
+  const { w, t, g } = info;
+  const qDate = w.quit || date;
+  const [qy, qm, qd] = qDate.split('-');
+  const dFmt = `${qd}/${qm}/${qy}`;
+  const now = new Date();
+  const nd = String(now.getDate()).padStart(2, '0');
+  const nm = String(now.getMonth() + 1).padStart(2, '0');
+  const ny = now.getFullYear();
+  const chucVu = (w.note && !/^ht\s/i.test(w.note.trim())) ? w.note : (g.t === 'TV' ? 'Công nhân thời vụ' : 'Công nhân');
+  const boPhan = `${t.name} – ${U.name}`;
+  const area = $('#phep-print-area');
+  if (!area) return;
+  const dot = 'border-bottom:1px dotted #000;display:inline-block;';
+  area.innerHTML = `
+    <div style="max-width:740px;margin:0 auto;padding:24px 36px;font:15px/1.85 'Times New Roman',serif;color:#000;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
+        <div style="font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;padding-top:10px;white-space:nowrap;">
+          CTY TNHH COMEHOME.VN
+        </div>
+        <div style="text-align:center;font-size:14.5px;line-height:1.45;">
+          <div style="font-weight:700;white-space:nowrap;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+          <div style="font-weight:700;text-decoration:underline;text-underline-offset:4px;">Độc lập - Tự do - Hạnh phúc</div>
+          <div style="font-style:italic;margin-top:16px;font-size:14px;">Đồng Tháp, Ngày ${nd} tháng ${nm} năm ${ny}</div>
+        </div>
+      </div>
+
+      <h1 style="text-align:center;font-size:26px;font-weight:700;letter-spacing:0.5px;margin:34px 0 28px;">ĐƠN XIN NGHỈ VIỆC</h1>
+
+      <div style="margin:0 0 18px 46px;font-size:15px;line-height:1.75;">
+        <div><b><i><u>Kính gửi :</u></i> &nbsp;- Ban Giám Đốc Công Ty TNHH COMEHOME.VN;</b></div>
+        <div style="padding-left:78px;"><b>- Phòng Hành Chính Nhân Sự.</b></div>
+      </div>
+
+      <div style="font-size:15px;line-height:2.05;">
+        <div>Tôi tên là : <span style="${dot}min-width:78%;font-weight:700;padding-left:6px;">${esc(w.name)}</span></div>
+        <div style="display:flex;gap:12px;align-items:baseline;">
+          <span style="flex:1;">Chức vụ &nbsp;: <span style="${dot}min-width:65%;padding-left:6px;">${esc(chucVu)}</span></span>
+          <span style="flex:1.1;">Bộ phận : <span style="${dot}min-width:68%;padding-left:6px;">${esc(boPhan)}</span></span>
+        </div>
+        <div>Nay tôi làm đơn này, kính xin Ban giám đốc cho tôi được thôi việc kể từ ngày <span style="${dot}min-width:22%;font-weight:700;text-align:center;">${dFmt}</span></div>
+        <div>Lý do &nbsp;&nbsp;&nbsp;&nbsp;: <span style="${dot}min-width:82%;">&nbsp;</span></div>
+        <div style="${dot}width:100%;height:26px;">&nbsp;</div>
+        <div style="display:flex;gap:10px;align-items:baseline;margin-top:4px;">
+          <span style="flex:1.25;">Tôi đã bàn giao công việc cho : <span style="${dot}min-width:36%;">&nbsp;</span></span>
+          <span style="flex:1;">Bộ phận : <span style="${dot}min-width:64%;">&nbsp;</span></span>
+        </div>
+        <div style="margin-top:2px;">Các công việc được bàn giao :</div>
+        <div style="${dot}width:100%;height:26px;">&nbsp;</div>
+        <div style="${dot}width:100%;height:26px;">&nbsp;</div>
+        <div style="${dot}width:100%;height:26px;">&nbsp;</div>
+        <div style="${dot}width:100%;height:26px;">&nbsp;</div>
+      </div>
+
+      <p style="margin:14px 0 8px;font-size:15px;line-height:1.55;">Tôi cam đoan đã bàn giao công việc lại cho bộ phận có liên quan trước khi nghỉ việc.</p>
+      <p style="margin:0 0 28px;font-size:15px;line-height:1.55;">Rất mong Ban Giám đốc xem xét và chấp thuận cho tôi được phép thôi việc. Tôi xin chân thành cảm ơn.</p>
+
+      <div class="sg" style="display:flex;justify-content:space-between;text-align:center;margin-top:16px;height:130px;font-size:14px;">
+        <div style="flex:1;"><b>Người làm đơn</b></div>
+        <div style="flex:1;"><b>Trưởng bộ phận</b></div>
+        <div style="flex:1;"><b>Quản lý sản xuất</b></div>
+        <div style="flex:1;"><b>Nhân sự</b></div>
+        <div style="flex:1;"><b>Ban Giám Đốc</b></div>
+      </div>
+    </div>`;
+  document.body.classList.add('printing-phep');
+  window.print();
+  document.body.classList.remove('printing-phep');
+}
+
+document.addEventListener('click', e => {
+  const pq = e.target.closest('[data-print-quit]');
+  if (pq) { e.preventDefault(); printQuitForm(pq.dataset.printQuit); }
+});
+</script>
+
 </body>
 </html>

@@ -98,6 +98,49 @@ main{padding:8px 10px 124px !important}
   .gop th,.gop td{padding:4px 2px}
   .box{padding:8px 9px}
 }
+
+/* === DESKTOP FULL-WIDTH RESPONSIVE LAYOUT (keeps mobile <=768px untouched!) === */
+@media (min-width: 769px) {
+  body { font-size: 15px; }
+  main {
+    max-width: min(1480px, 96vw) !important;
+    width: 96vw !important;
+    padding: 14px 24px 110px !important;
+  }
+  .wide main { max-width: min(1560px, 98vw) !important; }
+  .ten { font-size: 22px; padding: 11px 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .ten small { display: inline; font-size: 15px; opacity: 0.92; }
+  #x button { min-height: 46px; font-size: 15px; }
+  nav button { min-height: 46px; font-size: 15px; }
+  .day-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .day-kpi div { padding: 10px 12px; font-size: 13px; }
+  .day-kpi b { font-size: 18px; }
+  .box { padding: 14px 16px; margin-top: 12px; }
+  .gop { font-size: 14px; }
+  .gop th, .gop td { padding: 7px 10px; }
+  .ctw { max-height: 68vh; }
+  .ct td, .ct th { padding: 7px 10px; font-size: 13.5px; }
+  .bar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 16px; border-radius: 10px 10px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+  }
+  .bar #pv, .bar #msg, .bar #cb { flex: 1 1 320px; }
+  .bar .save { width: auto; min-width: 240px; margin-top: 0; margin-left: auto; padding: 10px 20px; }
+  .dc-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .dc-cards-grid > .box { margin-top: 0 !important; }
+  .paper { max-height: 78vh; padding: 16px; }
+  .ch-bridge-bar { padding: 10px 16px; font-size: 14px; }
+  .zalo-box pre { font-size: 13.5px; }
+  .g3 { max-width: 680px; }
+}
+@media (min-width: 1280px) {
+  .dc-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style></head><body><main>
 <div id="ch-bridge" class="ch-bridge-bar"><button type="button" class="ch-back" id="ch-back-btn">← Về Chấm công</button><span class="ch-role" id="ch-role-lbl">Đang kết nối...</span></div>
 <h1 class="ten">APP NHẬP ĐÓNG CONT/XE<small id="noi"></small></h1>
@@ -152,7 +195,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 // Logo lấy từ mẫu đề nghị thanh toán của công ty
 const LOGO='data:image/jpeg;base64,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Lq2nW+ks/PWMQzJIRtDKSSFx14Jr4bv/APg268TXv7PWleCR8UNKE+n6/daybv8AsaQo6zW9vEI9vnZBBhznPfGOM1+tuPlxmjB45PFDd9WdmWcX5pl9JUcLUtFO+19e5+f3wR/4N3PgR4U+Fulaf420KXxV4pt4Nl9qsGqX9lHdyZPzCJJ9qDBHA9K8m+Gf/BuZqPwp/aJvPFelfEHTYtBB1SOx0s6XI8lrDdW1xBChlaYljGsykkjLbD65r9WApKjg5FOA+bpjFNvozXD8b51SnOca7bnvfVf5H5lfsN/8G72gfAHx/qmo/EzUvDfxO0m7shb21jPo5iW2l3q3m5aR8nAI6Z5619a+Ef8AgmH8BPAevw6ppXwr8H2d9b8pKunIxU/iOte/7T6Yo2/L05pX0sjizHibM8bVdavWk21bey+5EFrapawpHGixxxgKqgYCgdAPSpwMAnByKNmMcZNOyc9OKDwOtwzRnp70UUigooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/2Q==';
 
-const $=s=>document.querySelector(s),K='cc2x_live_v1',OLD='cc3_none';
+const $=s=>document.querySelector(s),K='cc2x_live_v1',OLD='cc3_none';const IS_OFFLINE=false;
+// CÔNG TẮC TRIỂN KHAI (chỉ cần đổi false -> true khi công ty chốt quy định chính thức):
+const MEAL_WATER_OPEN=false; // Tạm khoá đề xuất/chi cơm nước đội cont chờ quy định chính thức
+const REQUIRE_APPROVAL_PRINT=false; // false: cho người chấm tự in trước | true: bắt buộc TT & QLSX duyệt mới được in
 // App chỉ nhận và tính chuyến từ ngày này. Dữ liệu cũ hơn trong máy được giữ nguyên nhưng không hiện, không tính
 const DAU='2026-12-01';
 // Quy định riêng từng xưởng. c40, c20: tiền 1 cont; m3: đồng/khối; round: làm tròn tiền/người; jack: phụ cấp xe nâng tay/người, chỉ cont đầu trong ngày; div: phút của 1 công trừ
@@ -162,7 +208,7 @@ const X={
 3:{ten:'Xưởng 3',ma:'CH',cty:'COME HOME',r:{c40:250000,c20:125000,m3:4300},round:100,jack:10000,div:{'Chính thức':690,'Thời vụ':480},
  p:"Bùi Văn Tiến Sĩ,Võ Hoàng Quang Minh,Nguyễn Minh Thuận,Nguyễn Văn Bảo,Nguyễn Hoài Nam,Nguyễn Văn Hải,Nguyễn Thị Ngọc Trâm,Trần Minh Nghĩa,Võ Như Ý,Nguyễn Khánh Duy,Nguyễn Văn Lợi,Nguyễn Thị Trúc Phương,Châu Khánh Duy"}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const fresh=()=>({v:2,x:1,w:Object.fromEntries(Object.entries(X).map(([k,c])=>[k,{p:c.p.split(',').map(n=>({n,t:''})),r:{...c.r}}])),trips:[],gone:{},ky:{},xk:{},xn:{},lk:{},ad:null,dg:1,cut:''});
+const fresh=()=>({v:2,x:1,w:Object.fromEntries(Object.entries(X).map(([k,c])=>[k,{p:c.p.split(',').map(n=>({n,t:''})),r:{...c.r}}])),trips:[],gone:{},ky:{},xk:{},xn:{},lk:{},sun:{},prop:{},ad:null,dg:1,cut:''});
 const gia=x=>S.w[x].r;
 // Dữ liệu lưu từ bản trước khi có đơn giá chung: xưởng 1 đổi giá cũ sang giá chung một lần, trừ tháng đã ký
 function giaMoi(o){if(o.dg)return;const cu=(r,c)=>r&&['c40','c20','m3'].every(k=>+r[k]==c[k]);
@@ -172,7 +218,7 @@ try{const a=localStorage.getItem(K),b=localStorage.getItem(OLD);
  if(a){const o=JSON.parse(a);giaMoi(o);S={...S,...o}}
  else if(b){const o=JSON.parse(b);S.x=3;S.w[3].p=o.p.map(p=>({n:p.n,t:p.t||''}));S.trips=o.trips.map(t=>({...t,x:3,id:uid(),u:0,r:{...X[3].r}}))}
 }catch(e){}
-const CH_MODE={active:false,isAdmin:false,isView:false,unit:'',userLabel:'',lockedShop:null};
+S.sun=S.sun||{};S.prop=S.prop||{};const CH_MODE={active:false,isAdmin:false,isView:false,isTTDG:false,isQLSX:false,roleCode:'',unit:'',userLabel:'',lockedShop:null};
 const broadcastDC=()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'dc-state',data:S},'*')}catch(e){}};
 let RTDB_REF=null,RTDB_PREV={trips:{},w:{},ky:{},lk:{},gone:{},cut:''},RTDB_STATE={ready:false,online:false,err:''};
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S));saveErr=''}catch(e){saveErr='Máy không lưu được dữ liệu. Tải file sao lưu ngay trước khi đóng trang.'}broadcastDC();if(typeof rtdbPush==='function')rtdbPush()};
@@ -210,8 +256,60 @@ const carOf=t=>t.car=='Khác'?t.other:t.car;
 const label=t=>!byM3(t)?t.type:t.type=='Xuống cont'?`Xuống cont ${t.car}`:`${t.type=='Xe lên'?'Lên':'Xuống'} xe ${carOf(t)}`;
 const kindOf=(n,x)=>(S.w[x].p.find(p=>p.n==n)||{}).t||'';
 const ov=(s,e,x,y)=>Math.max(0,Math.min(e,y)-Math.max(s,x));
-const gaps=t=>{const[a]=span(t);return t.breaks.filter(k=>k.x&&k.y).map(k=>{let x=mins(k.x);if(x<a)x+=1440;let y=mins(k.y);while(y<=x)y+=1440;return[x,y]})};
-const inBreak=t=>{const[a,b]=span(t),g=gaps(t);return[[690,780],[1020,1050],[2130,2220],[2460,2490]].some(([x,y])=>ov(a,b,x,y)-g.reduce((s,k)=>s+ov(k[0],k[1],x,y),0)>0)};
+const gaps=t=>{const[a]=span(t);return(t.breaks||[]).filter(k=>k.x&&k.y).map(k=>{let x=mins(k.x);if(x<a)x+=1440;let y=mins(k.y);while(y<=x)y+=1440;return[x,y]})};
+// Kiểm tra ngày Chủ nhật & chế độ CN riêng từng xưởng
+const isSun=d=>!!d&&new Date(d+'T12:00').getDay()===0;
+const sunMode=(x,d)=>S.sun?.[x+'|'+d]||'short'; // 'short' (mặc định CN) | 'long' (tăng ca / ca 11,5h)
+const sunModeLabel=(x,d)=>!isSun(d)?'':+x==1?(sunMode(x,d)=='long'?'Tăng ca (nghỉ 11:30–13:00 & 17:00–17:30)':'Ca thường CN (nghỉ 11:30–12:00)'):(sunMode(x,d)=='long'?'Ca 11,5h (nghỉ 11:30–12:30 & 17:00–17:15)':'Ca thường CN (nghỉ 11:30–12:00)');
+// Khung giờ nghỉ trưa chuẩn theo QĐ-NS-CONT (PB 02, 01/12/2026):
+// CH (Xưởng 3): 11:30–12:30 (T2–T7 / CN ca 11,5h); CN ca thường: 11:30–12:00
+// ADT (Xưởng 1): 11:30–13:00 (T2–T7 / CN tăng ca); CN ca thường: 11:30–12:00
+// Không xét khung nghỉ ngắn buổi chiều cho STT 1 theo đúng QĐ-NS-CONT.
+function breakWindows(x,d){
+  if(isSun(d)&&sunMode(x,d)!='long')return[[690,720],[2130,2160]];
+  if(+x==1)return[[690,780],[2130,2220]];
+  return[[690,750],[2130,2190]];
+}
+const breakLabel=(x,d)=>{
+  const bw=breakWindows(x,d).slice(0,1);
+  const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  return bw.map(([a,b])=>f(a)+'–'+f(b)).join(' & ');
+};
+// Số phút làm thực tế nằm trong khung nghỉ trưa (trừ nghỉ giữa chừng khai tay)
+function breakOverlapMins(t){
+  const[a,b]=span(t),g=gaps(t),bw=breakWindows(t.x||S.x,t.date);
+  return Math.max(0,...bw.map(([x,y])=>ov(a,b,x,y)-g.reduce((s,k)=>s+ov(k[0],k[1],x,y),0)));
+}
+// QĐ-NS-CONT STT 1: ít nhất 30 phút trong khung giờ nghỉ trưa!
+const inBreak=t=>breakOverlapMins(t)>=30;
+// Khoảng cách hiệu dụng giữa 2 cont (TRỪ khung giờ nghỉ trưa / nghỉ ngắn của xưởng ngày đó!)
+function effGap(x,d,endA,startB){
+  if(startB<=endA)return 0;
+  const raw=startB-endA;
+  const bw=breakWindows(x,d);
+  const deduct=bw.reduce((s,[a,b])=>s+ov(endA,startB,a,b),0);
+  return Math.max(0,raw-deduct);
+}
+const tripAbs=(t)=>{const a=order(t);const[,b0]=span(t);const[a0]=span(t);return[a,a+(b0-a0)]};
+// Tính chuỗi cont liên tục (<=15p, trừ giờ nghỉ trưa/chiều) cho 1 người trong 1 ngày
+function contChains(x,d,workerConts){
+  const list=[...workerConts].sort((p,q)=>order(p)-order(q));
+  if(!list.length)return{maxRun:0,pairs:[],runs:[]};
+  const pairs=[];const runs=[];let cur=[list[0]];
+  for(let i=1;i<list.length;i++){
+    const prev=list[i-1],nx=list[i];
+    const[,ePrev]=tripAbs(prev);const[sNx]=tripAbs(nx);
+    const raw=Math.max(0,sNx-ePrev);
+    const eg=effGap(x,d,ePrev,sNx);
+    const ok=eg<=15;
+    pairs.push({from:prev,to:nx,raw,gap:eg,deduct:raw-eg,ok});
+    if(ok)cur.push(nx);else{runs.push(cur);cur=[nx]}
+  }
+  runs.push(cur);
+  const maxRun=Math.max(...runs.map(r=>r.length));
+  return{maxRun,pairs,runs};
+}
+const CONT_GAP_MAX=15;
 const unit=t=>+t.rate||t.r.m3;
 const price=t=>(byM3(t)?t.m3*unit(t):t.type=='Cont 20'?t.r.c20:t.r.c40)*(night(t)?2:1);
 const each=t=>{const r=X[t.x].round,v=price(t)/t.who.length;return r?Math.round(v/r)*r:v};
@@ -221,19 +319,50 @@ const order=t=>{const m=mins(t.a);return m<360?m+1440:m};
 const pick=(x,a,b=a)=>S.trips.filter(t=>t.x==x&&!t.nhap&&t.date>=DAU&&t.date>=a&&t.date<=b).sort((p,q)=>p.date.localeCompare(q.date)||order(p)-order(q));
 const names=(x,T)=>{const s=new Set(T.flatMap(t=>t.who.map(w=>w.n))),o=S.w[x].p.map(p=>p.n).filter(n=>s.has(n));return[...o,...[...s].filter(n=>!o.includes(n))]};
 
-// Tổng hợp 1 ngày của 1 xưởng: {tên: {pay, jack, min, water, meal}}
-function day(x,T){const R={};
-T.forEach(t=>t.who.forEach(w=>{const r=R[w.n]||(R[w.n]={pay:0,min:0,c:0,br:0,night:0,jack:0,seen:0});
-r.pay+=each(t);r.min+=work(t);if(t.meal??night(t))r.night=1;
-if(isCont(t)){if(!r.seen&&t.jack)r.jack=X[x].jack;r.seen=1;r.c++;if(t.br)r.br=1}}));
-Object.values(R).forEach(r=>{r.water=Math.max(r.c>=5?20000:r.c>=3?10000:0,r.br?20000:0);r.meal=r.night*30000});
-return R}
+// Tổng hợp 1 ngày của 1 xưởng theo đúng QĐ-NS-CONT (Phiên bản 02, hiệu lực 01/12/2026):
+// STT 1 (nước nghỉ trưa 20k): ít nhất 30 phút trong khung nghỉ trưa (ADT 11:30–13:00; CH 11:30–12:30; CN ca thường 11:30–12:00)
+// STT 2 (nước liên tục 3-4 cont: 10k, >=5 cont: 20k): khoảng cách kết thúc cont trước -> bắt đầu cont sau <= 15p (trừ nghỉ trưa)
+// STT 3 (nước xe nâng tay 10k): tối đa 1 lần/ngày (dù đóng nhiều cont)
+// STT 4 (cơm đêm 30k): cont/xe lẻ bắt đầu từ 22:00–06:00 (1 suất/đêm)
+// LƯU Ý TRANG 3: Chỉ hưởng 1 hỗ trợ NƯỚC UỐNG có giá trị CAO NHẤT = MAX(STT1, STT2, STT3)!
+// Riêng CƠM ĐÊM (STT 4) cộng dồn độc lập với nước uống.
+function day(x,T){
+  const R={},byW={};
+  const d0=T[0]?.date||today();
+  const sorted=[...T].sort((p,q)=>order(p)-order(q));
+  sorted.forEach(t=>t.who.forEach(w=>{
+    const r=R[w.n]||(R[w.n]={pay:0,min:0,c:0,maxRun:0,br:0,night:0,jack:0,jackRaw:0,jackExcluded:0,th1:0,th2:0,th3:0,water:0,meal:0,seen:0,pairs:[],waterSource:''});
+    r.pay+=each(t);r.min+=work(t);
+    if(t.meal??night(t))r.night=1;
+    if(isCont(t)){
+      (byW[w.n]||(byW[w.n]=[])).push(t);
+      if(t.jack&&!r.jackRaw)r.jackRaw=X[x].jack;
+      r.seen=1;r.c++;
+      if(t.br)r.br=1;
+    }
+  }));
+  Object.entries(R).forEach(([n,r])=>{
+    const ch=contChains(x,d0,byW[n]||[]);
+    r.maxRun=ch.maxRun;r.pairs=ch.pairs;
+    r.th1=r.br?20000:0;
+    r.th2=r.maxRun>=5?20000:r.maxRun>=3?10000:0;
+    r.th3=r.night?30000:0;
+    const jVal=r.jackRaw||0;
+    const bestWater=Math.max(r.th1,r.th2,jVal);
+    r.water=bestWater;
+    r.jack=0; // STT 3 gộp vào hỗ trợ nước uống (MAX STT1, STT2, STT3) theo QĐ-NS-CONT PB 02!
+    r.jackExcluded=(jVal>0&&(r.th1>=jVal||r.th2>=jVal))?1:0;
+    r.waterSource=bestWater===0?'':(r.th1===bestWater?'STT1 (≥30p nghỉ trưa)':r.th2===bestWater?`STT2 (${r.maxRun}c liên tục)`:'STT3 (xe nâng tay)');
+    r.meal=r.th3;
+  });
+  return R;
+}
 // So một chuyến với quy định, T: các chuyến cùng ngày. Trả về danh sách điểm sai khác, không chặn lưu
 function saiQD(t,T){const L=[],n=night0(t),q=gia(t.x),[a,b]=span(t),khac=T.filter(k=>k.id!=t.id),co=w=>k=>k.who.some(z=>z.n==w.n);
 if(night(t)&&!n)L.push(`Bắt đầu ${t.a}, không nằm trong 22h đến 6h, nhưng đang tính giá gấp đôi`);
 if(!night(t)&&n)L.push(`Bắt đầu ${t.a} là ca đêm nhưng chưa chọn Ca đêm, đang tính giá thường`);
 const m=t.meal??night(t);if(m&&!n)L.push('Có cơm đêm nhưng chuyến không bắt đầu trong 22h đến 6h');if(!m&&n)L.push('Ca đêm nhưng chưa chọn Cơm đêm 30.000đ');
-if(isCont(t)){const g=inBreak(t);if(t.br&&!g)L.push('Tick làm trong giờ nghỉ nhưng giờ đóng không chạm 11h30–13h hoặc 17h–17h30');if(!t.br&&g)L.push('Có đóng trong giờ nghỉ nhưng chưa tick, sẽ thiếu tiền nước')}
+if(isCont(t)){const g=inBreak(t),om=breakOverlapMins(t),bl=breakLabel(t.x||S.x,t.date);if(t.br&&!g)L.push(`QĐ-NS-CONT STT 1 cần ít nhất 30 phút trong khung nghỉ trưa ${bl} của X${t.x||S.x} (hiện chỉ ${om} phút)`);if(!t.br&&g)L.push(`Có ${om} phút trong khung nghỉ trưa ${bl} của X${t.x||S.x} (≥30p) nhưng chưa tick STT 1`)}if(byM3(t)&&t.type!='Xuống cont'&&t.car=='3.5T')L.push('Lưu ý QĐ-NS-CONT: quy định áp dụng xe tải từ 6 tấn trở lên (hoặc cont từ VP Bình Dương) — kiểm tra lại xe 3.5T')
 if(byM3(t)&&unit(t)!=q.m3)L.push(`Đơn giá ${money(unit(t))}đ/m³, quy định là ${money(q.m3)}đ/m³`);
 if(t.jack&&isCont(t)){const s=t.who.filter(w=>khac.some(k=>isCont(k)&&order(k)<order(t)&&co(w)(k)));if(s.length)L.push(`Xe nâng tay chỉ tính cont đầu tiên trong ngày, ${s.map(w=>w.n).join(', ')} đã có cont trước nên không được cộng`)}
 const s=t.who.filter(w=>khac.some(k=>co(w)(k)&&order(t)<order(k)+span(k)[1]-span(k)[0]&&order(k)<order(t)+b-a));if(s.length)L.push(`Trùng giờ với chuyến khác: ${s.map(w=>w.n).join(', ')}`);
@@ -254,6 +383,111 @@ const tongQD=(x,T)=>{const R=day(x,T.map(t=>({...t,...theoQD(t,T)})));return n=>
 // Chuyến sai khác mà nhân sự chưa đối chiếu xong
 const chuaDuyet=(t,T)=>{const L=saiQD(t,T);return L.length&&t.duyet!=L.join('|')?L:[]};
 const ngaySai=(x,a,b)=>{const T=pick(x,a,b);return[...new Set(T.filter(t=>chuaDuyet(t,T.filter(k=>k.date==t.date)).length).map(t=>t.date))]};
+const SIGNERS={1:{tt:'Trần Văn Hùng',ql:'Trần Hoàng Em'},3:{tt:'Lê Thị Bạch Lê',ql:'Trần Hoàng Em'}};
+// ===== ĐỢT 2: ĐỀ XUẤT CƠM/NƯỚC, DUYỆT NHIỀU CẤP (TT ĐÓNG GÓI -> QLSX -> NHÂN SỰ) & HIỆN VẬT =====
+const PROP_KEY=(x,d)=>x+'|'+d;
+const isTripApproved=t=>!t.nhap&&t.ap==='approved';
+const tripApLabel=t=>t.ap==='approved'?'Đã duyệt (NS)':t.ap==='rejected'?'Từ chối':'Chờ Nhân sự duyệt';
+const propStatusLabel=st=>({draft:'Nháp (chưa gửi)',wait_tt:'1. Chờ Tổ trưởng duyệt',wait_ql:'2. Chờ QLSX duyệt',wait_bgd:'2b. Chờ BGĐ duyệt ngoại lệ',wait_hr:'3. Chờ Nhân sự chốt',approved:'Đã chốt đưa vào bảng lương',rejected:'Cần đối chiếu lại'})[st]||'Chưa lập phiếu';
+function propAutoCalc(x,d){
+  const T=pick(x,d);
+  const R=day(x,T);
+  const names0=Object.keys(R);
+  const rows=names0.map(n=>{
+    const r=R[n];
+    return{n,c:r.c,maxRun:r.maxRun,br:r.br,night:r.night,th1:r.th1,th2:r.th2,th3:r.th3,jack:r.jack,jackRaw:r.jackRaw,jackExcluded:r.jackExcluded,water:r.water,meal:r.meal,pairs:r.pairs,total:r.water+r.meal+r.jack};
+  });
+  return{T,R,rows,anyTH1:rows.some(z=>z.th1>0),anyTH2:rows.some(z=>z.th2>0),anyTH3:rows.some(z=>z.th3>0),anyTH4:rows.some(z=>z.jack>0),anyJackEx:rows.some(z=>z.jackExcluded),broken:rows.filter(z=>z.c>=3&&z.maxRun<3)};
+}
+function getProp(x,d){
+  const k=PROP_KEY(x,d);
+  if(!S.prop)S.prop={};
+  if(!S.prop[k]){
+    const ac=propAutoCalc(x,d);
+    S.prop[k]={x:+x,date:d,wantWater:ac.rows.some(z=>z.water>0),wantMeal:ac.rows.some(z=>z.meal>0),wantJack:ac.rows.some(z=>z.jackRaw>0),payMethod:'',hrPayMethod:'',pmByItem:{water:'',meal:'',jack:''},hrPmByItem:{},paperSigned:false,status:'draft',note:'',hist:[],violations:[]};
+  }
+  if(!S.prop[k].pmByItem)S.prop[k].pmByItem={water:'',meal:'',jack:''};
+  if(!S.prop[k].hrPmByItem)S.prop[k].hrPmByItem={};
+  return S.prop[k];
+}
+function propViolations(x,d,p){
+  const L=[];const ac=propAutoCalc(x,d);
+  if(!ac.T.length)return L;
+  // 1) Kiểm tra TH2 liên tục <= 15p
+  ac.broken.forEach(r=>{
+    const det=r.pairs.map((pr,i)=>`${i+1}→${i+2}: ${pr.gap}p${pr.deduct?` (trừ nghỉ ${pr.deduct}p)`:''}${pr.ok?' ✅':' ❌'}`).join('; ');
+    L.push(`TH2 không liên tục (${r.n}): tổng ${r.c} cont nhưng chuỗi dài nhất chỉ ${r.maxRun} cont (${det})`);
+  });
+  // 2) Đề xuất nước uống nhưng không ai đủ TH1 hoặc TH2
+  if(p.wantWater&&!ac.anyTH1&&!ac.anyTH2)L.push('Đề xuất Nước uống nhưng không có ai đủ điều kiện TH1 (làm giờ nghỉ) hoặc TH2 (liên tục ≥3 cont, cách nhau ≤15p)');
+  // 3) Đề xuất cơm đêm nhưng không ai làm ca đêm 22h-6h
+  if(p.wantMeal&&!ac.anyTH3)L.push('Đề xuất Cơm đêm nhưng không có chuyến nào thuộc khung 22:00–06:00 (TH3)');
+  // 4) Đề xuất xe nâng tay
+  if(p.wantJack&&!ac.anyTH4&&!ac.anyJackEx)L.push('Đề xuất Xe nâng tay nhưng không có chuyến cont đầu tiên nào tick xe nâng tay (TH4)');
+  // 5) Lưu ý gộp hỗ trợ nước uống (QĐ-NS-CONT: MAX STT1, STT2, STT3 — không cộng dồn!)
+  if(p.wantJack&&ac.anyJackEx){
+    const ex=ac.rows.filter(z=>z.jackExcluded).map(z=>z.n).join(', ');
+    L.push(`Lưu ý QĐ-NS-CONT (chỉ 1 mức nước cao nhất): ${ex} đã đủ điều kiện STT 1 hoặc STT 2 (≥10.000đ) nên KHÔNG cộng dồn thêm STT 3 xe nâng tay`);
+  }
+  // 5b) Bắt buộc chọn rõ Hiện vật / Chi tiền (không mặc định)
+  if(p.wantWater&&!pmOf(p,'water'))L.push('Chưa chọn hình thức nhận cho Nước uống (bắt buộc chọn Hiện vật hoặc Chi tiền)');
+  if(p.wantMeal&&!pmOf(p,'meal'))L.push('Chưa chọn hình thức nhận cho Cơm đêm (bắt buộc chọn Hiện vật hoặc Chi tiền)');
+  if(p.wantJack&&!pmOf(p,'jack'))L.push('Chưa chọn hình thức nhận cho Xe nâng tay (bắt buộc chọn Hiện vật hoặc Chi tiền)');
+  // 6) Chuyến còn sai khác quy định
+  const badT=ac.T.filter(t=>saiQD(t,ac.T).length);
+  if(badT.length)L.push(`Còn ${badT.length} chuyến có cảnh báo khác quy định (kiểm tra giờ nghỉ / ca đêm / trùng giờ)`);
+  return L;
+}
+function pmOf(p,k){
+  if(!p)return'';
+  const hm=p.hrPmByItem?.[k],em=p.pmByItem?.[k];
+  return hm||em||'';
+}
+function payMethodFinal(p){return (p?.hrPayMethod||p?.payMethod||'')}
+const payMethodLabel=m=>m==='kind'?'Hiện vật':m==='cash'?'Chi tiền kỳ lương':'Chưa chọn';
+const pmSummary=p=>{
+  const items=[];
+  if(p?.wantWater)items.push('Nước: '+payMethodLabel(pmOf(p,'water')));
+  if(p?.wantMeal)items.push('Cơm: '+payMethodLabel(pmOf(p,'meal')));
+  if(p?.wantJack)items.push('XN tay: '+payMethodLabel(pmOf(p,'jack')));
+  return items.length?items.join(' · '):payMethodLabel(payMethodFinal(p));
+};
+function countPendingByRole(){
+  const xOk=xuongOk();
+  const res={tt:0,ql:0,hr:0,hrTrips:0,all:0};
+  const ps=Object.values(S.prop||{}).filter(p=>p&&xOk.includes(+p.x));
+  ps.forEach(p=>{
+    if(p.status==='wait_tt')res.tt++;
+    else if(p.status==='wait_ql')res.ql++;
+    else if(p.status==='wait_hr')res.hr++;
+  });
+  res.hrTrips=S.trips.filter(t=>t&&!t.nhap&&xOk.includes(+t.x)&&t.ap!=='approved'&&t.ap!=='rejected').length;
+  res.all=res.tt+res.ql+res.hr+res.hrTrips;
+  return res;
+}
+const canApproveTT=()=>CH_MODE.active?(CH_MODE.isTTDG||CH_MODE.isAdmin):true;
+const canApproveQL=()=>CH_MODE.active?(CH_MODE.isQLSX||CH_MODE.isView||CH_MODE.isAdmin):true;
+const canApproveHR=()=>CH_MODE.active?CH_MODE.isAdmin:laNS();
+// Chỉ chuyến ĐÃ NHÂN SỰ DUYỆT mới tính vào Bảng tổng chính thức & Bảng thanh toán kỳ lương!
+const pickApproved=(x,a,b=a)=>pick(x,a,b).filter(t=>t.ap==='approved');
+const pickPending=(x,a,b=a)=>pick(x,a,b).filter(t=>t.ap!=='approved'&&t.ap!=='rejected');
+const dayPayable=(x,d,T)=>{
+  const R=day(x,T);
+  const p=S.prop?.[PROP_KEY(x,d)];
+  const isKind=p&&p.status==='approved'&&payMethodFinal(p)==='kind';
+  const propOk=p&&p.status==='approved';
+  Object.values(R).forEach(r=>{
+    r.kindWater=0;r.kindMeal=0;r.kindJack=0;
+    if(isKind){
+      if(r.water)r.kindWater=1;if(r.meal)r.kindMeal=1;if(r.jack)r.kindJack=1;
+      r.water=0;r.meal=0;r.jack=0;
+    }else if(!propOk){
+      // Chưa duyệt đề xuất cơm nước thì tách riêng "Tạm tính / Chờ duyệt", chưa cộng vào tiền chi chính thức
+      r.pendWater=r.water;r.pendMeal=r.meal;r.pendJack=r.jack;
+    }
+  });
+  return R;
+};
 const otherX=x=>+x==1?3:1;
 const buildSrcMap=T=>{const m={};(T||[]).forEach(t=>(t.who||[]).forEach(w=>{if(w&&w.n&&w.src)m[w.n]=+w.src}));return m};
 const homeShopOf=(n,x,sm)=>{if(sm&&sm[n])return +sm[n];if(S.w[x]?.p.some(p=>p.n==n))return +x;const o=otherX(x);if(S.w[o]?.p.some(p=>p.n==n))return o;return +x};
@@ -288,7 +522,7 @@ $('#print').innerHTML=`<p>${esc(C().cty)}</p><h1>${l=='n'?'PHIẾU HỖ TRỢ C�
 ${l=='n'?`<table><thead><tr><th>TT</th><th>Ngày</th><th>Nội dung</th><th>Số người</th><th>Mức/người</th><th>Thành tiền</th></tr></thead><tbody>${K.map((k,i)=>`<tr><td>${i+1}</td><td>${dmy(k.d)}</td><td class="l">${esc(k.nd)}</td><td>${k.who.length}</td><td>${money(k.gia)}</td><td>${money(k.gia*k.who.length)}</td></tr>`).join('')}<tr><th colspan="5">Tổng</th><th>${money(K.reduce((s,k)=>s+k.gia*k.who.length,0))}</th></tr></tbody></table>`
 :`<table><thead><tr><th>TT</th><th>Ngày</th><th>Loại</th><th>PI, loại hàng</th><th>Khối</th><th>Giờ</th><th>Phút</th><th>Người tham gia</th><th>Tiền</th></tr></thead><tbody>${M.T.map((t,i)=>`<tr><td>${i+1}</td><td>${dmy(t.date)}</td><td>${esc(label(t))}</td><td>${esc(t.pi)}</td><td>${byM3(t)?t.m3:''}</td><td>${t.a}–${t.b}${night(t)?'<br>ca đêm':''}</td><td>${work(t)}</td><td class="l">${t.who.map(w=>esc(w.n)).join(', ')}</td><td>${money(price(t))}</td></tr>`).join('')}<tr><th colspan="8">Tổng tiền theo chuyến</th><th>${money(M.T.reduce((s,t)=>s+price(t),0))}</th></tr></tbody></table>`}
 <div class="sgw"><table><thead><tr><th>TT</th><th>Họ tên</th>${cot.map(c=>`<th>${c[0]}</th>`).join('')}${l?'<th>Ký nhận</th>':''}</tr></thead><tbody>${dong.map(([n,a],i)=>`<tr><td>${i+1}</td><td class="l">${esc(n)}</td>${cot.map(c=>`<td>${o(a,c[1])}</td>`).join('')}${l?'<td></td>':''}</tr>`).join('')}<tr><th colspan="2">Tổng</th>${cot.map(c=>`<th>${o(t0,c[1])}</th>`).join('')}${l?'<th></th>':''}</tr></tbody></table>
-<p class="r">${homnay()}</p><div class="sg">${['Người lập',...CAP].map(c=>`<div><b>${c}</b><br><i>(ký, ghi rõ họ tên)</i></div>`).join('')}</div></div>`;print()}
+<p class="r">${homnay()}</p><div class="sg">${(l?['Người lập','Tổ trưởng','Quản lý']:['Người lập',...CAP]).map(c=>`<div><b>${c}</b><br><i>(ký, ghi rõ họ tên)</i></div>`).join('')}</div></div>`;print()}
 // Các khoản cơm, nước: mỗi ngày, mỗi loại, mỗi mức tiền là một dòng
 const coNuoc=r=>r.water+r.meal+r.jack;
 function khoan(M){const L=[];for(const[d,R]of M.days)for(const[k,ten]of[['jack','Xe nâng tay'],['water','Nước uống'],['meal','Cơm đêm']])for(const g of[...new Set(M.N.map(n=>R[n]?.[k]||0))].filter(Boolean).sort((a,b)=>a-b)){const who=M.N.filter(n=>R[n]?.[k]==g),
@@ -319,7 +553,7 @@ function form(){if(pre)return preTab();if(!F.breaks.length)F.breaks.push({x:'',y
 ${F.id?`<div class="box"><b>Nhân sự đang điều chỉnh chuyến đã lưu</b><input id="dc" aria-label="Lý do điều chỉnh" placeholder="Lý do điều chỉnh (bắt buộc)" value="${esc(F.dc||'')}" style="margin:8px 0"><button id="cancel">Bỏ sửa</button></div>`:''}
 ${msg.startsWith('Đã')?`<div id="msg" class="okm" role="status">${msg}</div>`:''}<div id="ph">${phieuCham()}</div>
 <div class="chips" style="margin-top:4px">${btn('data-day="0"',F.date==today(),'Hôm nay')}${btn('data-day="1"',F.date==hq,'Hôm qua')}${btn('data-ui="date"',F.date!=today()&&F.date!=hq,F.date!=today()&&F.date!=hq?dmy(F.date):'Ngày khác')}</div>
-${ui.date?`<input type="date" id="date" aria-label="Ngày phát sinh" min="${DAU}" max="${today()}" value="${F.date}" style="margin-top:6px">`:''}
+${ui.date?`<input type="date" id="date" aria-label="Ngày phát sinh" min="${DAU}" max="${today()}" value="${F.date}" style="margin-top:6px">`:''}${sunToggleHTML(S.x,workDate())}
 <h2>Loại chuyến</h2>${chips('type',TYPES)}
 ${byM3(F)?`<h2>${F.type=='Xuống cont'?'Loại cont':'Loại xe'}</h2>${chips('car',cars(F))}${F.car=='Khác'?`<input id="other" aria-label="Loại xe khác" placeholder="Loại xe khác" value="${esc(F.other)}" style="margin-top:6px">`:''}
 <h2>Số khối</h2><div class="chips">${M3.map(n=>btn(`data-m3="${n}"`,+F.m3==n,n)).join('')}<input id="m3" type="number" inputmode="decimal" min="0" step="any" aria-label="Số m³ khác" placeholder="Số khác" value="${M3.includes(+F.m3)?'':F.m3}" style="width:96px">${ui.rate||F.rate||!laNS()?'':'<button data-ui="rate" class="m">Đổi đơn giá</button>'}</div>
@@ -347,13 +581,13 @@ ${W().p.map((p,i)=>`<div class="box"><div class="row"><b>${esc(p.n)}</b><button 
 <details><summary>Đơn giá ${C().ten.toLowerCase()}</summary><div class="row">${[['c40','Cont 40/45'],['c20','Cont 20'],['m3','1 m³']].map(([k,l])=>`<label>${l}<input type="number" min="0"${duocQuanTri()?'':' disabled'} data-r="${k}" value="${W().r[k]}"></label>`).join('')}</div><p class="m">Đổi đơn giá chỉ áp dụng cho chuyến lưu sau đó. Chuyến đã lưu giữ đơn giá cũ.</p></details>
 ${cloud()?'':`<details ${pmsg||!S.ad?"open":""}><summary>Mật khẩu nhân sự (quản trị)</summary>${datMK()}</details>`}
 ${fbBox()}
-<details><summary>Quy định app đang tính</summary><p class="m">Ca đêm: chuyến bắt đầu từ 22h đến trước 6h, tiền công gấp đôi. Chuyến bắt đầu trước 22h rồi kéo qua 22h vẫn tính một lần. Cơm đêm: 30.000đ/người. Nước tính theo ngày, lấy mức cao nhất: 3–4 cont 10.000đ; từ 5 cont hoặc làm giờ nghỉ 20.000đ. Xe nâng tay: thêm 10.000đ/người, chỉ cont đầu tiên trong ngày.</p></details>`}
+<details><summary>Quy định app đang tính</summary><p class="m">Ca đêm: chuyến bắt đầu từ 22h đến trước 6h, tiền công gấp đôi. Chuyến bắt đầu trước 22h rồi kéo qua 22h vẫn tính một lần. Cơm đêm: 30.000đ/người. QĐ-NS-CONT (Phiên bản 02, hiệu lực 01/12/2026): STT 1 (nước nghỉ trưa 20.000đ): ≥30 phút trong khung nghỉ trưa (ADT/X1: 11:30–13:00; CH/X3: 11:30–12:30; CN ca thường: 11:30–12:00). STT 2 (nước liên tục ≤15p, trừ nghỉ trưa): 3–4 cont 10.000đ, ≥5 cont 20.000đ. STT 3 (nước xe nâng tay): 10.000đ/người, tối đa 1 lần/ngày. Chỉ hưởng 1 hỗ trợ NƯỚC UỐNG cao nhất = MAX(STT1, STT2, STT3). STT 4 (cơm đêm 22h–6h): 30.000đ/người/đêm (1 suất/đêm, cộng dồn với nước). Ưu tiên cấp Hiện vật cho nước uống; cơm đêm chi tiền khi NS/QLSX không có mặt. Xe tải áp dụng từ 6 tấn trở lên (nhắc nếu chọn 3.5T). Chụp ảnh xe rỗng trước & sau khi lên/xuống hàng.</p></details>`}
 
 // Chuyến đã lưu là khoá. Quản trị mở khoá theo ngày, tự khoá lại sau 10 phút hoặc khi tải lại trang
 const MO={},dangMo=(x,d)=>(MO[x+d]||0)>Date.now(),khoa=t=>!t.nhap&&!dangMo(t.x,t.date),suaDuoc=t=>!t.nhap&&laNS()&&!locked(t.x,t.date);
 const nut=t=>`<button data-ed="${t.id}" class="m">Sửa</button> <button data-rm="${t.id}" class="m">${ask==t.id?'Bấm lần nữa để xoá':'Xoá chuyến'}</button>`;
 function huongDan(){const b=(t,L)=>`<div class="box"><b>${t}</b><ol class="hd">${L.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;return `<button class="save" data-tab="0">Bắt đầu chấm chuyến</button>
-${b('Nhập một chuyến',['Chọn <b>xưởng</b> ở trên cùng, vào tab <b>Chấm chuyến</b>.','Chọn <b>ngày</b> và <b>loại chuyến</b>: Cont 40/45, Cont 20, Xe lên, Xe xuống hoặc Xuống cont.','Xe thì chọn thêm <b>loại xe</b> và <b>số khối</b>. Số nào không có sẵn thì gõ vào ô Số khác.','Bấm chọn <b>PI</b> gần đây, chưa có thì gõ. Xe xuống thì chọn loại hàng.','Gõ <b>giờ bắt đầu</b>, <b>giờ kết thúc</b> bằng số, kiểu 24 giờ: 730 là 7:30, 2210 là 22:10. Đang làm thì bấm Bắt đầu bây giờ, làm xong bấm Kết thúc bây giờ.',(laNS()?'Làm đêm thì bấm <b>Ca đêm</b> (tiền gấp đôi) và <b>Cơm đêm</b> (30.000đ), chọn riêng từng ô. Quên chọn thì app nhắc.':'Làm đêm thì bấm <b>Ca đêm</b> và <b>Cơm đêm</b>, chọn riêng từng ô. Quên chọn thì app nhắc.'),'Có nghỉ giữa chừng thì nhập giờ bắt đầu nghỉ, kết thúc nghỉ và lý do.','Bấm tên <b>những người tham gia</b>. Giống chuyến trước thì bấm Chọn như chuyến trước.','Có khung đỏ <b>Khác quy định</b> thì xem lại giờ và người, hoặc bấm <b>Sửa theo quy định</b>. Vẫn đúng thực tế thì phải ghi lý do mới lưu được.','Xem lại rồi bấm <b>Lưu chuyến</b> một lần là xong. Lưu rồi là khoá.'])}
+${b('Nhập một chuyến',['Chọn <b>xưởng</b> ở trên cùng, vào tab <b>Chấm chuyến</b>.','Chọn <b>ngày</b> và <b>loại chuyến</b>: Cont 40/45, Cont 20, Xe lên, Xe xuống hoặc Xuống cont.','Xe thì chọn thêm <b>loại xe</b> và <b>số khối</b>. Số nào không có sẵn thì gõ vào ô Số khác.','Bấm chọn <b>PI</b> gần đây, chưa có thì gõ. Xe xuống thì chọn loại hàng.','Gõ <b>giờ bắt đầu</b>, <b>giờ kết thúc</b> bằng số, kiểu 24 giờ: 730 là 7:30, 2210 là 22:10. Đang làm thì bấm Bắt đầu bây giờ, làm xong bấm Kết thúc bây giờ.',(laNS()?'Làm đêm thì bấm <b>Ca đêm</b> (tiền gấp đôi) và <b>Cơm đêm</b> (30.000đ), chọn riêng từng ô. Quên chọn thì app nhắc.':'Làm đêm thì bấm <b>Ca đêm</b> và <b>Cơm đêm</b>, chọn riêng từng ô. Quên chọn thì app nhắc.'),'Có nghỉ giữa chừng thì nhập giờ bắt đầu nghỉ, kết thúc nghỉ và lý do.','Bấm tên <b>những người tham gia</b>. Giống chuyến trước thì bấm Chọn như chuyến trước.','Có khung đỏ <b>Khác quy định</b> thì xem lại giờ và người, hoặc bấm <b>Sửa theo quy định</b>. Vẫn đúng thực tế thì phải ghi lý do mới lưu được.','Xem lại rồi bấm <b>Lưu chuyến</b> một lần là xong. Lưu rồi là khoá.','Mở khung <b>Đề xuất cơm / nước</b> ngay phía trên: tick hạng mục + chọn <b>Hiện vật</b> hay <b>Chi tiền kỳ lương</b> → gửi duyệt online lên <b>Tổ trưởng Tổ Đóng Gói</b> (hoặc in phiếu ký tay gửi Nhân sự).'])}
 ${b('Người chấm xuất phiếu',['Lưu chuyến xong, khung <b>Xuất phiếu từng chuyến</b> trên đầu tab Chấm chuyến mở sẵn chuyến vừa lưu.','<b>Phiếu danh sách</b>: danh sách người, giờ, hình thức, PI, ghi chú để ký. Không có tiền.','<b>Cơm nước</b> không cần xuất. App tính theo quy định, nhân sự rà rồi in cùng danh sách để chi.','Muốn lấy lại phiếu ngày cũ thì bấm chọn ngày đó.'])}
 ${laNS()?b('Nhân sự kiểm tra và xuất',['Bấm <b>🔒 Nhân sự</b>, gõ mật khẩu để mở. Xong việc bấm <b>Khoá lại</b>.','Tab <b>Kiểm tra ngày</b>: chuyến khác quy định có bảng so <b>Người nhập khai</b> và <b>Theo quy định</b>, chỗ lệch tô đỏ. Số đỏ cạnh tab là số ngày còn phải rà.','Mỗi chuyến sai chọn 1 trong 3: <b>Sửa theo quy định</b>, <b>Chấp nhận</b> nếu lý do hợp lý, hoặc <b>Điều chỉnh</b> để tự sửa và ghi lý do. App giữ số cũ, số mới, ngày sửa.','Rà xong bấm <b>In một bộ</b>: các phiếu danh sách và phiếu cơm nước của ngày để chi.','Tab <b>Nhân sự xuất Excel</b>: chọn tháng hoặc khoảng ngày, xem chi tiết từng chuyến, rồi xuất <b>Bảng tổng hợp chi tiết</b> theo mẫu, Phiếu cont/xe và Phiếu cơm nước.']):''}
 ${b('Khi có vấn đề',['<b>Nhập sai đã lưu:</b> báo nhân sự bấm Điều chỉnh ở Kiểm tra ngày.','<b>Báo trùng giờ:</b> có người nằm trong 2 chuyến cùng lúc, kiểm tra lại giờ và tên.','<b>Ca qua đêm:</b> chọn đúng ngày trên lịch lúc bắt đầu. Chuyến bắt đầu sau 0h app tự tính vào ngày hôm trước.','<b>Mất mạng:</b> vẫn chấm và xuất phiếu bình thường. Máy đã nối Firebase sẽ tự gửi khi có mạng.','<b>Thiếu tên người:</b> bấm Thêm người mới ngay trong tab Chấm chuyến.'])}
@@ -362,7 +596,7 @@ ${b('Gửi nhóm Zalo & Khoá an toàn',['Lưu chuyến xong là <b>tự khoá n
 ${laNS()?b('Chốt thanh toán theo tháng',['<b>Kiểm tra ngày</b>: kiểm tra lượt nhập, đối chiếu cảnh báo khác quy định & xem nhanh cơm/nước/xe nâng tay phát sinh trong ngày.','<b>Nhân sự xuất Excel</b>: xuất riêng theo đúng từng tháng (sang tháng mới tự tạo <b>file mới</b>, không lấy dữ liệu tháng cũ). Gồm <b>DONG_CONT_...xlsx</b> (1 bảng liền mạch theo ngày giờ) và <b>COM_NUOC_...xlsx</b> (thanh toán cơm, nước, xe nâng tay gộp cuối tháng).'])+`<div class="box"><b>App tự tính</b><p class="m">Ca đêm: chuyến bắt đầu từ 22h đến trước 6h, tiền công gấp đôi, có 30.000đ tiền cơm. Bắt đầu trước 22h rồi kéo qua 22h vẫn tính một lần.</p><p class="m">Nước tính theo ngày cho từng người, lấy mức cao nhất: 3–4 cont 10.000đ; từ 5 cont hoặc đóng trong giờ nghỉ 11h30–13h, 17h–17h30 là 20.000đ.</p><p class="m">App tính từ tháng 12/2026. Đơn giá 2 xưởng như nhau: cont 40 là 250.000đ, cont 20 là 125.000đ, xe lẻ 4.300đ/m³. Đóng cont bằng xe nâng tay thêm 10.000đ/người, chỉ cont đầu tiên trong ngày, nằm trong phiếu cơm nước.</p><p class="m">Hỗ trợ giữa X1 & X3: tiền nước, cơm đêm, xe nâng tay tính riêng từng xưởng. Công trừ tính theo xưởng gốc của từng người (X1: 8 tiếng/công; X3 chính thức 11,5 tiếng, thời vụ 8 tiếng).</p></div>`:''}`}
 const kyNgay=d=>({a:d,b:d,ten:'ngày '+dmy(d),tieude:'NGÀY '+dmy(d),file:'NGAY_'+dmy(d).replace(/\//g,'-'),ngay:1,ok:true});
 // Các phiếu xuất từ cùng một nguồn số liệu
-const tienCont=M=>M.T.reduce((s,t)=>s+price(t),0),tienNuoc=M=>M.N.reduce((s,n)=>s+coNuoc(M.sum[n]),0);
+const tienCont=M=>M.T.reduce((s,t)=>s+price(t),0),tienNuoc=M=>MEAL_WATER_OPEN?M.N.reduce((s,n)=>s+coNuoc(M.sum[n]),0):0;
 // w: 'ky' hoặc một ngày. ns: phần của nhân sự, có thêm bảng chi tiết theo mẫu
 // w: 'ky' hoặc một ngày. ns: phần của nhân sự, có thêm bảng tổng hợp chi tiết theo mẫu. Chưa có số liệu thì nút mờ đi, không ẩn
 const haiPhieu=(w,M,ns)=>{const n=tienNuoc(M),co=M.T.length,p=(l,ten,s,phu='')=>`<div class="ph"><b>${ten}<span>${money(s)}đ</span></b>${phu||co&&!s?`<span class="m">${phu||'Không có khoản này.'}</span>`:''}<div class="g3"><button data-xem="${w}" data-l="${l}"${s?'':' disabled'}>Xem trước</button><button data-in="${w}" data-l="${l}"${s?'':' disabled'}>In</button><button data-xuat="${w}" data-l="${l}" class="pri"${s?'':' disabled'}>Xuất Excel</button></div></div>`;
@@ -380,10 +614,10 @@ lines.push('',`${i+1}) ${t.a}–${t.b} (${work(t)}') | ${label(t)}${byM3(t)?` ${
 return lines.join('\n')}
 async function copyZaloText(txt){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return true}}catch(e){}try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 function phieuCham(){const d=ui.ph||workDate();if(!d)return'';const T=pick(S.x,d),moi=T.find(t=>t.id==ui.moi)||T.at(-1),zMode=ui.zMode||'day',nut3=(id,l,co)=>`<div class="g3">${[['xem','Xem trước',''],['in','In',''],['xuat','Xuất Excel','pri']].map(([a,n,c])=>`<button data-${a}="${id}" data-l="${l}" class="${c}"${co?'':' disabled'}>${n}</button>`).join('')}</div>`;
-const the=t=>`<div class="ph"><b>Phiếu danh sách</b>${nut3(t?.id,'d',t)}</div>`;
+const canPrintList=t=>!REQUIRE_APPROVAL_PRINT||laNS()||(S.prop?.[PROP_KEY(t.x,t.date)]&&['wait_hr','approved'].includes(S.prop[PROP_KEY(t.x,t.date)].status));const the=t=>{const okP=t&&canPrintList(t);return`<div class="ph"><b>Phiếu danh sách${t&&!okP?' <span class="m" style="color:#b91c1c">(chờ TT &amp; QLSX duyệt mới in được)</span>':''}</b>${nut3(t?.id,'d',okP)}</div>`};
 const zBox=T.length?`<div class="zalo-box"><b>📨 Nội dung gửi nhóm Zalo (không có tiền)</b><div class="zalo-tabs"><button type="button" data-zmode="day" class="${zMode=='day'?'on':''}">Tổng cả ngày (${T.length})</button><button type="button" data-zmode="one" class="${zMode=='one'?'on':''}">Chuyến vừa lưu / chọn</button></div>${zMode=='day'?`<pre id="zalo-pre">${esc(zaloDayText(d,T))}</pre><button type="button" class="btn-zalo-copy" data-zcopy="day">📋 Copy tổng cả ngày gửi Zalo</button>`:`<pre id="zalo-pre">${esc(zaloTripText(moi,T.indexOf(moi)))}</pre><button type="button" class="btn-zalo-copy" data-zcopy="one">📋 Copy chuyến ${T.indexOf(moi)+1} gửi Zalo</button>`}</div>`:'';
-return`<div class="box pc"><b>Xuất phiếu &amp; Gửi Zalo, ngày ${dmy(d)}, ${C().ten.toLowerCase()}</b>${zBox}${T.length?T.map((t,i)=>[t,i]).sort((a,b)=>(b[0]==moi)-(a[0]==moi)).map(([t,i])=>`<details class="cx"${t==moi?' open':''}><summary>Chuyến ${i+1}: ${esc(label(t))} ${esc(t.pi)}, ${t.a}–${t.b}${chuaDuyet(t,T).length?' ⚠':''}</summary>${the(t)}<button type="button" class="btn-zalo-copy" style="margin-top:6px;background:#0369a1" data-zcopy-id="${t.id}">📋 Copy nội dung chuyến ${i+1} gửi Zalo</button></details>`).join(''):`<p class="m">Ngày này chưa có chuyến. Nhập và lưu chuyến bên dưới, nội dung gửi Zalo &amp; nút xuất sẽ hiện lên.</p>${the()}`}</div>`}
-const bangGop=(M,phu,qd)=>{const s=k=>M.N.reduce((a,n)=>a+(k?k(M.sum[n]):0),0),P=r=>r.pay,N=r=>r.water+r.jack,C=r=>r.meal,A=r=>r.pay+coNuoc(r);return`<table class="gop"><tr><th>Họ tên</th><th>Cont/xe</th><th>Nước</th><th>Cơm</th><th>Tổng</th>${qd?'<th>Theo quy định</th>':''}</tr>${M.N.map(n=>{const r=M.sum[n];return`<tr><td>${esc(n)}<br><span class="m">${phu(n,r)}</span></td><td>${money(P(r))}</td><td>${money(N(r))}</td><td>${money(C(r))}</td><td><b>${money(A(r))}</b></td>${qd?`<td class="${Math.abs(qd(n)-A(r))>=1?'lech':''}">${money(qd(n))}</td>`:''}</tr>`}).join('')}<tr><th>Tổng</th>${[P,N,C,A].map(k=>`<th>${money(s(k))}</th>`).join('')}${qd?`<th>${money(M.N.reduce((a,n)=>a+qd(n),0))}</th>`:''}</tr></table>${Math.abs(s(P)-tienCont(M))>=1?`<p class="m">Cộng theo chuyến là ${money(tienCont(M))}đ, lệch ${money(Math.abs(s(P)-tienCont(M)))}đ do làm tròn 100đ/người.</p>`:''}`};
+return`${proposalFormHTML(S.x,d)}<div class="box pc"><b>Xuất phiếu &amp; Gửi Zalo, ngày ${dmy(d)}, ${C().ten.toLowerCase()}</b>${zBox}${T.length?T.map((t,i)=>[t,i]).sort((a,b)=>(b[0]==moi)-(a[0]==moi)).map(([t,i])=>`<details class="cx"${t==moi?' open':''}><summary>Chuyến ${i+1}: ${esc(label(t))} ${esc(t.pi)}, ${t.a}–${t.b}${chuaDuyet(t,T).length?' ⚠':''}</summary>${the(t)}<button type="button" class="btn-zalo-copy" style="margin-top:6px;background:#0369a1" data-zcopy-id="${t.id}">📋 Copy nội dung chuyến ${i+1} gửi Zalo</button></details>`).join(''):`<p class="m">Ngày này chưa có chuyến. Nhập và lưu chuyến bên dưới, nội dung gửi Zalo &amp; nút xuất sẽ hiện lên.</p>${the()}`}</div>`}
+const bangGop=(M,phu,qd)=>{const s=k=>M.N.reduce((a,n)=>a+(k?k(M.sum[n]):0),0),P=r=>r.pay,N=r=>r.water+r.jack,C=r=>r.meal,A=r=>r.pay+coNuoc(r);return`<table class="gop"><tr><th>Họ tên</th><th>Cont/xe</th><th>Nước</th><th>Cơm</th><th>Tổng</th>${qd?'<th>Theo quy định</th>':''}</tr>${M.N.map(n=>{const r=M.sum[n];return`<tr><td>${esc(n)}<br><span class="m">${phu(n,r)}${r.kindQty?` · <b style="color:#0f766e">Đã nhận hiện vật (${r.kindQty} phần)</b>`:''}</span></td><td>${money(P(r))}</td><td>${money(N(r))}</td><td>${money(C(r))}</td><td><b>${money(A(r))}</b></td>${qd?`<td class="${Math.abs(qd(n)-A(r))>=1?'lech':''}">${money(qd(n))}</td>`:''}</tr>`}).join('')}<tr><th>Tổng</th>${[P,N,C,A].map(k=>`<th>${money(s(k))}</th>`).join('')}${qd?`<th>${money(M.N.reduce((a,n)=>a+qd(n),0))}</th>`:''}</tr></table>${Math.abs(s(P)-tienCont(M))>=1?`<p class="m">Cộng theo chuyến là ${money(tienCont(M))}đ, lệch ${money(Math.abs(s(P)-tienCont(M)))}đ do làm tròn 100đ/người.</p>`:''}`};
 // Chi tiết từng chuyến của cả khoảng thời gian: cont trước, xe lẻ sau, cộng riêng như bảng Excel
 const chiTiet=M=>{const sai=t=>chuaDuyet(t,M.T.filter(k=>k.date==t.date)),Tc=M.T.filter(t=>!byM3(t)),Tx=M.T.filter(byM3),sumP=L=>L.reduce((a,t)=>a+price(t),0);
 const rows=M.T.map((t,i)=>`<tr${sai(t).length?' class="sai"':''}><td>${i+1}</td><td><button class="lk" data-go="${t.date}">${dmy(t.date).slice(0,5)}</button><br>${t.a}–${t.b}<br><span class="m">${work(t)}’${night(t)?' · ×2':''}</span></td><td>${esc(label(t))}${byM3(t)?`, ${t.m3} m³`:''}<br>${esc(t.pi)}${t.gc?`<br><span class="m">Ghi chú: ${esc(t.gc)}</span>`:''}${sai(t).length?`<br><span class="warn">⚠ ${sai(t).map(esc).join('. ')}${t.ly?`. Lý do: ${esc(t.ly)}`:''}</span>`:''}</td><td>${t.who.map(w=>esc(w.n)+(w.src&&w.src!=t.x?` <span class="ht-badge">HT X${w.src}</span>`:'')).join(', ')}<br><span class="m">${t.who.length} người × ${money(each(t))}đ</span></td><td>${money(price(t))}</td></tr>`).join('');
@@ -394,10 +628,10 @@ const bangSo=(t,T)=>{const q={...t,...theoQD(t,T)},H=[['Ca đêm',7],['Cơm đê
 return g.every(k=>k[1]==k[2])?'':`<table class="so2"><tr><th>Khoản</th><th>Người nhập khai</th><th>Theo quy định</th></tr>${g.map(k=>`<tr class="${k[1]==k[2]?'':'lech'}"><td>${k[0]}</td><td>${k[1]}</td><td>${k[2]}</td></tr>`).join('')}</table>`};
 function sheet(){if(pre)return preTab();
 const M=monthly(S.x,view,view),T=M.T,lk=locked(S.x,view),Q=S.trips.filter(t=>t.x==S.x&&t.date==view&&t.nhap),D=[...new Set(S.trips.filter(t=>t.x==S.x&&t.date>=DAU).map(t=>t.date))].sort(),tr=D.filter(d=>d<view).pop(),sau=D.find(d=>d>view),sai=T.filter(t=>chuaDuyet(t,T).length).length;
-const dong=(t,i)=>{const L=saiQD(t,T),cho=chuaDuyet(t,T).length;return`<div class="ch${cho?' sai':''}"><b>${i+1}. ${esc(label(t))}${byM3(t)?`, ${t.m3} m³`:''} ${esc(t.pi)}<span>${money(price(t))}đ</span></b>${t.a}–${t.b}${(t.breaks||[]).filter(k=>k.x&&k.y).map(k=>`, nghỉ ${k.x}–${k.y}${k.why?` (${esc(k.why)})`:''}`).join('')}${night(t)?', ca đêm ×2':''}<br><span class="m">${t.who.length} người: ${t.who.map(w=>esc(w.n)+(w.src&&w.src!=t.x?` <span class="ht-badge">HT X${w.src}</span>`:'')).join(', ')}</span>${t.gc?`<br><span class="m">Ghi chú: ${esc(t.gc)}</span>`:''}<br><span class="m">👤 Nhập bởi: <b>${esc(t.by||'Chưa ghi nhận')}</b>${t.at||t.c?` · ${whenFull(t.at||t.c)}`:''}</span>${L.length?`<div class="cb${cho?' do':''}">${cho?'<b>⚠ Khác quy định</b>':`<b>✓ Nhân sự đã đối chiếu${t.duyetBy?` · ${esc(t.duyetBy)}`:''}${t.duyetAt?` (${whenFull(t.duyetAt)})`:''}</b>`}${L.map(k=>`<div>${esc(k)}</div>`).join('')}${t.ly?`<div>Lý do người nhập: ${esc(t.ly)}</div>`:''}${bangSo(t,T)}</div>`:''}${(t.ls||[]).map(k=>`<div class="cb dc"><b>Đã điều chỉnh ${whenFull(k.u)}${k.by?` · bởi ${esc(k.by)}`:''}</b>${k.doi.map(z=>`<div>${esc(z[0])}: <del>${esc(z[1]||'trống')}</del> → <b>${esc(z[2]||'trống')}</b></div>`).join('')}<div>Lý do: ${esc(k.ly)}</div></div>`).join('')}${suaDuoc(t)?`<div class="g3" style="margin-top:8px">${cho&&khacNhau(t,{...t,...theoQD(t,T)}).length?`<button data-qd="${t.id}" class="pri">Sửa theo quy định</button>`:''}${cho?`<button data-duyet="${t.id}">Chấp nhận</button>`:''}${khoa(t)?`<button data-dc="${t.id}">Điều chỉnh</button>`:''}</div>`:''}${khoa(t)?'':`<br>${nut(t)}`}</div>`};
+const dong=(t,i)=>{const L=saiQD(t,T),cho=chuaDuyet(t,T).length;return`<div class="ch${cho?' sai':''}"><b>${i+1}. ${esc(label(t))}${byM3(t)?`, ${t.m3} m³`:''} ${esc(t.pi)} <span class="ht-badge" style="background:${t.ap=='approved'?'#dcfce7;color:#166534;border-color:#86efac':t.ap=='rejected'?'#fee2e2;color:#b91c1c;border-color:#fca5a5':'#fef3c7;color:#92400e;border-color:#fcd34d'}">${tripApLabel(t)}</span><span>${money(price(t))}đ</span></b>${t.a}–${t.b}${(t.breaks||[]).filter(k=>k.x&&k.y).map(k=>`, nghỉ ${k.x}–${k.y}${k.why?` (${esc(k.why)})`:''}`).join('')}${night(t)?', ca đêm ×2':''}<br><span class="m">${t.who.length} người: ${t.who.map(w=>esc(w.n)+(w.src&&w.src!=t.x?` <span class="ht-badge">HT X${w.src}</span>`:'')).join(', ')}</span>${t.gc?`<br><span class="m">Ghi chú: ${esc(t.gc)}</span>`:''}<br><span class="m">👤 Nhập bởi: <b>${esc(t.by||'Chưa ghi nhận')}</b>${t.at||t.c?` · ${whenFull(t.at||t.c)}`:''}</span>${L.length?`<div class="cb${cho?' do':''}">${cho?'<b>⚠ Khác quy định</b>':`<b>✓ Nhân sự đã đối chiếu${t.duyetBy?` · ${esc(t.duyetBy)}`:''}${t.duyetAt?` (${whenFull(t.duyetAt)})`:''}</b>`}${L.map(k=>`<div>${esc(k)}</div>`).join('')}${t.ly?`<div>Lý do người nhập: ${esc(t.ly)}</div>`:''}${bangSo(t,T)}</div>`:''}${(t.ls||[]).map(k=>`<div class="cb dc"><b>Đã điều chỉnh ${whenFull(k.u)}${k.by?` · bởi ${esc(k.by)}`:''}</b>${k.doi.map(z=>`<div>${esc(z[0])}: <del>${esc(z[1]||'trống')}</del> → <b>${esc(z[2]||'trống')}</b></div>`).join('')}<div>Lý do: ${esc(k.ly)}</div></div>`).join('')}${suaDuoc(t)?`<div class="g3" style="margin-top:8px">${cho&&khacNhau(t,{...t,...theoQD(t,T)}).length?`<button data-qd="${t.id}" class="pri">Sửa theo quy định</button>`:''}${cho?`<button data-duyet="${t.id}">Chấp nhận</button>`:''}${khoa(t)?`<button data-dc="${t.id}">Điều chỉnh</button>`:''}</div>`:''}${khoa(t)?'':`<br>${nut(t)}`}</div>`};
 return `<div class="row ngay"><button data-go="${tr||''}" aria-label="Ngày trước có chuyến"${tr?'':' disabled'}>‹</button><input type="date" id="view" aria-label="Ngày xem phiếu" min="${DAU}" value="${view}"><button data-go="${sau||''}" aria-label="Ngày sau có chuyến"${sau?'':' disabled'}>›</button></div>${msg?`<div id="msg" role="status">${msg}</div>`:''}<button class="full" data-tab="0">+ Chấm chuyến tiếp theo</button>
-<div class="box"><b>Kiểm tra ngày ${dmy(view)}, ${C().ten.toLowerCase()}</b>${Q.map(t=>`<p class="warn">${esc(label(t))} ${esc(t.pi)}: ${esc(t.nhap)}, chưa tính tiền<br>${nut(t)}</p>`).join('')}
-${T.length?(()=>{const c40=T.filter(t=>t.type=='Cont 40/45').length,c20=T.filter(t=>t.type=='Cont 20').length,tx=T.filter(byM3),m3=tx.reduce((a,t)=>a+t.m3,0),tc=tienCont(M),tn=tienNuoc(M);return`<div class="day-kpi"><div>Cont (40' / 20')<b>${c40} / ${c20}</b></div><div>Xe lẻ / Xuống cont<b>${tx.length} chuyến · ${m3.toLocaleString('vi-VN')} m³</b></div><div>Tiền công chuyến<b>${money(tc)}đ</b></div><div>Cơm / Nước / Xe nâng<b>${money(tn)}đ</b></div></div>`})()+`<p class="${sai?'warn':'m'}">${sai?`⚠ ${sai} chuyến khác quy định, cần nhân sự đối chiếu`:'✓ Không còn chuyến nào khác quy định'}</p>${T.map(dong).join('')}${(()=>{const sm=buildSrcMap(T);return bangGop(M,(n,r)=>{const inf=divOf(n,S.x,sm),k=cong(r,n,S.x,sm),hLbl=inf.div?`X${inf.hx}: ${String(inf.div/60).replace('.',',')}h`:'chờ tick loại';return`${htBadge(n,S.x,sm)} Chuyến ${T.map((t,i)=>t.who.some(w=>w.n==n)?i+1:0).filter(Boolean).join(', ')} · ${r.min}’ · công ${k==null?'? ('+hLbl+')':k.toFixed(3).replace('.',',')+' ('+hLbl+')'}`},tongQD(S.x,T))})()}${dongKhoan(M)}`:'<p>Chưa có chuyến nào. Qua tab Chấm chuyến để nhập.</p>'}</div>
+${sunToggleHTML(S.x,view)}<div class="box"><b>Kiểm tra ngày ${dmy(view)}, ${C().ten.toLowerCase()}</b>${Q.map(t=>`<p class="warn">${esc(label(t))} ${esc(t.pi)}: ${esc(t.nhap)}, chưa tính tiền<br>${nut(t)}</p>`).join('')}
+${T.length?(()=>{const c40=T.filter(t=>t.type=='Cont 40/45').length,c20=T.filter(t=>t.type=='Cont 20').length,tx=T.filter(byM3),m3=tx.reduce((a,t)=>a+t.m3,0),tc=tienCont(M),tn=tienNuoc(M);return`<div class="day-kpi"><div>Cont (40' / 20')<b>${c40} / ${c20}</b></div><div>Xe lẻ / Xuống cont<b>${tx.length} chuyến · ${m3.toLocaleString('vi-VN')} m³</b></div><div>Tiền công chuyến<b>${money(tc)}đ</b></div><div>Cơm / Nước / Xe nâng<b>${money(tn)}đ</b></div></div>`})()+`<p class="${sai?'warn':'m'}">${sai?`⚠ ${sai} chuyến khác quy định, cần nhân sự đối chiếu`:'✓ Không còn chuyến nào khác quy định'}</p>${T.map(dong).join('')}${(()=>{const sm=buildSrcMap(T);return bangGop(M,(n,r)=>{const inf=divOf(n,S.x,sm),k=cong(r,n,S.x,sm),hLbl=inf.div?`X${inf.hx}: ${String(inf.div/60).replace('.',',')}h`:'chờ tick loại';return`${htBadge(n,S.x,sm)} Chuyến ${T.map((t,i)=>t.who.some(w=>w.n==n)?i+1:0).filter(Boolean).join(', ')} · ${r.min}’ · công ${k==null?'? ('+hLbl+')':k.toFixed(3).replace('.',',')+' ('+hLbl+')'}`},tongQD(S.x,T))})()}<p class="m" style="margin-top:8px;padding:7px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;color:#0f766e">ℹ Phiếu cơm/nước do <b>người chấm chuyến lập ngoài tab Chấm chuyến</b> (không lập ở Kiểm tra ngày). Theo dõi &amp; chốt 3 cấp tại tab <button type="button" class="lk" data-tab="5"><b>Chờ duyệt (3 cấp)</b></button>.</p>`:'<p>Chưa có chuyến nào. Qua tab Chấm chuyến để nhập.</p>'}</div>
 <div class="box pc"><b>Bộ phiếu danh sách ký nhận ngày ${dmy(view)}</b><p class="m">Gồm ${T.length} phiếu danh sách lên cont/xe để ký nhận (không có tiền). Cơm, nước, xe nâng tay${tienNuoc(M)?` (${money(tienNuoc(M))}đ ngày này)`:''} thanh toán gộp cuối tháng ở tab <b>Nhân sự xuất Excel → Phiếu cơm nước</b>.</p>${sai?`<p class="warn">Còn ${sai} chuyến chưa rà, nên xử lý trước khi in.</p>`:''}<div class="g3">${[['xem','Xem trước',''],['in','In một bộ',''],['xuat','Xuất Excel','pri']].map(([a,n,c])=>`<button data-${a}="${view}" data-l="t" class="${c}"${T.length?'':' disabled'}>${n}</button>`).join('')}</div></div>
 <details class="box"><summary>Phiếu tổng hợp riêng của ngày</summary>${haiPhieu(view,M,1)}</details>
 ${dangMo(S.x,view)?`<div class="box" style="border:2px solid var(--yel)"><b>Đang mở khoá riêng ngày ${dmy(view)} (${C().ten}), tự khoá lại sau 10 phút</b><br><span class="m">Các ngày khác và xưởng kia vẫn đang khoá an toàn.${S.lk[S.x+view]?.by?` · Mở bởi: ${esc(S.lk[S.x+view].by)}`:''}</span><br><button data-dong="${S.x+view}" class="pri" style="margin-top:8px">Khoá lại ngay</button></div>`:T.length||lk?`<div class="box"><b>✓ Các chuyến đã lưu đều đã khoá</b><div style="margin-top:8px">${adForm('day',view,'Mở khoá riêng ngày '+dmy(view))}</div></div>`:''}`}
@@ -408,14 +642,33 @@ function period(){if(P.k=='r')return{a:P.from,b:P.to,ten:`từ ${dmy(P.from)} đ
 const m=P.k=='m0'?today().slice(0,7):P.k=='m1'?prevM():P.m,[y,mm]=m.split('-');return{a:m+'-01',b:m+'-31',thang:m,ten:`tháng ${mm}/${y}`,tieude:`THÁNG ${mm}/${y}`,file:`THANG_${mm}_${y}`,ok:!!m}}
 const setMonth=m=>{P.m=m;P.k=m==today().slice(0,7)?'m0':m==prevM()?'m1':'m'};
 // Tổng hợp một khoảng thời gian: {n: {pay, jack, water, meal, min}}
-function monthly(x,a,b){const T=pick(x,a,b),D=[...new Set(T.map(t=>t.date))],days=D.map(d=>[d,day(x,T.filter(t=>t.date==d))]),N=names(x,T);
-return{T,days,N,sum:Object.fromEntries(N.map(n=>[n,days.reduce((s,[,R])=>{const r=R[n];if(r)for(const k in s)s[k]+=r[k];return s},{pay:0,jack:0,water:0,meal:0,min:0})]))}}
-function monthTab(){if(pre)return preTab();const q=period(),M=q.ok?monthly(S.x,q.a,q.b):{T:[],N:[],days:[],sum:{}},sai=q.ok?ngaySai(S.x,q.a,q.b):[],nc=M.T.filter(t=>!byM3(t)).length,m0=today().slice(5,7),m1=prevM().slice(5),miss=q.ok?S.trips.filter(t=>t.x==S.x&&t.nhap&&t.date>=DAU&&t.date>=q.a&&t.date<=q.b):[],ngay=L=>L.map(d=>`<button data-go="${d}">${dmy(d).slice(0,5)}</button>`).join(' ');
+function monthly(x,a,b,onlyApp=false){
+  const T=onlyApp?pickApproved(x,a,b):pick(x,a,b);
+  const D=[...new Set(T.map(t=>t.date))];
+  const days=D.map(d=>{
+    const R=day(x,T.filter(t=>t.date==d));
+    const p=S.prop?.[PROP_KEY(x,d)];
+    const propApproved=p&&p.status==='approved';
+    const kw=propApproved&&pmOf(p,'water')==='kind';
+    const km=propApproved&&pmOf(p,'meal')==='kind';
+    const kj=propApproved&&pmOf(p,'jack')==='kind';
+    Object.values(R).forEach(r=>{
+      r.kindQty=(kw&&r.water?1:0)+(km&&r.meal?1:0)+(kj&&r.jack?1:0);
+      r.payWater=(kw||(onlyApp&&!propApproved))?0:r.water;
+      r.payMeal=(km||(onlyApp&&!propApproved))?0:r.meal;
+      r.payJack=(kj||(onlyApp&&!propApproved))?0:r.jack;
+    });
+    return[d,R];
+  });
+  const N=names(x,T);
+  return{T,days,N,sum:Object.fromEntries(N.map(n=>[n,days.reduce((s,[,R])=>{const r=R[n];if(r){s.pay+=r.pay;s.min+=r.min;s.jack+=r.payJack;s.water+=r.payWater;s.meal+=r.payMeal;s.kindQty+=r.kindQty;s.rawWater+=r.water;s.rawMeal+=r.meal;s.rawJack+=r.jack}return s},{pay:0,jack:0,water:0,meal:0,min:0,kindQty:0,rawWater:0,rawMeal:0,rawJack:0})]))};
+}
+function monthTab(){if(pre)return preTab();const q=period(),M=q.ok?monthly(S.x,q.a,q.b,true):{T:[],N:[],days:[],sum:{}},pendN=q.ok?pickPending(S.x,q.a,q.b).length:0,sai=q.ok?ngaySai(S.x,q.a,q.b):[],nc=M.T.filter(t=>!byM3(t)).length,m0=today().slice(5,7),m1=prevM().slice(5),miss=q.ok?S.trips.filter(t=>t.x==S.x&&t.nhap&&t.date>=DAU&&t.date>=q.a&&t.date<=q.b):[],ngay=L=>L.map(d=>`<button data-go="${d}">${dmy(d).slice(0,5)}</button>`).join(' ');
 return oldBox()+`<h2>Thời gian xuất</h2><div class="chips">${btn('data-p="m0"',P.k=='m0','Tháng này ('+m0+')')}${prevM()<DAU.slice(0,7)?'':btn('data-p="m1"',P.k=='m1','Tháng trước ('+m1+')')}${btn('data-p="m"',P.k=='m','Tháng khác')}${btn('data-p="r"',P.k=='r','Từ ngày đến ngày')}</div>
 ${P.k=='m'?`<input type="month" id="month" aria-label="Chọn tháng" min="${DAU.slice(0,7)}" value="${P.m}" style="margin-top:8px">`:''}
 ${P.k=='r'?`<div class="row" style="margin-top:8px"><label>Từ ngày<input type="date" id="from" min="${DAU}" value="${P.from}"></label><label>Đến ngày<input type="date" id="to" min="${DAU}" value="${P.to}"></label></div>`:''}
 ${q.ok?'':'<p class="warn">Từ ngày phải trước hoặc bằng đến ngày.</p>'}
-${miss.length?`<p class="warn">Còn ${miss.length} chuyến nhập thiếu, chưa tính vào bảng: ${ngay([...new Set(miss.map(t=>t.date))])}</p>`:''}
+${miss.length?`<p class="warn">Còn ${miss.length} chuyến nhập thiếu, chưa tính vào bảng: ${ngay([...new Set(miss.map(t=>t.date))])}</p>`:''}${pendN?`<p class="warn">⏳ Còn <b>${pendN} chuyến</b> đang chờ Nhân sự duyệt — chưa đưa vào Bảng thanh toán kỳ lương. <button type="button" data-tab="5" class="pri" style="min-height:34px;padding:4px 10px">Mở hộp Chờ duyệt</button></p>`:''}
 <div class="box pc"><b>Nhân sự xuất Excel, ${C().ten.toLowerCase()}, ${q.ten}: ${M.T.length} chuyến</b><p class="m" style="color:#0f766e;font-weight:600;margin:4px 0 6px">✓ Chỉ lấy riêng dữ liệu <b>${q.ten}</b> (${dmy(q.a)} → ${dmy(q.b)}) và xuất thành <b>file riêng</b> — sang tháng mới tự tách file mới, không lẫn tháng cũ.</p>${M.T.length?'':'<p class="m">Chưa có chuyến nào trong thời gian này. Chọn thời gian khác, hoặc gộp file dữ liệu từ máy đội trưởng ở cuối trang.</p>'}${haiPhieu('ky',M,1)}<div id="msg" role="status">${msg}</div></div>
 ${sai.length?`<p class="warn">⚠ Còn ${sai.length} ngày có chuyến khác quy định, nhân sự chưa đối chiếu: ${ngay(sai)}</p>`:''}
 <div class="box"><b>Tổng theo người, ${C().ten.toLowerCase()}, ${q.ten}</b>
@@ -454,13 +707,266 @@ Object.entries(o.ky||{}).forEach(([k,z])=>{if((z.u||0)>(S.ky[k]?.u||0))S.ky[k]=z
 return`Đã gộp: thêm ${a} chuyến, cập nhật ${b}, xoá ${d}.${g?` Bỏ qua ${g} thay đổi vì ngày đó đã khoá trên máy này.`:''}`}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 
+function sunToggleHTML(x,d){
+  if(!isSun(d))return `<p class="m" style="margin:6px 0 0">⏱ Nghỉ trưa X${x} (${dmy(d)}): <b>${breakLabel(x,d)}</b> (STT 1 cần ≥30p) · <span style="color:#0f766e;font-weight:700">📸 Nhắc: chụp ảnh xe rỗng trước &amp; sau (rõ số cont, biển số)!</span></p>`;
+  const sm=sunMode(x,d);
+  const lblShort='Ca thường CN (11:30–12:00)';
+  const lblLong=+x==1?'Tăng ca CN (11:30–13:00)':'Ca 11,5h CN (11:30–12:30)';
+  return `<div class="cb" style="margin-top:8px;background:#fef3c7;border-color:#f59e0b;color:#78350f"><b>📅 Chế độ Chủ nhật ${dmy(d)} – ${X[x].ten}</b><div class="chips" style="margin-top:6px"><button type="button" data-sun="${x}|${d}|short" class="${sm=='short'?'on':''}">${lblShort}</button><button type="button" data-sun="${x}|${d}|long" class="${sm=='long'?'on':''}">${lblLong}</button></div><div class="m" style="margin-top:4px;color:#92400e">Chọn 1 lần cho cả ngày CN (STT 1 cần ≥30p trong khung nghỉ trưa; STT 2 trừ nghỉ trưa). 📸 Nhớ chụp ảnh trước &amp; sau khi lên/xuống hàng.</div></div>`;
+}
+function pairSummaryHTML(r){
+  if(!r.pairs||!r.pairs.length)return '';
+  return `<div class="m" style="margin-top:2px">${r.pairs.map((pr,i)=>`Cont ${i+1}→${i+2}: cách <b>${pr.gap}p</b>${pr.deduct?` (đã trừ nghỉ ${pr.deduct}p)`:''} ${pr.ok?'<span style="color:#15803d;font-weight:700">✅</span>':'<span style="color:#b91c1c;font-weight:700">❌ >15p</span>'}`).join(' · ')}</div>`;
+}
+function proposalItemPmRow(x,d,p,k,label,wantKey,canEdit,isHRMode){
+  const cur=isHRMode?pmOf(p,k):(p.pmByItem?.[k]||p.payMethod||'cash');
+  const dis=isHRMode?'':(canEdit?'':' disabled');
+  const attr=isHRMode?'data-hrpmi':'data-ppmi';
+  const on=!!p[wantKey];
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px dashed #cbd5e1">
+    ${isHRMode?`<b style="font-size:13px">${label}${on?'':' <span class="m">(không đề xuất)</span>'}</b>`:`<button type="button" data-pt="${wantKey}|${x}|${d}" class="${on?'on':''}"${canEdit?'':' disabled'} style="min-height:36px;padding:4px 10px;font-size:13px">${on?'✓':'☐'} ${label}</button>`}
+    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+      ${!cur&&on?'<span style="font-size:11px;color:#b91c1c;font-weight:700">Chưa chọn →</span>':''}
+      <button type="button" ${attr}="${k}|cash|${x}|${d}" class="${cur==='cash'?'on':''}"${dis||(!on&&!isHRMode)?' disabled':''} style="min-height:34px;padding:3px 9px;font-size:12px">💵 Chi tiền</button>
+      <button type="button" ${attr}="${k}|kind|${x}|${d}" class="${cur==='kind'?'on':''}"${dis||(!on&&!isHRMode)?' disabled':''} style="min-height:34px;padding:3px 9px;font-size:12px">🥤 Hiện vật</button>
+    </div>
+  </div>`;
+}
+function tripListTableHTML(T,showMoney){
+  if(!T.length)return '<p class="m">Chưa có chuyến nào.</p>';
+  return `<div class="ctw" style="max-height:none;margin-top:4px"><table class="ct"><thead><tr><th>TT</th><th>Loại chuyến</th><th>PI / Khối</th><th>Giờ</th><th>Nghỉ</th><th>Người tham gia (đầy đủ)</th>${showMoney?'<th>Tiền</th>':''}</tr></thead><tbody>`+
+    T.map((t,i)=>{
+      const ng=(t.breaks||[]).filter(k=>k.x&&k.y).map(k=>`${k.x}–${k.y}`).join(', ')||'—';
+      const fl=[t.br?'TH1':'',night(t)?'Đêm ×2':'',(t.meal??night(t))?'TH3':'',t.jack?'TH4':''].filter(Boolean).map(z=>`<span class="ht-badge" style="margin:1px 2px 0 0">${z}</span>`).join('');
+      return `<tr><td>${i+1}</td><td><b>${esc(label(t))}</b>${fl?'<br>'+fl:''}${t.gc?`<br><span class="m">GC: ${esc(t.gc)}</span>`:''}</td><td>${esc(t.pi||'—')}${byM3(t)?`<br><span class="m">${t.m3} m³</span>`:''}</td><td style="white-space:nowrap">${t.a}–${t.b}<br><span class="m">${work(t)}’</span></td><td>${ng}</td><td>${(t.who||[]).map(w=>esc(w.n)+(w.src&&w.src!=t.x?` <span class="ht-badge">HT X${w.src}</span>`:'')).join(', ')}<br><span class="m">(${(t.who||[]).length} người${t.by?' · Nhập: '+esc(t.by):''})</span></td>${showMoney?`<td><b>${money(price(t))}đ</b></td>`:''}</tr>`;
+    }).join('')+`</tbody></table></div>`;
+}
+function proposalFormHTML(x,d){
+  if(!MEAL_WATER_OPEN){
+    return `<div class="box" style="border:2px solid #f59e0b;background:#fffbeb;color:#78350f">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <b>🔒 Phần cơm / nước đội cont đang tạm khoá (chờ quy định chính thức)</b>
+        <span style="background:#f59e0b;color:#111827;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800">${REQUIRE_APPROVAL_PRINT?'Cần duyệt mới in':'Cho phép tự in trước'}</span>
+      </div>
+      <p class="m" style="margin:6px 0 0;color:#92400e">Hiện tại anh em <b>nhập đầy đủ chuyến bình thường</b> (giờ bắt đầu–kết thúc, nghỉ giữa chừng, tick <b>Xe nâng tay / Ca đêm</b> thực tế &amp; chụp ảnh xe rỗng trước/sau). Khi có quy định cơm/nước chính thức, hệ thống sẽ mở khoá và <b>tự tính lại từ các chuyến đã nhập</b>.</p>
+    </div>`;
+  }
+  const T=pick(x,d);
+  const recentDays=[...new Set(S.trips.filter(t=>!t.nhap&&+t.x===+x).map(t=>t.date))].sort().reverse().slice(0,4);
+  if(!T.length){
+    return `<div class="box" style="border:2px dashed #0d9488;background:#f0fdfa;color:#115e59">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <b>🍱 Phiếu cơm / nước &amp; chọn Hiện vật / Tiền — Ngày ${dmy(d)}</b>
+        <span style="background:#0d9488;color:#fff;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700">Chưa có chuyến</span>
+      </div>
+      <p class="m" style="margin:6px 0 4px;color:#0f766e">Nhập &amp; lưu chuyến bên dưới, các ô chọn <b>Nước uống (TH1/TH2)</b>, <b>Cơm đêm (TH3)</b>, <b>Xe nâng tay (TH4)</b> và <b>💵 Chi tiền / 🥤 Hiện vật</b> sẽ tự bật ngay tại đây để gửi duyệt 3 cấp.</p>
+      ${recentDays.length?`<div class="chips" style="margin-top:6px"><span class="m" style="align-self:center;color:#0f766e;font-weight:700">Mở nhanh ngày có chuyến:</span>${recentDays.map(rd=>`<button type="button" data-pday="${rd}" style="min-height:34px;padding:3px 10px;font-size:12.5px;border-color:#5eead4;color:#0f766e">${dmy(rd)}</button>`).join('')}</div>`:''}
+    </div>`;
+  }
+  const p=getProp(x,d),ac=propAutoCalc(x,d),V=propViolations(x,d,p),ns=laNS();
+  p.violations=V;
+  const st=p.status||'draft',canEdit=st==='draft'||st==='rejected';
+  const badgeColor={draft:'#475569',wait_tt:'#d97706',wait_ql:'#0369a1',wait_hr:'#7c3aed',approved:'#15803d',rejected:'#dc2626'}[st]||'#475569';
+  const rowsHTML=ac.rows.map(r=>`<div style="padding:6px 0;border-top:1px dashed #cbd5e1;font-size:13px"><b>${esc(r.n)}</b>${r.water?` <span class="ht-badge" style="background:#dbeafe;color:#1e40af;border-color:#93c5fd">Nước: ${r.waterSource}</span>`:''}${r.c>=3&&r.maxRun<3?' <span class="ht-badge" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5">Đứt chuỗi ('+r.c+'c, max '+r.maxRun+')</span>':''}${r.th3?' <span class="ht-badge" style="background:#fef3c7;color:#92400e;border-color:#fcd34d">Cơm đêm (STT4)</span>':''}${r.jackExcluded?' <span class="ht-badge" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe">Đã gộp STT3 (chỉ 1 mức nước cao nhất)</span>':''}${ns?`<span style="float:right;font-weight:700">${money(r.total)}đ</span>`:''}${pairSummaryHTML(r)}</div>`).join('');
+  return `<div class="box" style="border:2px solid ${badgeColor};background:#fff">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+      <b>🍱 BƯỚC 2: Phiếu cơm / nước &amp; chọn Hiện vật / Tiền — Ngày ${dmy(d)} (${T.length} chuyến)</b>
+      <span style="background:${badgeColor};color:#fff;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700">${propStatusLabel(st)}</span>
+    </div>
+    <p class="m" style="margin:4px 0 6px">Người chấm chuyến tick hạng mục &amp; chọn riêng từng mục là <b>Hiện vật</b> hay <b>Chi tiền</b>, sau đó gửi cả bộ (<b>Phiếu danh sách + Phiếu cơm/nước</b>) lên <b>Tổ trưởng → QLSX → Nhân sự</b>. Khung nghỉ: <b>${breakLabel(x,d)}</b>${isSun(d)?` (${sunModeLabel(x,d)})`:''}</p>
+    ${proposalItemPmRow(x,d,p,'water','Nước uống (TH1/TH2)','wantWater',canEdit,false)}
+    ${proposalItemPmRow(x,d,p,'meal','Cơm đêm (TH3)','wantMeal',canEdit,false)}
+    ${proposalItemPmRow(x,d,p,'jack','Xe nâng tay (TH4)','wantJack',canEdit,false)}
+    ${(p.hrPmByItem&&Object.keys(p.hrPmByItem).length)||p.hrPayMethod?`<p class="m" style="color:#0f766e;font-weight:700;margin:6px 0 2px">✓ Nhân sự đã xác nhận: <u>${pmSummary(p)}</u></p>`:''}
+    ${V.length?`<div class="cb do"><b>⚠ CẢNH BÁO SAI QUY ĐỊNH (${V.length}) — CHẶN DUYỆT TỰ ĐỘNG</b>${V.map(v=>`<div>• ${esc(v)}</div>`).join('')}<div class="m" style="color:#7a1712;margin-top:4px">Tổ trưởng tổ đóng gói &amp; Quản lý sản xuất không thể bấm duyệt khi còn cảnh báo đỏ. Riêng trường hợp đặc biệt cần BGĐ duyệt kèm theo.</div></div>`:`<p class="okm" style="margin:6px 0">✓ Đủ điều kiện theo quy định TH1–TH4 (chuỗi cont ≤ 15p).</p>`}
+    <details${ac.broken.length||ac.anyJackEx?' open':''}><summary style="min-height:34px;padding:4px 0;font-size:13px">Chi tiết xét điều kiện từng người (${ac.rows.length} người)</summary>${rowsHTML}</details>
+    <div class="chips" style="margin-top:8px">
+      ${canEdit?`<button type="button" class="pri" data-psub="${x}|${d}|online">Gửi duyệt cả bộ → TT Đóng Gói</button><button type="button" data-psub="${x}|${d}|paper">Đã ký bản giấy → Gửi Nhân sự</button>`:''}
+      <button type="button" data-pprint="${x}|${d}">🖨 In phiếu cả bộ</button>
+    </div>
+    ${(p.hist||[]).length?`<details style="margin-top:6px"><summary style="min-height:32px;padding:2px 0;font-size:12px">Lịch sử duyệt (${p.hist.length})</summary>${p.hist.slice().reverse().map(h=>`<div class="m">• ${whenFull(h.at)} — <b>${esc(h.by)}</b>: ${esc(h.act)}${h.note?' ('+esc(h.note)+')':''}</div>`).join('')}</details>`:''}
+  </div>`;
+}
+function printProposal(x,d){
+  const p=getProp(x,d),ac=propAutoCalc(x,d),V=propViolations(x,d,p),pm=payMethodFinal(p);
+  $('#print').innerHTML=`<p>${esc(X[x].cty)}</p><h1>PHIẾU ĐỀ XUẤT HỖ TRỢ CƠM, NƯỚC ĐỘI CONT</h1><p class="c">${X[x].ten} (${X[x].ma}) — Ngày ${dmy(d)} · Khung nghỉ: ${breakLabel(x,d)}</p>
+  <p><b>Hình thức đề xuất:</b> ${pmSummary(p)} · <b>Trạng thái:</b> ${propStatusLabel(p.status)}</p>
+  ${V.length?`<div style="border:2px solid #c62828;padding:8px;margin:8px 0;background:#fdecea"><b>⚠ CẢNH BÁO SAI QUY ĐỊNH — KHÔNG ĐỦ ĐIỀU KIỆN DUYỆT TỰ ĐỘNG:</b><br>${V.map(v=>'• '+esc(v)).join('<br>')}</div>`:''}
+  <table><thead><tr><th>TT</th><th>Ngày</th><th>Loại chuyến</th><th>PI</th><th>Giờ</th><th>Nghỉ giữa chừng</th><th>Người tham gia</th><th>Cờ</th></tr></thead><tbody>
+  ${ac.T.map((t,i)=>`<tr><td>${i+1}</td><td>${dmy(t.date)}</td><td>${esc(label(t))}</td><td>${esc(t.pi)}</td><td>${t.a}–${t.b}</td><td>${(t.breaks||[]).filter(k=>k.x&&k.y).map(k=>k.x+'–'+k.y).join(', ')||'-'}</td><td class="l">${t.who.map(w=>esc(w.n)+(w.src&&w.src!=t.x?' (HT X'+w.src+')':'')).join(', ')}</td><td>${[t.br?'TH1':'',night(t)?'Đêm':'',t.meal??night(t)?'TH3':'',t.jack?'TH4':''].filter(Boolean).join(', ')}</td></tr>`).join('')}
+  </tbody></table>
+  <table><thead><tr><th>TT</th><th>Họ tên</th><th>Số cont</th><th>Chuỗi liên tục</th><th>TH1</th><th>TH2</th><th>TH3</th><th>TH4</th><th>Ghi chú kiểm tra</th></tr></thead><tbody>
+  ${ac.rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.n)}</td><td>${r.c}</td><td>${r.maxRun}</td><td>${r.th1?'✓':''}</td><td>${r.th2?'✓':''}</td><td>${r.th3?'✓':''}</td><td>${r.jack?'✓':r.jackExcluded?'Bỏ (TH1)':''}</td><td class="l">${r.pairs.map((pr,j)=>`${j+1}→${j+2}: ${pr.gap}p${pr.ok?'✓':'✗'}`).join('; ')||'—'}</td></tr>`).join('')}
+  </tbody></table>
+  <p class="r">${ngayKy(d)}</p>
+  <div class="sg">${(V.length||p.special?[['Người lập',''],['Tổ trưởng tổ đóng gói',SIGNERS[x].tt],['Quản lý sản xuất',SIGNERS[x].ql],['Ban Giám Đốc (duyệt ngoại lệ)','']]:[['Người lập',''],['Tổ trưởng tổ đóng gói',SIGNERS[x].tt],['Quản lý sản xuất',SIGNERS[x].ql]]).map(([c,nm])=>`<div><b>${c}</b><br><i>(ký, ghi rõ họ tên)</i>${nm?`<div style="margin-top:52px;font-weight:700">${esc(nm)}</div>`:''}</div>`).join('')}</div>`;
+  print();
+}
+function step3HTML(p){
+  const st=p.status||'draft',H=p.hist||[];
+  const findLast=re=>[...H].reverse().find(h=>re.test(h.act||''));
+  const ttOk=findLast(/TT Đóng Gói đã duyệt/i),qlOk=findLast(/QLSX đã duyệt/i),hrOk=findLast(/chốt|chấp nhận|duyệt ngoại lệ/i);
+  const ttRej=findLast(/TT Đóng Gói trả về/i),qlRej=findLast(/QLSX trả về/i),hrRej=findLast(/không chốt|không chấp nhận|đối chiếu lại/i);
+  const s1=st==='wait_tt'?'wait':(ttOk||st==='wait_ql'||st==='wait_hr'||st==='approved'||p.paperSigned)?'ok':(st==='rejected'&&ttRej&&!ttOk)?'rej':'idle';
+  const s2=st==='wait_ql'?'wait':(qlOk||st==='wait_hr'||st==='approved'||p.paperSigned)?'ok':(st==='rejected'&&qlRej&&!qlOk)?'rej':'idle';
+  const s3=st==='wait_hr'?'wait':st==='approved'?'ok':(st==='rejected'&&hrRej)?'rej':'idle';
+  const box=(num,title,sub,state,info)=>{
+    const c=state==='ok'?{bg:'#dcfce7',bd:'#16a34a',tx:'#166534',ic:'✓'}:state==='wait'?{bg:'#fef3c7',bd:'#d97706',tx:'#92400e',ic:'⏳'}:state==='rej'?{bg:'#fee2e2',bd:'#dc2626',tx:'#991b1b',ic:'↩'}:{bg:'#f1f5f9',bd:'#cbd5e1',tx:'#64748b',ic:'○'};
+    return `<div style="flex:1;min-width:120px;background:${c.bg};border:1.5px solid ${c.bd};color:${c.tx};border-radius:8px;padding:6px 8px;font-size:11.5px;line-height:1.3"><b>${c.ic} ${num}. ${title}</b><div style="opacity:.9">${sub}</div>${info?`<div style="font-size:10.5px;margin-top:2px;opacity:.85">${esc(info)}</div>`:''}</div>`;
+  };
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
+    ${box(1,'Tổ trưởng ĐG',p.paperSigned?'Đã ký bản giấy':s1==='ok'?'Đã duyệt':s1==='wait'?'Đang chờ duyệt':s1==='rej'?'Đã trả về':'Chưa gửi',s1,ttOk?whenFull(ttOk.at):'')}
+    ${box(2,'QLSX',p.paperSigned?'Đã ký bản giấy':s2==='ok'?'Đã duyệt':s2==='wait'?'Đang chờ duyệt':s2==='rej'?'Đã trả về':'Chưa tới lượt',s2,qlOk?whenFull(qlOk.at):'')}
+    ${box(3,'Nhân sự',s3==='ok'?'Đã chốt bảng lương':s3==='wait'?'Chờ kiểm tra & chốt':s3==='rej'?'Không chốt (đối chiếu lại)':'Chưa tới lượt',s3,hrOk?whenFull(hrOk.at):'')}
+  </div>`;
+}
+function approvalQueueTab(){
+  const xOk=xuongOk();
+  const isTT=canApproveTT(),isQL=canApproveQL(),isHR=canApproveHR();
+  const roleTitle=isHR?'Nhân sự — Kiểm tra & CHỐT đưa vào bảng lương (không nhập liệu)':CH_MODE.isTTDG?'Cấp 1: Tổ trưởng Tổ Đóng Gói (duyệt)':(CH_MODE.isQLSX||CH_MODE.isView)?'Cấp 2: Quản lý sản xuất (duyệt)':'Theo dõi 3 cấp duyệt & chốt';
+  const dayPairs=[...new Set(S.trips.filter(t=>!t.nhap&&xOk.includes(+t.x)).map(t=>t.x+'|'+t.date))];
+  dayPairs.forEach(k=>{const[xx,dd]=k.split('|');getProp(+xx,dd)});
+  const allPropsAll=Object.values(S.prop||{}).filter(p=>p&&xOk.includes(+p.x)).sort((a,b)=>b.date.localeCompare(a.date));
+  const cTT=allPropsAll.filter(p=>p.status==='wait_tt').length;
+  const cQL=allPropsAll.filter(p=>p.status==='wait_ql').length;
+  const cBGD=allPropsAll.filter(p=>p.status==='wait_bgd').length;
+  const cHR=allPropsAll.filter(p=>p.status==='wait_hr').length;
+  const cOK=allPropsAll.filter(p=>p.status==='approved').length;
+  const cREJ=allPropsAll.filter(p=>p.status==='rejected').length;
+  const flt=ui.apFlt||'all';
+  const shFlt=ui.apShop||'all';
+  const expSet=ui.apExp||(ui.apExp={});
+  const allProps=allPropsAll.filter(p=>(flt==='all'||p.status===flt)&&(shFlt==='all'||+p.x===+shFlt));
+  const stCell=(num,okRe,rejRe,p,canAct,lv,blockSub,isHRCol)=>{
+    const st=p.status||'draft',H=p.hist||[];
+    const last=re=>[...H].reverse().find(h=>re.test(h.act||''));
+    const ok=last(okRe),rj=last(rejRe);
+    const active=(lv==='tt'&&st==='wait_tt')||(lv==='ql'&&st==='wait_ql')||(lv==='hr'&&st==='wait_hr');
+    const done=(lv==='tt'&&(ok||st==='wait_ql'||st==='wait_hr'||st==='approved'||p.paperSigned))||(lv==='ql'&&(ok||st==='wait_hr'||st==='approved'||p.paperSigned))||(lv==='hr'&&st==='approved');
+    const rejected=(st==='rejected'&&rj&&!ok);
+    const bg=done?'#f0fdf4':active?'#fffbeb':rejected?'#fef2f2':'#f8fafc';
+    const col=done?'#166534':active?'#92400e':rejected?'#991b1b':'#64748b';
+    const lbl=done?(lv==='hr'?'✓ Đã chốt lương':p.paperSigned?'📄 Đã ký giấy':'✓ Đã duyệt'):active?(lv==='hr'?'⏳ Chờ kiểm & chốt':'⏳ Chờ duyệt'):rejected?(lv==='hr'?'↩ Đối chiếu lại':'↩ Đã trả về'):(lv==='tt'&&st==='draft'?'Chưa gửi':'○ Chưa tới lượt');
+    const btns=(active&&canAct)?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">`+
+      (isHRCol?((blockSub||p.special)&&!p.bgdApproved
+        ?`<span style="font-size:11px;color:#9a3412;font-weight:700;background:#ffedd5;border:1px solid #fdba74;border-radius:6px;padding:3px 6px">🔒 Chờ BGĐ duyệt ngoại lệ</span><button type="button" style="min-height:30px;padding:2px 7px;font-size:11px" data-prej="hr|${p.x}|${p.date}">↩ Đối chiếu lại</button>`
+        :`<button type="button" class="pri" style="min-height:32px;padding:3px 8px;font-size:11.5px" data-pap="hr|${p.x}|${p.date}">✓ Chốt lương</button><button type="button" style="min-height:32px;padding:3px 7px;font-size:11.5px" data-prej="hr|${p.x}|${p.date}">↩ Đối chiếu lại</button>`)
+      :blockSub
+        ?`<button type="button" style="min-height:30px;padding:2px 7px;font-size:11px;background:#fef3c7;border-color:#f59e0b;color:#78350f;font-weight:700" data-pspec="${lv}|${p.x}|${p.date}">⚠ Duyệt ngoại lệ (cần BGĐ)</button><button type="button" style="min-height:30px;padding:2px 7px;font-size:11px" data-prej="${lv}|${p.x}|${p.date}">↩ Trả về</button>`
+        :`<button type="button" class="pri" style="min-height:32px;padding:3px 8px;font-size:11.5px" data-pap="${lv}|${p.x}|${p.date}">✓ Duyệt</button><button type="button" style="min-height:32px;padding:3px 7px;font-size:11.5px" data-prej="${lv}|${p.x}|${p.date}">↩ Trả về</button>`)+`</div>`:'';
+    const bgdBox=(lv==='ql'&&(p.special||p.status==='wait_bgd'))
+      ?`<div style="margin-top:6px;padding:5px 7px;border-radius:6px;border:1px solid ${p.bgdApproved?'#16a34a':'#f59e0b'};background:${p.bgdApproved?'#dcfce7':'#fff7ed'};color:${p.bgdApproved?'#166534':'#9a3412'};font-size:11px"><b>${p.bgdApproved?'✓ BGĐ đã duyệt ngoại lệ':'⏳ Cần BGĐ duyệt ngoại lệ'}</b>${p.specialReason?`<div>Lý do: ${esc(p.specialReason)}</div>`:''}${p.bgdApproved?`<div>${esc(p.bgdBy||'')} · ${whenFull(p.bgdAt)}</div>`:`<button type="button" data-pbgd="${p.x}|${p.date}" style="margin-top:4px;min-height:28px;padding:2px 7px;font-size:11px;background:#9a3412;color:#fff;border:0;font-weight:700">✓ Ghi nhận BGĐ đã duyệt</button>`}</div>`:'';
+    const hrDraftBtn=(isHRCol&&st==='draft'&&isHR&&pick(p.x,p.date).length&&!((blockSub||p.special)&&!p.bgdApproved))?`<div style="margin-top:5px"><button type="button" class="pri" style="min-height:30px;padding:2px 8px;font-size:11px" data-pap="hr|${p.x}|${p.date}">✓ Chốt lương</button></div>`:'';
+    const note=(rejected&&rj?.note)?`<div style="font-size:11px;color:#b91c1c;margin-top:2px">Lý do: ${esc(rj.note)}</div>`:'';
+    const meta=ok?`<div style="font-size:10.5px;opacity:.8;margin-top:2px">${esc(ok.by||'')}<br>${whenFull(ok.at)}</div>`:'';
+    return `<td style="background:${bg};color:${col};vertical-align:top;padding:8px 9px;border:1px solid #cbd5e1;min-width:140px;font-size:12px"><b>${lbl}</b>${meta}${note}${btns}${bgdBox}${hrDraftBtn}</td>`;
+  };
+  const renderRow=p=>{
+    const key=p.x+'|'+p.date;
+    const ac=propAutoCalc(p.x,p.date),V=propViolations(p.x,p.date,p);p.violations=V;
+    const isExp=!!expSet[key];
+    const cashPay=ac.rows.reduce((a,r)=>a+(pmOf(p,'water')==='kind'?0:r.water)+(pmOf(p,'meal')==='kind'?0:r.meal)+(pmOf(p,'jack')==='kind'?0:r.jack),0);
+    const kindParts=ac.rows.reduce((a,r)=>a+(pmOf(p,'water')==='kind'&&r.water?1:0)+(pmOf(p,'meal')==='kind'&&r.meal?1:0)+(pmOf(p,'jack')==='kind'&&r.jack?1:0),0);
+    const tripPay=ac.T.reduce((a,t)=>a+price(t),0);
+    const shBg=+p.x===1?'#14466b':'#1b6b3a';
+    const warnCell=V.length
+      ? `<td style="background:#fef2f2;color:#991b1b;vertical-align:top;padding:8px 9px;border:1px solid #fca5a5;min-width:210px;font-size:12px"><b>⚠ ${V.length} bất thường</b>${V.map(v=>`<div style="margin-top:3px;line-height:1.3">• ${esc(v)}</div>`).join('')}</td>`
+      : `<td style="background:#f0fdf4;color:#166534;vertical-align:top;padding:8px 9px;border:1px solid #bbf7d0;min-width:150px;font-size:12px"><b>✓ Bình thường</b><div class="m" style="color:#15803d;font-size:11px;margin-top:2px">Đúng QĐ TH1–TH4 (≤15p)</div></td>`;
+    const mainRow=`<tr>
+      <td style="vertical-align:top;padding:8px 10px;border:1px solid #cbd5e1;min-width:235px;font-size:12.5px;background:#fff">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="background:${shBg};color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.3px">XƯỞNG ${p.x}</span>
+          <b style="font-size:14px">${dmy(p.date)}</b>
+          <span class="m" style="font-weight:600">(${ac.T.length} chuyến · ${ac.rows.length} người)</span>
+        </div>
+        <div class="m" style="margin-top:4px;font-size:11.5px">${pmSummary(p)}</div>
+        ${isHR?`<div style="font-size:11.5px;margin-top:2px">Chuyến: <b>${money(tripPay)}đ</b> · CN tiền: <b>${money(cashPay)}đ</b>${kindParts?` · <b style="color:#0f766e">HV: ${kindParts} phần (0đ)</b>`:''}</div>`:''}
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" data-apexp="${key}" style="min-height:30px;padding:2px 8px;font-size:11.5px;font-weight:700;background:${isExp?'#0f766e':'#f1f5f9'};color:${isExp?'#fff':'#0f172a'};border-color:${isExp?'#0f766e':'#cbd5e1'}">${isExp?'▲ Ẩn chi tiết':'▼ Xem chi tiết'}</button>
+          <button type="button" data-pprint="${p.x}|${p.date}" style="min-height:30px;padding:2px 8px;font-size:11.5px">🖨 In bộ</button>
+        </div>
+      </td>
+      ${warnCell}
+      ${stCell(1,/TT Đóng Gói đã duyệt/i,/TT Đóng Gói trả về/i,p,isTT,'tt',V.length>0,false)}
+      ${stCell(2,/QLSX đã duyệt/i,/QLSX trả về/i,p,isQL,'ql',V.length>0,false)}
+      ${stCell(3,/chốt|chấp nhận|duyệt ngoại lệ/i,/không chốt|không chấp nhận|đối chiếu lại/i,p,isHR,'hr',V.length>0,true)}
+    </tr>`;
+    if(!isExp)return mainRow;
+    const cnDetail=ac.rows.map(r=>`<div style="padding:5px 0;border-top:1px dashed #cbd5e1;font-size:12.5px"><b>${esc(r.n)}</b>${r.th1?` <span class="ht-badge" style="background:#dbeafe;color:#1e40af;border-color:#93c5fd">TH1 · ${pmOf(p,'water')==='kind'?'HV':'Tiền'}</span>`:''}${r.th2?` <span class="ht-badge" style="background:#dcfce7;color:#166534;border-color:#86efac">TH2 (${r.maxRun}c) · ${pmOf(p,'water')==='kind'?'HV':'Tiền'}</span>`:''}${r.c>=3&&r.maxRun<3?` <span class="ht-badge" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5">Đứt chuỗi (${r.c}c, max ${r.maxRun})</span>`:''}${r.th3?` <span class="ht-badge" style="background:#fef3c7;color:#92400e;border-color:#fcd34d">TH3 đêm · ${pmOf(p,'meal')==='kind'?'HV':'Tiền'}</span>`:''}${r.jack?` <span class="ht-badge" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe">TH4 xe nâng · ${pmOf(p,'jack')==='kind'?'HV':'Tiền'}</span>`:''}${r.jackExcluded?' <span class="ht-badge" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5">Bỏ TH4 (ưu tiên TH1)</span>':''}${isHR?`<span style="float:right;font-weight:700">${money((pmOf(p,'water')==='kind'?0:r.water)+(pmOf(p,'meal')==='kind'?0:r.meal)+(pmOf(p,'jack')==='kind'?0:r.jack))}đ</span>`:''}${pairSummaryHTML(r)}</div>`).join('');
+    const detailRow=`<tr><td colspan="5" style="background:#f8fafc;padding:12px;border:1px solid #cbd5e1;border-top:0">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px">
+          <b style="font-size:13px">A. Phiếu danh sách chuyến (${ac.T.length} chuyến)</b>
+          ${tripListTableHTML(ac.T,isHR)}
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px">
+          <b style="font-size:13px">B. Phiếu cơm / nước (${ac.rows.length} người)</b>
+          ${cnDetail||'<p class="m">Không phát sinh cơm/nước.</p>'}
+          ${isHR?`<div style="margin-top:8px;padding:7px 9px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px"><b style="font-size:12px;color:#0f766e">Nhân sự xác nhận cuối từng mục:</b>${proposalItemPmRow(p.x,p.date,p,'water','Nước uống (TH1/TH2)','wantWater',true,true)}${proposalItemPmRow(p.x,p.date,p,'meal','Cơm đêm (TH3)','wantMeal',true,true)}${proposalItemPmRow(p.x,p.date,p,'jack','Xe nâng tay (TH4)','wantJack',true,true)}</div>`:''}
+        </div>
+      </div>
+      ${(p.hist||[]).length?`<div class="m" style="margin-top:8px"><b>Lịch sử:</b> ${p.hist.slice().reverse().map(h=>`${whenFull(h.at)} — <b>${esc(h.by)}</b>: ${esc(h.act)}${h.note?' ('+esc(h.note)+')':''}`).join(' · ')}</div>`:''}
+    </td></tr>`;
+    return mainRow+detailRow;
+  };
+  const shopSection=(sh)=>{
+    const list=allProps.filter(p=>+p.x===sh).sort((a,b)=>b.date.localeCompare(a.date));
+    if(!list.length)return '';
+    const bg=sh===1?'#14466b':'#1b6b3a',bgSoft=sh===1?'#eff6ff':'#ecfdf5',bd=sh===1?'#93c5fd':'#86efac';
+    const wCnt=list.filter(p=>propViolations(p.x,p.date,p).length>0).length;
+    const pendCnt=list.filter(p=>p.status==='wait_tt'||p.status==='wait_ql'||p.status==='wait_hr').length;
+    return `<div style="margin-top:14px;border:2px solid ${bg};border-radius:12px;overflow:hidden;background:#fff">
+      <div style="background:${bg};color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="font-size:15px;letter-spacing:.3px">🏭 ${X[sh].ten.toUpperCase()} (${X[sh].ma}) — ${list.length} bộ phiếu</b>
+        <div style="display:flex;gap:8px;font-size:12px;font-weight:700;flex-wrap:wrap">
+          ${pendCnt?`<span style="background:#f59e0b;color:#111827;padding:2px 9px;border-radius:999px">⏳ ${pendCnt} đang chờ</span>`:''}
+          ${wCnt?`<span style="background:#dc2626;color:#fff;padding:2px 9px;border-radius:999px">⚠ ${wCnt} bất thường</span>`:`<span style="background:#16a34a;color:#fff;padding:2px 9px;border-radius:999px">✓ Tất cả bình thường</span>`}
+        </div>
+      </div>
+      <div class="ctw" style="max-height:none;margin-top:0;background:${bgSoft}">
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="background:${bgSoft};color:${bg};font-size:12.5px">
+            <th style="text-align:left;padding:8px 10px;border:1px solid ${bd}">Thông tin phiếu</th>
+            <th style="text-align:left;padding:8px 10px;border:1px solid ${bd}">Cảnh báo bất thường</th>
+            <th style="text-align:left;padding:8px 10px;border:1px solid ${bd}">1. Tổ trưởng ĐG (Duyệt)</th>
+            <th style="text-align:left;padding:8px 10px;border:1px solid ${bd}">2. QLSX (Duyệt)</th>
+            <th style="text-align:left;padding:8px 10px;border:1px solid ${bd}">3. Nhân sự (Kiểm &amp; Chốt)</th>
+          </tr></thead>
+          <tbody>${list.map(renderRow).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+  };
+  const shBtns=xOk.length>1?`<div class="chips" style="margin-bottom:8px">
+    <button type="button" data-apshop="all" class="${shFlt==='all'?'on':''}">Cả 2 xưởng (${allPropsAll.length})</button>
+    <button type="button" data-apshop="1" class="${shFlt==='1'?'on':''}" style="${shFlt==='1'?'background:#14466b!important;border-color:#14466b!important':''}">🏭 Chỉ Xưởng 1 (${allPropsAll.filter(p=>+p.x===1).length})</button>
+    <button type="button" data-apshop="3" class="${shFlt==='3'?'on':''}" style="${shFlt==='3'?'background:#1b6b3a!important;border-color:#1b6b3a!important':''}">🏭 Chỉ Xưởng 3 (${allPropsAll.filter(p=>+p.x===3).length})</button>
+  </div>`:'';
+  const sections=xOk.filter(sh=>shFlt==='all'||+shFlt===sh).map(shopSection).join('');
+  return `<div class="box" style="border:2px solid var(--blue)">
+    <b>✅ Bảng theo dõi 3 cấp — Tách riêng Xưởng 1 &amp; Xưởng 3</b>
+    <p class="m" style="margin:4px 0 8px">Vai trò hiện tại: <b>${roleTitle}</b> · Mỗi xưởng 1 bảng màu riêng (<b>X1 xanh dương</b>, <b>X3 xanh lá</b>). Xem 1 dòng ngang đủ: <b>Thông tin phiếu → Cảnh báo bất thường → 1. Tổ trưởng ĐG → 2. QLSX → 3. Nhân sự kiểm &amp; chốt</b>.</p>
+    <div style="background:#fffbeb;border:1px solid #f59e0b;color:#78350f;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:8px">${MEAL_WATER_OPEN?'ℹ <b>Lưu ý QĐ-NS-CONT (PB 02):</b> Ưu tiên cấp <b>Hiện vật</b> cho <b>nước uống (STT 1–3)</b>. <b>Cơm đêm (STT 4)</b> chỉ chi tiền khi NS/QLSX không có mặt tại nhà máy. <b>Hỗ trợ nước uống chỉ hưởng 1 mức cao nhất = MAX(STT1, STT2, STT3).</b>':'🔒 <b>Chế độ triển khai giai đoạn 1:</b> Phần <b>cơm/nước đang tạm khoá</b> chờ quy định chính thức. '+ (REQUIRE_APPROVAL_PRINT?'Bắt buộc Tổ trưởng ĐG &amp; QLSX duyệt mới được in phiếu danh sách.':'Người chấm chuyến <b>tự in phiếu danh sách trước</b> (sau này khi bật yêu cầu duyệt sẽ khoá in cho tới khi TT &amp; QLSX duyệt xong).')}</div>
+    ${shBtns}
+    <div class="chips">
+      <button type="button" data-apflt="all" class="${flt==='all'?'on':''}">Tất cả (${allPropsAll.length})</button>
+      <button type="button" data-apflt="wait_tt" class="${flt==='wait_tt'?'on':''}">1. Chờ Tổ trưởng (${cTT})</button>
+      <button type="button" data-apflt="wait_ql" class="${flt==='wait_ql'?'on':''}">2. Chờ QLSX (${cQL})</button>
+      <button type="button" data-apflt="wait_bgd" class="${flt==='wait_bgd'?'on':''}" style="${cBGD?'background:#ffedd5;border-color:#fdba74;color:#9a3412':''}">2b. Chờ BGĐ ngoại lệ (${cBGD})</button>
+      <button type="button" data-apflt="wait_hr" class="${flt==='wait_hr'?'on':''}">3. Chờ Nhân sự chốt (${cHR})</button>
+      <button type="button" data-apflt="approved" class="${flt==='approved'?'on':''}">✓ Đã chốt lương (${cOK})</button>
+      <button type="button" data-apflt="rejected" class="${flt==='rejected'?'on':''}">↩ Đối chiếu lại (${cREJ})</button>
+    </div>
+  </div>
+  ${sections||'<div class="box"><p class="m">Không có bộ phiếu nào ở mục này.</p></div>'}`;
+}
 function draw(){
 $('#x').innerHTML=Object.entries(X).filter(([k])=>xuongOk().includes(+k)).map(([k,c])=>`<button data-shop="${k}" class="${k==S.x?'on':''}" aria-pressed="${k==S.x}">${c.ten}</button>`).join('');
-const ns=laNS(),kin=!ns&&tab!=0&&tab!=4;if(kin)pre=null;const sai=ns?ngaySai(S.x,prevM()+'-01',today()).length:0;$('nav').innerHTML=(ns?[[0,'Chấm chuyến'],[2,'Kiểm tra ngày'],[3,'Nhân sự xuất Excel'],[1,'Danh sách người'],[4,'Hướng dẫn']]:(CH_MODE.active&&CH_MODE.lockedShop?[[0,'Chấm chuyến'],[4,'Hướng dẫn']]:[[0,'Chấm chuyến'],[4,'Hướng dẫn'],[3,'🔒 Nhân sự']])).map(([i,x])=>`<button data-tab="${i}" class="${i==tab||kin&&i==3?'on':''}">${x}${i==2&&sai?` <i class="so" title="Số ngày cần đối chiếu">${sai}</i>`:''}</button>`).join('');
+const ns=laNS(),isApr=(CH_MODE.active&&(CH_MODE.isTTDG||CH_MODE.isQLSX||CH_MODE.isView||CH_MODE.isAdmin))||!CH_MODE.active;const kin=!ns&&tab!=0&&tab!=4&&tab!=5;if(kin)pre=null;const sai=ns?ngaySai(S.x,prevM()+'-01',today()).length:0;const pCnt=countPendingByRole();const pBadge=ns?pCnt.hr+pCnt.hrTrips:CH_MODE.isTTDG?pCnt.tt:(CH_MODE.isQLSX||CH_MODE.isView)?pCnt.ql:pCnt.all;const navItems=ns?[[0,'Chấm chuyến'],[5,'Chờ duyệt'],[2,'Kiểm tra ngày'],[3,'Xuất Excel'],[1,'Người'],[4,'Hướng dẫn']]:isApr&&CH_MODE.active?[[5,'Duyệt'],[0,'Xem chuyến'],[4,'Hướng dẫn']]:(CH_MODE.active&&CH_MODE.lockedShop?[[0,'Chấm chuyến'],[4,'Hướng dẫn']]:[[0,'Chấm chuyến'],[5,'Duyệt'],[4,'Hướng dẫn'],[3,'🔒 Nhân sự']]);$('nav').innerHTML=navItems.map(([i,x])=>`<button data-tab="${i}" class="${i==tab||kin&&i==3?'on':''}">${x}${i==2&&sai?` <i class="so" title="Số ngày cần đối chiếu">${sai}</i>`:''}${i==5&&pBadge?` <i class="so" title="Đang chờ duyệt">${pBadge}</i>`:''}</button>`).join('');
 document.body.classList.toggle('wide',!!pre);
 // Mỗi nơi một màu: xưởng 1, xưởng 3, và phần nhân sự (tab Kiểm tra ngày, Xuất Excel, Danh sách người)
 const oNS=tab!=0&&tab!=4;document.body.dataset.mau=oNS?'ns':S.x;$('#noi').textContent=oNS?`Nhân sự, đang xem ${C().ten.toLowerCase()}`:C().ten;
-$('#v').innerHTML=(KHUNG?'<div class="cb"><b>⚠ Đang mở trong khung xem, không tải được Excel và không giữ được dữ liệu</b><div>Mở thư mục trên máy, bấm chuột phải vào file app, chọn Mở bằng Chrome hoặc Edge.</div></div>':'')+(saveErr?`<p class="warn">${saveErr}</p>`:'')+(ns&&!cloud()&&tab!=0&&tab!=4&&!pre?'<p class="m" style="margin:0 0 8px">Đang mở phần nhân sự. <button class="lk" data-nsra="1">Khoá lại</button></p>':'')+[form,kin?cuaNS:people,kin?cuaNS:sheet,kin?cuaNS:monthTab,huongDan][tab]();hienDong()}
+$('#v').innerHTML=(KHUNG?'<div class="cb"><b>⚠ Đang mở trong khung xem, không tải được Excel và không giữ được dữ liệu</b><div>Mở thư mục trên máy, bấm chuột phải vào file app, chọn Mở bằng Chrome hoặc Edge.</div></div>':'')+(saveErr?`<p class="warn">${saveErr}</p>`:'')+(ns&&!cloud()&&tab!=0&&tab!=4&&!pre?'<p class="m" style="margin:0 0 8px">Đang mở phần nhân sự. <button class="lk" data-nsra="1">Khoá lại</button></p>':'')+[form,kin?cuaNS:people,kin?cuaNS:sheet,kin?cuaNS:monthTab,huongDan,approvalQueueTab][tab]();hienDong()}
 document.addEventListener('input',e=>{if(['ly','dc'].includes(e.target.id)){F[e.target.id]=e.target.value;return}const{id,dataset:d}=e.target;let{value}=e.target;
 if(e.target.classList.contains('gio')){const du=duGio(value);value=du?gio(value):'';e.target.classList.toggle('sai',du&&!value);if(value)e.target.value=value;if(value&&id=='a'&&!F.b&&document.activeElement==e.target)setTimeout(()=>$('#b')?.focus())}if(['m3','rate','pi','a','b','date','other','gc'].includes(id))F[id]=value;
 if(d.r&&+value>0&&duocQuanTri()){W().r[d.r]=+value;W().ru=Date.now();keep()}
@@ -481,6 +987,25 @@ if(id=='imp'&&e.target.files[0]){try{msg=merge(JSON.parse(await e.target.files[0
 document.addEventListener('click',async e=>{const el=e.target.closest('button');if(!el||el.disabled)return;const d=el.dataset,was=ask;if(d.vai||['fnoi','fvao','fdb','fra','fbo'].includes(el.id)){el.disabled=true;return fbBam(el.id,d)}if(d.shop&&!xuongOk().includes(+d.shop))return;msg='';pmsg='';ask='';if(d.shop||d.tab||el.id=='back')pre=null;if(el.id!='pwok'&&!d.adm)adm='';
 if(d.shop){if(d.shop!=S.x){S.x=+d.shop;ui.ph=0;ui.ht=0;F={...F,who:[],whoSrc:{},id:undefined,rate:'',jack:false}}}
 else if(d.tab){tab=+d.tab;scrollTo(0,0)}
+else if(d.apflt){ui.apFlt=d.apflt}
+else if(d.apshop){ui.apShop=d.apshop}
+else if(d.apexp){ui.apExp=ui.apExp||{};ui.apExp[d.apexp]=!ui.apExp[d.apexp]}
+else if(d.pday){F.date=d.pday;ui.ph=d.pday;ui.date=0}
+else if(d.sun){const[xx,dd,md]=d.sun.split('|');S.sun=S.sun||{};S.sun[xx+'|'+dd]=md;msg='Đã đổi chế độ Chủ nhật '+dmy(dd)+': '+sunModeLabel(+xx,dd)}
+else if(d.pt){const[f,xx,dd]=d.pt.split('|'),p=getProp(+xx,dd);p[f]=!p[f]}
+else if(d.ppm){const[m,xx,dd]=d.ppm.split('|'),p=getProp(+xx,dd);p.payMethod=m;p.pmByItem={water:m,meal:m,jack:m}}
+else if(d.ppmi){const[k,m,xx,dd]=d.ppmi.split('|'),p=getProp(+xx,dd);p.pmByItem=p.pmByItem||{};p.pmByItem[k]=m}
+else if(d.hrpmi){const[k,m,xx,dd]=d.hrpmi.split('|'),p=getProp(+xx,dd);if(!canApproveHR())return;p.hrPmByItem=p.hrPmByItem||{};p.hrPmByItem[k]=m;p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:`Xác nhận ${k=='water'?'Nước':k=='meal'?'Cơm đêm':'Xe nâng tay'}: ${payMethodLabel(m)}`}];msg='Đã xác nhận hình thức chi: '+pmSummary(p)}
+else if(d.hrpm){const[m,xx,dd]=d.hrpm.split('|'),p=getProp(+xx,dd);if(!canApproveHR())return;p.hrPayMethod=m;p.hrPmByItem={water:m,meal:m,jack:m};p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Xác nhận hình thức chi: '+payMethodLabel(m)}];msg='Đã cập nhật hình thức chi: '+payMethodLabel(m)}
+else if(d.psub){const[xx,dd,how]=d.psub.split('|'),p=getProp(+xx,dd);const miss=[p.wantWater&&!pmOf(p,'water')?'Nước uống':'',p.wantMeal&&!pmOf(p,'meal')?'Cơm đêm':'',p.wantJack&&!pmOf(p,'jack')?'Xe nâng tay':''].filter(Boolean);if(miss.length){msg='Chưa gửi được: bắt buộc chọn Hiện vật hoặc Chi tiền cho '+miss.join(', ')+' (không để mặc định).';draw();return}if(how==='paper'){p.paperSigned=true;p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Đã ký bản giấy — gửi Nhân sự kiểm soát'}];msg='Đã chuyển phiếu đã ký giấy sang hộp Chờ Nhân sự chốt.'}else{p.status='wait_tt';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Gửi duyệt online → Tổ trưởng Đóng Gói'}];msg='Đã gửi bộ phiếu lên Tổ trưởng Tổ Đóng Gói duyệt.'}}
+else if(d.pspec){const[lv,xx,dd]=d.pspec.split('|'),p=getProp(+xx,dd);const ly=(prompt('Trường hợp đặc biệt cần BGĐ duyệt kèm theo!\nNhập lý do đề nghị ngoại lệ (bắt buộc):')||'').trim();if(!ly){msg='Cần nhập lý do ngoại lệ.';draw();return}p.special=true;p.specialReason=ly;p.bgdApproved=false;if(lv==='tt'){p.status='wait_ql';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'TT Đóng Gói đề nghị duyệt ngoại lệ (cần BGĐ)',note:ly}];msg='Đã chuyển lên QLSX kèm yêu cầu BGĐ duyệt ngoại lệ.'}else{p.status='wait_bgd';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX duyệt ngoại lệ → Chờ BGĐ duyệt kèm theo',note:ly}];msg='Đã chuyển sang 2b. Chờ BGĐ duyệt ngoại lệ trước khi Nhân sự chốt lương.'}}
+else if(d.pbgd){const[xx,dd]=d.pbgd.split('|'),p=getProp(+xx,dd);const who=(prompt('Ghi nhận Ban Giám Đốc đã duyệt ngoại lệ (VD: Ông Nguyễn Hữu Hiếu đã ký giấy / duyệt Zalo):')||'').trim();if(!who){msg='Cần ghi rõ người/hình thức BGĐ đã duyệt.';draw();return}p.bgdApproved=true;p.bgdBy=who;p.bgdAt=Date.now();if(p.status==='wait_bgd'||p.status==='wait_ql')p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Ghi nhận BGĐ đã duyệt ngoại lệ: '+who}];msg='Đã ghi nhận BGĐ duyệt ngoại lệ → chuyển sang 3. Chờ Nhân sự chốt lương.'}
+else if(d.pap){const[lv,xx,dd]=d.pap.split('|'),p=getProp(+xx,dd),V=propViolations(+xx,dd,p);if(lv==='tt'&&canApproveTT()&&!V.length){p.status='wait_ql';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'TT Đóng Gói đã duyệt → chuyển QLSX'}];msg='Đã duyệt cấp 1, chuyển lên QLSX.'}else if(lv==='ql'&&canApproveQL()&&!V.length){if(p.special&&!p.bgdApproved){p.status='wait_bgd';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX đã duyệt → Chờ BGĐ duyệt ngoại lệ'}];msg='Phiếu đặc biệt cần BGĐ duyệt kèm theo trước khi Nhân sự chốt.'}else{p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX đã duyệt → chuyển Nhân sự'}];msg='Đã duyệt cấp 2, chuyển sang Chờ Nhân sự chốt.'}}else if(lv==='hr'&&canApproveHR()){if((V.length||p.special)&&!p.bgdApproved){msg='Trường hợp đặc biệt/bất thường BẮT BUỘC có BGĐ duyệt kèm theo trước khi Nhân sự chốt lương!';draw();return}if(!p.hrPayMethod)p.hrPayMethod=p.payMethod||'cash';p.status='approved';let tCnt=0;S.trips.forEach(t=>{if(t&&!t.nhap&&+t.x===+xx&&t.date===dd&&t.ap!=='approved'){t.ap='approved';t.apBy=actorNow();t.apAt=Date.now();tCnt++}});p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:p.special?'Nhân sự đã kiểm tra & CHỐT (có BGĐ duyệt ngoại lệ)':'Nhân sự đã kiểm tra & CHỐT vào bảng lương'}];msg=`Đã CHỐT cả bộ (${tCnt?tCnt+' chuyến + ':''}phiếu cơm/nước) đưa vào Bảng lương (${pmSummary(p)}).`}}
+else if(d.prej){const[lv,xx,dd]=d.prej.split('|'),p=getProp(+xx,dd);const ly=(prompt('Nhập lý do không duyệt / trả về (bắt buộc):')||'').trim();if(!ly){msg='Cần nhập lý do không duyệt.';draw();return}p.status='rejected';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:lv==='hr'?'Nhân sự KHÔNG chốt — trả về đối chiếu lại':lv==='ql'?'QLSX trả về':'TT Đóng Gói trả về',note:ly}];msg=lv==='hr'?'Đã chuyển sang Cần đối chiếu lại (chưa đưa vào bảng lương).':'Đã trả về kèm lý do.'}
+else if(d.pprint){const[xx,dd]=d.pprint.split('|');printProposal(+xx,dd);return}
+else if(d.tap&&canApproveHR()){const[act,id]=d.tap.split('|'),t=get(id);if(t){t.ap=act==='ok'?'approved':'rejected';t.apBy=actorNow();t.apAt=Date.now();if(act==='no'){const ly=(prompt('Lý do từ chối chuyến (tuỳ chọn):')||'').trim();t.apNote=ly}msg=act==='ok'?'Đã chấp nhận chuyến vào Bảng tổng.':'Đã từ chối chuyến.'}}
+else if(d.hrAlltrips&&canApproveHR()){let cnt=0;S.trips.forEach(t=>{if(t&&!t.nhap&&xuongOk().includes(+t.x)&&t.ap!=='approved'&&t.ap!=='rejected'){t.ap='approved';t.apBy=actorNow();t.apAt=Date.now();cnt++}});msg='Đã chấp nhận '+cnt+' chuyến vào Bảng tổng chính thức.'}
+
 else if(d.day)F.date=shift(today(),-d.day),ui.date=ui.ph=0;
 else if(d.ui)ui[d.ui]=1;
 else if(d.zmode){ui.zMode=d.zmode}
@@ -535,7 +1060,7 @@ else if(gaps(F).some(k=>k[1]>span(F)[1]))msg='Giờ nghỉ phải nằm trong gi
 else if(locked(S.x,workDate()))msg=`Ngày ${dmy(workDate())} đã ký nên đang khoá. Quản trị mở khoá ở tab Kiểm tra ngày rồi mới thêm hoặc sửa được.`;
 else if(workDate()<DAU)msg=`App chỉ tính chuyến từ ngày ${dmy(DAU)}. Chuyến này thuộc ngày công ${dmy(workDate())} nên không lưu.`;
 else if(workDate()<S.cut)msg='Tháng này đã xoá khỏi app sau khi lưu Excel, không thêm chuyến được nữa.';
-else{const old=F.id&&S.trips.find(t=>t.id==F.id),t={...F,id:F.id||uid(),c:old?.c??Date.now(),at:old?.at||old?.c||Date.now(),by:old?.by||actorNow(),nhap:'',u:Date.now(),x:S.x,r:old?old.r:{...gia(S.x)},m3:+F.m3,rate:byM3(F)?+F.rate||'':'',jack:!byM3(F)&&F.jack,date:workDate(),
+else{const old=F.id&&S.trips.find(t=>t.id==F.id),t={...F,id:F.id||uid(),c:old?.c??Date.now(),at:old?.at||old?.c||Date.now(),by:old?.by||actorNow(),nhap:'',ap:old?.ap||'wait_hr',u:Date.now(),x:S.x,r:old?old.r:{...gia(S.x)},m3:+F.m3,rate:byM3(F)?+F.rate||'':'',jack:!byM3(F)&&F.jack,date:workDate(),
 breaks:F.breaks.filter(k=>k.x&&k.y),rest:gaps(F).reduce((s,k)=>s+k[1]-k[0],0),who:F.who.map(n=>{const o={n},hx=(F.whoSrc&&F.whoSrc[n])||(W().p.some(p=>p.n==n)?0:otherX(S.x));if(hx&&hx!=S.x)o.src=hx;return o})};const sai=saiQD(t,pick(S.x,t.date)),doi=old&&!old.nhap?khacNhau(old,t):[],dc=(F.dc||'').trim();delete t.duyet;delete t.dc;if(!sai.length&&!old)delete t.ly;
 if(!old&&sai.length&&!(F.ly||'').trim()){msg='Chưa lưu: chuyến khác quy định. Bấm Sửa theo quy định, hoặc ghi lý do rồi lưu.';draw();$('#ly')?.focus();return}
 if(doi.length&&!dc){msg='Chưa lưu: ghi lý do điều chỉnh ở đầu trang.';draw();$('#dc')?.focus();return}
@@ -612,8 +1137,15 @@ const coPI=t=>t.pi?(byM3(t)&&t.type!='Xe lên'||/^PI/i.test(t.pi)?' ':' PI ')+t.
 const demNgay=T=>{const c40=T.filter(t=>t.type=='Cont 40/45').length,c20=T.filter(t=>t.type=='Cont 20').length,xc=T.filter(t=>t.type=='Xuống cont').length,xe=T.filter(t=>!isCont(t)).length;return'Lên '+[c40&&c40+' cont 40',c20&&c20+' cont 20',xc&&xc+' cont xuống',xe&&xe+' xe'].filter(Boolean).join(', ')};
 const loaiKhoan=R=>['water','meal','jack'].filter(k=>R.some(z=>z.k==k)).map(k=>({water:'nước uống',meal:'cơm',jack:'xe nâng tay'})[k]).join(' + ');
 function comNuoc(wb,x,q0,M){const c=X[x],n0=M.N.filter(k=>coNuoc(M.sum[k])),n=n0.length,R=[],DN="'ĐỀ NGHỊ MUA VẬT TƯ'!";
-for(const[d,Y]of M.days)for(const k of['meal','jack','water']){const v=n0.map(w=>Y[w]?.[k]||0);if(!v.some(Boolean))continue;const T=M.T.filter(t=>t.date==d),dem=T.filter(t=>t.meal??night(t)),gc=T.filter(t=>t.gc).map(t=>t.gc);
-R.push({d,k,v,sai:T.some(t=>chuaDuyet(t,T).length),ghi:(k=='meal'?'Tiền cơm TC khuya: '+dem.map(t=>`${tenNho(t)}${coPI(t)}, ${gh(t.a)}-${gh(t.b)}`).join('; '):k=='jack'?'Xe nâng tay, cont đầu tiên trong ngày':demNgay(T)+(T.some(t=>isCont(t)&&t.br)?' (làm trong giờ nghỉ)':''))+(k=='water'&&gc.length?'. '+gc.join('; '):'')})}
+for(const[d,Y]of M.days)for(const k of['meal','jack','water']){
+  const pDay=S.prop?.[PROP_KEY(x,d)],isKind=pDay&&pmOf(pDay,k)==='kind'&&pDay.status==='approved';
+  const rawV=n0.map(w=>Y[w]?.[k]||0);if(!rawV.some(Boolean))continue;
+  const v=isKind?rawV.map(()=>0):rawV;
+  const kindCount=isKind?rawV.filter(Boolean).length:0;
+  const T=M.T.filter(t=>t.date==d),dem=T.filter(t=>t.meal??night(t)),gc=T.filter(t=>t.gc).map(t=>t.gc);
+  const gBase=(k=='meal'?'Tiền cơm TC khuya: '+dem.map(t=>`${tenNho(t)}${coPI(t)}, ${gh(t.a)}-${gh(t.b)}`).join('; '):k=='jack'?'Xe nâng tay, cont đầu tiên trong ngày':demNgay(T)+(T.some(t=>isCont(t)&&t.br)?' (TH1 giờ nghỉ)':' (TH2 liên tục ≤15p)'))+(k=='water'&&gc.length?'. '+gc.join('; '):'');
+  R.push({d,k,v,rawV,isKind,kindCount,sai:T.some(t=>chuaDuyet(t,T).length),ghi:gBase+(isKind?` — Đã nhận hiện vật (${kindCount} phần, 0đ chi)`:'')})
+}
 // Mỗi tháng một dòng, như mẫu
 const th=[...new Set(R.map(k=>k.d.slice(0,7)))],D=th.map((m,i)=>{const I=R.map((k,j)=>k.d.startsWith(m)?j:-1).filter(j=>j>=0),r=9+i;return{nd:`Hỗ trợ ${loaiKhoan(I.map(j=>R[j]))} cho A/E đóng cont ${c.ma} ${q0.ngay||th.length==1?q0.ten:`tháng ${m.slice(5)}/${m.slice(0,4)}`}`,ref:DN+'F'+r,tien:I.reduce((a,j)=>a+R[j].v.reduce((p,q)=>p+q,0),0),a:4+I[0],b:4+I.at(-1)}}),total=D.reduce((a,k)=>a+k.tien,0);
 dnTT(wb,D,NGUOI_DN,NGUOI_KY);
@@ -624,8 +1156,8 @@ for(let j=1;j<=7;j++)put(s,L(j)+e2,j==2?'Tổng':null,{size:12,b:1,box:1,bg:BLUE
 s=wb.addWorksheet('CHI TIET');const g=L(n+4),e=4+R.length,o={size:11,box:1};s.mergeCells(1,2,1,n+4);put(s,'B1',`BẢNG CHI TIẾT THANH TOÁN TIỀN CƠM NƯỚC ${q0.tieude} - ${c.ma}`,{size:18,b:1,wrap:false});s.getRow(1).height=36;
 ['STT','TÊN','NGÀY',...n0,'Ghi chú'].forEach((t,i)=>put(s,L(i+1)+3,t,{b:1,box:1,bg:i<3?BLUE:i<n+3?VANG:undefined}));s.getRow(3).height=52;
 R.forEach((k,i)=>{const r=4+i;put(s,'A'+r,i+1,o);put(s,'B'+r,i?null:'CHI TIẾT THANH TOÁN',{...o,b:1});put(s,'C'+r,dt(k.d),{...o,f:'dd/mm/yyyy',...(k.sai?{bg:HONG,c:DO,b:1}:{})});k.v.forEach((v,j)=>put(s,L(j+4)+r,v||null,{...o,f:NUM}));put(s,g+r,k.ghi+(k.sai?'\n⚠ Có chuyến khác quy định, xem sheet CẢNH BÁO':''),{...o,h:'left',...(k.sai?{c:DO}:{})});s.getRow(r).height=Math.max(24,(Math.ceil(k.ghi.length/40)+(k.sai?2:0))*15+4)});if(R.length>1)s.mergeCells(`B4:B${e-1}`);
-s.mergeCells(`A${e}:B${e}`);put(s,'A'+e,'TỔNG',{...o,b:1,bg:BLUE});put(s,'C'+e,fx(`SUM(D${e}:${kE}${e})`,total),{...o,b:1,bg:BLUE,f:NUM});n0.forEach((w,j)=>put(s,L(j+4)+e,fx(`SUM(${L(j+4)}4:${L(j+4)}${e-1})`,coNuoc(M.sum[w])),{...o,b:1,bg:BLUE,f:NUM}));put(s,g+e,null,{...o,bg:BLUE});s.getRow(e).height=30;
-const k2=L(Math.max(5,3+Math.ceil(n/2)));put(s,g+(e+1),homnay(),{i:1});sign(s,e+2,[['C','Người đề nghị'],[k2,'Quản lý SX'],[g,'Giám đốc']],NGUOI_KY);[6,14,13].forEach((w,i)=>s.getColumn(i+1).width=w);n0.forEach((_,j)=>s.getColumn(j+4).width=11.5);s.getColumn(n+4).width=42;s.views=[{state:'frozen',xSplit:3,ySplit:3}];page(s,1)}
+s.mergeCells(`A${e}:B${e}`);put(s,'A'+e,'TỔNG TIỀN CHI',{...o,b:1,bg:BLUE});put(s,'C'+e,fx(`SUM(D${e}:${kE}${e})`,total),{...o,b:1,bg:BLUE,f:NUM});n0.forEach((w,j)=>put(s,L(j+4)+e,fx(`SUM(${L(j+4)}4:${L(j+4)}${e-1})`,coNuoc(M.sum[w])),{...o,b:1,bg:BLUE,f:NUM}));put(s,g+e,'Chỉ cộng khoản Chi tiền kỳ lương',{...o,bg:BLUE,h:'left'});s.getRow(e).height=30;const totKind=R.reduce((a,k)=>a+(k.kindCount||0),0);s.mergeCells(`A${e+1}:C${e+1}`);put(s,'A'+(e+1),'TỔNG HIỆN VẬT (ĐÃ NHẬN)',{...o,b:1,bg:XANH});n0.forEach((w,j)=>put(s,L(j+4)+(e+1),M.sum[w]?.kindQty||null,{...o,b:1,bg:XANH,f:NUM}));put(s,g+(e+1),totKind?`Tổng cộng ${totKind} phần đã nhận hiện vật (không cộng tiền chi)`:'Không có khoản hiện vật',{...o,b:1,bg:XANH,h:'left'});s.getRow(e+1).height=26;
+const k2=L(Math.max(5,3+Math.ceil(n/2)));put(s,g+(e+2),homnay(),{i:1});sign(s,e+3,[['C','Người đề nghị'],[k2,'Quản lý SX'],[g,'Giám đốc']],NGUOI_KY);[6,14,13].forEach((w,i)=>s.getColumn(i+1).width=w);n0.forEach((_,j)=>s.getColumn(j+4).width=11.5);s.getColumn(n+4).width=42;s.views=[{state:'frozen',xSplit:3,ySplit:3}];page(s,1)}
 
 // Phiếu danh sách lên cont của một chuyến, không có tiền
 const ngayKy=d=>{const[y,m,n]=d.split('-');return`Đồng Tháp, ngày ${n} tháng ${m} năm ${y}`};
@@ -634,8 +1166,8 @@ put(s,'A1','CÔNG TY CỔ PHẦN ARTEX ĐỒNG THÁP',{size:12,b:1,h:'left',wrap
 s.mergeCells('A5:D5');put(s,'A5',`Thời gian đóng cont: ${gh(t.a)} → ${gh(t.b)}${ng.map(k=>`, nghỉ ${gh(k.x)} → ${gh(k.y)}${k.why?` (${k.why})`:''}`).join('')}`,{size:12,b:1,h:'left'});
 ['STT','HỌ VÀ TÊN','KÝ NHẬN','NỘI DUNG'].forEach((v,i)=>put(s,L(i+1)+6,v,{...o,b:1}));
 for(let i=0;i<n;i++){const r=7+i,w=t.who[i];put(s,'A'+r,w?i+1:null,{...o,b:1});put(s,'B'+r,w?(w.n+(w.src&&w.src!=t.x?` (HT X${w.src})`:'')):null,{...o,b:1,h:'left'});put(s,'C'+r,null,o);put(s,'D'+r,null,o);s.getRow(r).height=26}
-s.mergeCells(`D7:D${e}`);const z=put(s,'D7',[`Hình thức: ${label(t)}${night(t)?' (ca đêm)':''}`,`PI: ${t.pi.replace(/^PI[\s:]*/i,'')}`,...(byM3(t)?[`Số khối: ${String(t.m3).replace('.',',')} khối`]:[]),...(t.gc?[`Ghi chú: ${t.gc}`]:[])].join('\n\n'),{...o,h:'left'});z.alignment={...z.alignment,vertical:'top'};
-s.mergeCells(`C${e+1}:D${e+1}`);put(s,'C'+(e+1),ngayKy(t.date),{size:12,i:1,h:'right'});[['B','Người đề nghị'],['C','Đội trưởng lên cont'],['D','Quản lý sản xuất']].forEach(([a,v])=>put(s,a+(e+3),v,{size:12,b:1,wrap:false}));s.getRow(4).height=30;s.getRow(5).height=ng.length>1?36:22;s.getRow(6).height=22;[6,32,22,34].forEach((w,i)=>s.getColumn(i+1).width=w);page(s,0)}
+s.mergeCells(`D7:D${e}`);const z=put(s,'D7',[`Hình thức: ${label(t)}${night(t)?' (ca đêm)':''}`,`PI: ${t.pi.replace(/^PI[\s:-]*/i,'')}`,...(byM3(t)?[`Số khối: ${String(t.m3).replace('.',',')} khối`]:[]),...(t.gc?[`Ghi chú: ${t.gc}`]:[])].join('\n\n'),{...o,h:'left'});z.alignment={...z.alignment,vertical:'top'};
+s.mergeCells(`C${e+1}:D${e+1}`);put(s,'C'+(e+1),ngayKy(t.date),{size:12,i:1,h:'right'});[['B','Người đề nghị'],['C','Tổ trưởng tổ đóng gói'],['D','Quản lý sản xuất']].forEach(([a,v])=>put(s,a+(e+3),v,{size:12,b:1,wrap:false}));put(s,'C'+(e+8),SIGNERS[t.x]?.tt||'',{size:12,b:1,wrap:false});put(s,'D'+(e+8),SIGNERS[t.x]?.ql||'Trần Hoàng Em',{size:12,b:1,wrap:false});s.getRow(4).height=30;s.getRow(5).height=ng.length>1?36:22;s.getRow(6).height=22;[6,32,22,34].forEach((w,i)=>s.getColumn(i+1).width=w);page(s,0)}
 // Đề nghị cơm nước của một ngày theo mẫu BM/CPKHD
 function deNghiNgay(wb,x,d,M){const K=khoan(M),T=M.T,c=X[x],s=wb.addWorksheet('ĐỀ NGHỊ CƠM NƯỚC'),TC=T.filter(isCont),TD=T.filter(t=>t.meal??night(t)),o={size:12,box:1},ngay='Ngày '+dmy(d)+': ',total=K.reduce((a,k)=>a+k.gia*k.who.length,0),het=new Set(K.flatMap(k=>k.who));
 s.mergeCells('A1:B2');put(s,'A1','BM/CPKHD',{size:14,b:1,box:1,h:'left'});logo(s,5,0,90);s.mergeCells('A4:G4');put(s,'A4','ĐỀ NGHỊ MUA VẬT TƯ/ DỊCH VỤ',{size:16,b:1});put(s,'A5','Kính gửi: Ban Giám đốc Công ty',{size:12,b:1,i:1,h:'left',wrap:false});
@@ -759,7 +1291,7 @@ function applyCHInit(m){
   const lbl = document.getElementById('ch-role-lbl');
   const backBtn = document.getElementById('ch-back-btn');
   if (backBtn) {
-    backBtn.textContent = (CH_MODE.lockedShop && !CH_MODE.isAdmin && !CH_MODE.isView) ? '🚪 Đăng xuất' : '← Về Chấm công';
+    backBtn.textContent = (CH_MODE.lockedShop && !CH_MODE.isTTDG && !CH_MODE.isAdmin && !CH_MODE.isView) ? '🚪 Đăng xuất' : '← Về Chấm công';
   }
   if (lbl) {
     const roleTxt = CH_MODE.isAdmin ? 'Quản trị / Kiểm tra & chốt (Toàn quyền)' : CH_MODE.isView ? 'Kiểm tra & chốt (Đóng Cont)' : (CH_MODE.lockedShop === 3 ? 'Nhập Đóng Cont – Xưởng 3' : 'Nhập Đóng Cont – Xưởng 1');
@@ -786,7 +1318,6 @@ document.addEventListener('click', e => {
   }
 }, true);
 setTimeout(broadcastDC, 200);
-/* Disable cloud sync polling in offline test mode */
 
 
 /* ==========================================================================
@@ -812,8 +1343,12 @@ function rtdbSnapPrev() {
   Object.entries(S.ky || {}).forEach(([k, v]) => { ky[k] = JSON.stringify(v); });
   const lk = {};
   Object.entries(S.lk || {}).forEach(([k, v]) => { lk[k] = JSON.stringify(v); });
+  const sun = {};
+  Object.entries(S.sun || {}).forEach(([k, v]) => { sun[k] = JSON.stringify(v); });
+  const prop = {};
+  Object.entries(S.prop || {}).forEach(([k, v]) => { prop[k] = JSON.stringify(v); });
   const gone = { ...(S.gone || {}) };
-  RTDB_PREV = { trips, w, ky, lk, gone, cut: S.cut || '' };
+  RTDB_PREV = { trips, w, ky, lk, gone, sun, prop, cut: S.cut || '' };
 }
 
 function rtdbPush() {
@@ -845,6 +1380,8 @@ function rtdbPush() {
     if (RTDB_PREV.gone[id] !== u) up['gone/' + id] = u;
   });
   if ((S.cut || '') !== (RTDB_PREV.cut || '')) up['cut'] = S.cut || '';
+  Object.entries(S.sun || {}).forEach(([k, v]) => { const s = JSON.stringify(v); if ((RTDB_PREV.sun || {})[k] !== s) up['sun/' + k] = v; });
+  Object.entries(S.prop || {}).forEach(([k, v]) => { const s = JSON.stringify(v); if ((RTDB_PREV.prop || {})[k] !== s) up['prop/' + k] = v; });
   rtdbSnapPrev();
   if (Object.keys(up).length) {
     RTDB_REF.update(up).catch(e => {
@@ -905,6 +1442,8 @@ function rtdbApply(val) {
     if (v && (v.u || 0) >= (S.lk[k]?.u || 0)) S.lk[k] = v;
   });
   if (val.cut && val.cut > (S.cut || '')) S.cut = val.cut;
+  if (val.sun && typeof val.sun === 'object') { S.sun = S.sun || {}; Object.entries(val.sun).forEach(([k, v]) => { S.sun[k] = v; }); }
+  if (val.prop && typeof val.prop === 'object') { S.prop = S.prop || {}; Object.entries(val.prop).forEach(([k, v]) => { S.prop[k] = v; }); }
 
   try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
   rtdbSnapPrev();
@@ -955,5 +1494,33 @@ function rtdbConnect() {
 }
 setTimeout(rtdbConnect, 80);
 
+
+(function(){
+  const bar=$('#ch-bridge');
+  if(bar){
+    const rl=$('#ch-role-lbl');if(rl)rl.textContent='Đóng Cont / Xe – Trực tuyến';
+    // Production: no sample data button
+  }else{
+    const nb=document.createElement('div');nb.className='ch-bridge-bar';nb.id='ch-bridge';
+    nb.innerHTML='<button type="button" class="ch-back" id="ch-back-btn">← Quay lại</button><span class="ch-role" id="ch-role-lbl">Đóng Cont / Xe</span>';
+    const main=$('main');if(main)main.prepend(nb);
+  }
+  const bk=$('#ch-back-btn');if(bk&&!bk.dataset.bound){bk.dataset.bound='1';bk.addEventListener('click',()=>{try{window.parent.postMessage({type:'dc-close'},'*')}catch(e){}});}
+  window.addEventListener('message',ev=>{
+    const m=ev.data;if(!m||m.type!=='ch-init')return;
+    CH_MODE.active=true;
+    CH_MODE.isAdmin=!!m.isAdmin;
+    CH_MODE.isView=!!m.isView;
+    CH_MODE.isTTDG=!!m.isTTDG;
+    CH_MODE.isQLSX=!!m.isQLSX;
+    CH_MODE.roleCode=m.roleCode||'';
+    CH_MODE.lockedShop=m.lockedShop||null;
+    CH_MODE.userLabel=m.userLabel||'';
+    if(m.unit==='x3'||m.unit===3)S.x=3;else if(m.unit==='x1'||m.unit===1)S.x=1;
+    if(typeof m.openTab==='number')tab=m.openTab;
+    const rl=$('#ch-role-lbl');if(rl)rl.textContent=CH_MODE.userLabel;
+    draw();
+  });
+})();
 draw();
 </script></body></html>
