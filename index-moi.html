@@ -2949,6 +2949,7 @@ function showGuideDialog() {
           <h4 style="margin: 0 0 6px 0; color: #c2410c; font-size: 14px;">📋 Phê duyệt phép online (Xưởng 1 &amp; Xưởng 3 — Giảm giấy tờ)</h4>
           <ul style="margin: 0; padding-left: 18px; color: #431407; font-size: 12.5px;">
             <li><b>Hàng ngày:</b> Tạo đơn ngay cạnh tên (nút <b>＋ Phép</b>) → <b>Tổ trưởng duyệt cấp 1</b> (PIN xác nhận 4 số) → <b>QLSX duyệt cấp 2</b> ngay trong ngày.</li>
+            <li><b>Riêng Bảo Vệ &amp; Tạp Vụ (X1) và Phụ trợ (X3):</b> Người chấm công trực tiếp duyệt phép có hiệu lực ngay (<b>không chờ QLSX duyệt</b>), chỉ cần xuất in bảng 10 ngày để ký lưu.</li>
             <li><b>Chỉ 1 tờ / tổ mỗi 10 ngày:</b> Ngày <b>10, 20 và cuối tháng</b> vào mục <b>Phép → Tổng hợp 10 ngày / In A4</b> để in cho NLĐ ký xác nhận từng dòng; Tổ trưởng, QLSX &amp; Nhân sự ký chốt cuối bảng.</li>
             <li><b>Cảnh báo — KHÔNG tự phạt KP:</b> Đơn tạo trong ngày/sau ngày nghỉ tự gắn <b>⚠ Đột xuất/tạo muộn</b> &amp; đếm số lần/tháng. Đơn quên duyệt quá 48h chỉ báo đỏ nhắc nhở, <b>chỉ chuyển KP khi chủ động bấm Không duyệt kèm lý do</b>.</li>
             <li><b>Đơn nghỉ đột xuất chưa ký được:</b> Duyệt online trước, khi NLĐ đi làm lại ký bù rồi tick <b>✓ Đã xác nhận</b>. Không ai ký thay.</li>
@@ -7659,6 +7660,9 @@ function phepPushFirebase(list) {
 setTimeout(attachPhepListener, 1800);
 setInterval(attachPhepListener, 4500);
 
+function phepIsSelfApprove(unit, teamId) {
+  return (unit === 'x1' && teamId === 'bv') || (unit === 'x3' && teamId === 'pt');
+}
 function phepNowISO() { return new Date().toISOString(); }
 function phepFmtDT(ts) {
   if (!ts) return '';
@@ -7719,8 +7723,8 @@ function phepFilteredForRole(list) {
 }
 function phepCountPending(mode) {
   const L = phepLoad();
-  if (mode === 'team') return L.filter(p => p.unit === UK && p.teamId === role && p.status === 'wait_tt').length;
-  if (isView()) return L.filter(p => p.unit === UK && p.status === 'wait_ql').length;
+  if (mode === 'team') return L.filter(p => p.unit === UK && p.teamId === role && (p.status === 'wait_tt' || (phepIsSelfApprove(p.unit, p.teamId) && p.status === 'wait_ql'))).length;
+  if (isView()) return L.filter(p => p.unit === UK && p.status === 'wait_ql' && !phepIsSelfApprove(p.unit, p.teamId)).length;
   return L.filter(p => p.status === 'wait_tt' || p.status === 'wait_ql').length;
 }
 function phepBadgeHTML(mode) {
@@ -7837,8 +7841,8 @@ function phepRender() {
   if (!tabsEl || !bodyEl) return;
   const listAll = phepLoad();
   const list = phepFilteredForRole(listAll);
-  const waitTT = list.filter(p => p.status === 'wait_tt').length;
-  const waitQL = list.filter(p => p.status === 'wait_ql').length;
+  const waitTT = list.filter(p => p.status === 'wait_tt' || (phepIsSelfApprove(p.unit, p.teamId) && p.status === 'wait_ql')).length;
+  const waitQL = list.filter(p => p.status === 'wait_ql' && !phepIsSelfApprove(p.unit, p.teamId)).length;
   const canCreate = (UK === 'x1' || UK === 'x3') && !isView();
   tabsEl.innerHTML = `
     <button type="button" data-ptab="queue" class="${PHEP_TAB==='queue'?'active':''}">🔔 Chờ duyệt &amp; Danh sách (${isView() ? waitQL : (!isAdmin() ? waitTT : (waitTT + waitQL))})</button>
@@ -7871,14 +7875,16 @@ function phepQueueHTML(list) {
     const over = phepIsOverdue(p), w24 = phepIsWarn24(p);
     const isLate = phepIsLateOrUrgent(p);
     const lateCnt = isLate ? phepLateCountInMonth(phepLoad(), p.empId, p.empName, (p.fromDate || '').slice(0, 7)) : 0;
-    const showTTBtn = p.status === 'wait_tt' && (isTL || isAdm);
-    const showQLBtn = p.status === 'wait_ql' && (isQL || isAdm);
+    const isSelf = phepIsSelfApprove(p.unit, p.teamId);
+    const showTTBtn = (p.status === 'wait_tt' || (isSelf && p.status === 'wait_ql')) && (isTL || isAdm);
+    const showQLBtn = !isSelf && p.status === 'wait_ql' && (isQL || isAdm);
     return `<div class="phep-card ${p.status} ${over ? 'overdue' : ''}">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
         <div><b>${esc(p.empName)}</b> <span style="font-size:12px;color:#475569;">(${p.unit.toUpperCase()} · ${esc(p.teamName)} · ${esc(p.empType || 'CT')})</span></div>
         <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+          ${isSelf ? `<span style="background:#f0fdf4;color:#166534;border:1px solid #86efac;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">Người chấm tự duyệt (không qua QLSX)</span>` : ''}
           ${isLate ? `<span style="background:#ffedd5;color:#9a3412;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">⚠ Đột xuất/tạo muộn${lateCnt>=2?' (lần '+lateCnt+'/tháng)':''}</span>` : ''}
-          ${over ? `<span style="background:#991b1b;color:#fff;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;">QUÁ 48H (nhắc duyệt)</span>` : (w24 ? `<span style="background:#fef08a;color:#854d0e;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">Chờ >24h</span>` : '')}
+          ${over && !(isSelf && isQL) ? `<span style="background:#991b1b;color:#fff;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;">QUÁ 48H (nhắc duyệt)</span>` : (w24 && !(isSelf && isQL) ? `<span style="background:#fef08a;color:#854d0e;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">Chờ >24h</span>` : '')}
           ${phepStatusPill(p.status)}
         </div>
       </div>
@@ -7887,12 +7893,11 @@ function phepQueueHTML(list) {
       </div>
       <div style="margin-top:3px;font-size:11.5px;color:#64748b;">
         Lập: ${esc(p.createdBy)} (${phepFmtDT(p.createdAt)})
-        ${p.ttAt ? ` · TT duyệt: <b>${esc(p.ttBy)}</b> (${phepFmtDT(p.ttAt)})` : ''}
-        ${p.qlAt ? ` · QLSX duyệt: <b>${esc(p.qlBy)}</b> (${phepFmtDT(p.qlAt)})` : ''}
+        ${p.selfApproved ? ` · Duyệt trực tiếp: <b>${esc(p.ttBy || ('Người chấm công ' + p.teamName))}</b> (${phepFmtDT(p.ttAt || p.createdAt)}) · <i style="color:#166534;">Hiệu lực ngay, không qua QLSX</i>` : `${p.ttAt ? ` · TT duyệt: <b>${esc(p.ttBy)}</b> (${phepFmtDT(p.ttAt)})` : ''}${p.qlAt ? ` · QLSX duyệt: <b>${esc(p.qlBy)}</b> (${phepFmtDT(p.qlAt)})` : ''}`}
         ${p.rejectNote ? `<br><span style="color:#b91c1c;font-weight:700;">✕ Lý do không duyệt (${esc(p.rejectBy || '')}): ${esc(p.rejectNote)} → Đã tự chuyển KP</span>` : ''}
       </div>
       <div class="phep-actions">
-        ${showTTBtn ? `<button type="button" class="phep-btn-ok" data-papp="tt|${p.id}">✓ Tổ trưởng duyệt</button><button type="button" class="phep-btn-no" data-prej="tt|${p.id}">✕ Không duyệt</button>` : ''}
+        ${showTTBtn ? (isSelf ? `<button type="button" class="phep-btn-ok" data-papp="self|${p.id}">✓ Người chấm duyệt (→ P)</button><button type="button" class="phep-btn-no" data-prej="self|${p.id}">✕ Không duyệt (→ KP)</button>` : `<button type="button" class="phep-btn-ok" data-papp="tt|${p.id}">✓ Tổ trưởng duyệt</button><button type="button" class="phep-btn-no" data-prej="tt|${p.id}">✕ Không duyệt</button>`) : ''}
         ${showQLBtn ? `<button type="button" class="phep-btn-ok" data-papp="ql|${p.id}">✓ QLSX duyệt (→ P)</button><button type="button" class="phep-btn-no" data-prej="ql|${p.id}">✕ Không duyệt (→ KP)</button>` : ''}
       </div>
     </div>`;
@@ -7902,27 +7907,30 @@ function phepNewFormHTML() {
   const myTeamId = isAdmin() ? (S.teams[0]?.id || 'dg') : role;
   const tm = S.teams.find(t => t.id === myTeamId) || S.teams[0];
   const d = PHEP_DRAFT || (PHEP_DRAFT = { unit: UK, teamId: tm.id, empId: '', empName: '', empType: 'CT', fromDate: date, toDate: date, mode: 'full', fromT: '07:30', toT: '11:30', reasonCat: 'Việc riêng', reasonNote: '', byLeader: false });
+  const tmForm = S.teams.find(t => t.id === d.teamId) || tm;
+  const isSelfForm = phepIsSelfApprove(UK, tmForm.id);
   const workers = [];
-  (tm.groups || []).forEach(g => {
+  (tmForm.groups || []).forEach(g => {
     if (g.t === 'K') return;
     (g.w || []).forEach(w => { if (!w.quit) workers.push({ id: w.id, name: w.name, type: g.t || 'CT' }); });
   });
   if (!d.empId && workers.length) { d.empId = workers[0].id; d.empName = workers[0].name; d.empType = workers[0].type; }
   const reasons = ['Bệnh', 'Việc riêng', 'Gia đình / Hiếu - Hỷ', 'Thai sản / Con ốm', 'Khác'];
-  return `<div class="phep-card" style="border-left-color:#ea580c;">
-    <div style="font-weight:800;margin-bottom:10px;font-size:14.5px;">📝 Lập đơn xin nghỉ phép (${U.name} — ${esc(tm.name)})</div>
+  return `<div class="phep-card" style="border-left-color:${isSelfForm ? '#16a34a' : '#ea580c'};">
+    <div style="font-weight:800;margin-bottom:10px;font-size:14.5px;">📝 Lập đơn xin nghỉ phép (${U.name} — ${esc(tmForm.name)})</div>
+    ${isSelfForm ? `<div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;">✓ <b>Bộ phận tự duyệt phép:</b> Đơn do <b>người chấm công ${esc(tmForm.name)}</b> duyệt trực tiếp và <b>có hiệu lực ngay (P)</b> — <b>không cần chờ QLSX duyệt</b>. Cuối kỳ chỉ cần xuất in bảng tổng hợp 10 ngày để ký lưu.</div>` : ''}
     <div class="phep-grid">
       <div class="phep-fld">
         <label>Họ và tên công nhân</label>
         <select id="pf-emp">${workers.map(w => `<option value="${esc(w.id)}" data-ptype="${esc(w.type)}" data-pname="${esc(w.name)}" ${w.id === d.empId ? 'selected' : ''}>${esc(w.name)} (${w.type})</option>`).join('')}</select>
       </div>
-      <div class="phep-fld">
+      ${isSelfForm ? `<div class="phep-fld"><label>Cấp duyệt phép</label><div style="padding:8px 10px;border-radius:8px;background:#dcfce7;color:#166534;font-size:12.5px;font-weight:700;">Người chấm công duyệt trực tiếp (→ P ngay)</div></div>` : `<div class="phep-fld">
         <label>Người đang lập đơn</label>
         <div class="phep-chips">
           <button type="button" data-pby="0" class="${!d.byLeader?'on':''}">Trợ lý điểm danh</button>
           <button type="button" data-pby="1" class="${d.byLeader?'on':''}">Chính Tổ trưởng (chuyển thẳng QLSX)</button>
         </div>
-      </div>
+      </div>`}
       <div class="phep-fld">
         <label>Từ ngày</label>
         <input type="date" id="pf-from" value="${esc(d.fromDate)}">
@@ -7952,7 +7960,7 @@ function phepNewFormHTML() {
       <input type="text" id="pf-rnote" style="margin-top:6px;" placeholder="Ghi chú chi tiết lý do (nếu có)..." value="${esc(d.reasonNote)}">
     </div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="phep-btn-ok" id="pf-submit">✓ Gửi đơn phép (tạm ghi P chờ duyệt vào chấm công)</button>
+      <button type="button" class="phep-btn-ok" id="pf-submit">${isSelfForm ? '✓ Lưu &amp; Duyệt phép ngay (có hiệu lực — P)' : '✓ Gửi đơn phép (tạm ghi P chờ duyệt vào chấm công)'}</button>
     </div>
   </div>`;
 }
@@ -8005,7 +8013,8 @@ function phepGuideHTML() {
         <li><b>Tạo đơn ngay trên app:</b> Bấm nút <b>＋ Phép</b> ngay cạnh tên công nhân (hoặc tab <b>＋ Tạo đơn phép</b>). Chọn <i>Từ ngày → Đến ngày</i>, <i>Cả ngày / Sáng / Chiều / Theo giờ</i>, lý do nghỉ và hình thức <b>Báo trước</b> hay <b>Đột xuất / Ốm</b>.</li>
         <li><b>Duyệt online ngay trong ngày (không đợi 10 ngày):</b><br>
           • Trợ lý lập đơn → <b>Tổ trưởng duyệt cấp 1</b> *(gõ PIN xác nhận 4 số, nhớ tạm 15 phút)* → <b>Quản lý sản xuất duyệt cấp 2</b>.<br>
-          • Chính Tổ trưởng lập đơn → tự chuyển thẳng lên <b>Quản lý sản xuất duyệt</b>.</li>
+          • Chính Tổ trưởng lập đơn → tự chuyển thẳng lên <b>Quản lý sản xuất duyệt</b>.<br>
+          • <b>Riêng Bảo Vệ &amp; Tạp Vụ (X1) và Phụ trợ (X3):</b> Người chấm công trực tiếp duyệt phép và <b>có hiệu lực ngay (P)</b>, không chờ QLSX duyệt — chỉ cần xuất in danh sách 10 ngày để ký lưu.</li>
         <li><b>Ngày 10, ngày 20 và cuối tháng:</b> Mở tab <b>Tổng hợp 10 ngày / In A4</b> → bấm <b>In A4</b> để in <b>duy nhất 1 tờ / tổ</b>. NLĐ ký xác nhận trực tiếp ở cột <b>NLĐ ký xác nhận</b>; <b>Tổ trưởng, QLSX &amp; Nhân sự</b> ký chốt ở cuối bảng.</li>
       </ol>
     </div>
@@ -8079,20 +8088,23 @@ function phepPrint10() {
   list.forEach(p => { const k = p.unit.toUpperCase() + ' – ' + p.teamName; (byTeam[k] || (byTeam[k] = [])).push(p); });
   const area = $('#phep-print-area');
   if (!area) return;
-  const pages = Object.entries(byTeam).map(([teamLbl, arr]) => `
+  const pages = Object.entries(byTeam).map(([teamLbl, arr]) => {
+    const isSelfTeam = arr.length > 0 && phepIsSelfApprove(arr[0].unit, arr[0].teamId);
+    return `
     <div style="page-break-after:always;">
       <h2 style="text-align:center;margin:0 0 4px;">BẢNG TỔNG HỢP ĐƠN PHÉP 10 NGÀY — ${esc(teamLbl)}</h2>
-      <p style="text-align:center;margin:0 0 10px;">${pr.lbl}<br><i style="font-size:11.5px;">(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại trước khi nộp chốt kỳ. Tổ trưởng &amp; QLSX ký duyệt chung ở cuối bảng.)</i></p>
+      <p style="text-align:center;margin:0 0 10px;">${pr.lbl}<br><i style="font-size:11.5px;">${isSelfTeam ? '(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại. Bộ phận do Người chấm công trực tiếp duyệt phép, không qua QLSX.)' : '(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại trước khi nộp chốt kỳ. Tổ trưởng &amp; QLSX ký duyệt chung ở cuối bảng.)'}</i></p>
       <table>
         <thead><tr><th>STT</th><th>Họ tên</th><th>CT/TV</th><th>Ngày nghỉ</th><th>Thời gian nghỉ</th><th>Loại</th><th>Lý do</th><th>Kết quả duyệt online</th><th style="min-width:84px;">NLĐ ký xác nhận</th></tr></thead>
         <tbody>${arr.map((p,i)=>`<tr style="height:${arr.length<=5?52:arr.length<=12?40:30}px;"><td>${i+1}</td><td class="l">${esc(p.empName)}</td><td>${esc(p.empType||'CT')}</td><td>${phepDMY(p.fromDate)}${p.toDate!==p.fromDate?'→'+phepDMY(p.toDate):''}</td><td>${phepHoursOrDays(p).label}</td><td>${phepIsLateOrUrgent(p)?'Đột xuất/tạo muộn<br><i style="font-size:10px;">(ký bổ sung)</i>':'Báo trước'}</td><td class="l">${esc(p.reasonCat)}${p.reasonNote?' - '+esc(p.reasonNote):''}${p.rejectNote?' [Từ chối: '+esc(p.rejectNote)+']':''}</td><td>${p.status==='approved'?'Đã duyệt (P)':p.status==='rejected'?'Không duyệt (KP)':'Chờ duyệt (P tạm)'}</td><td>${p.workerSigned?'✓ Đã XN':''}</td></tr>`).join('')}</tbody>
       </table>
       <div class="sg">
-        <div><b>Tổ trưởng (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i>${/Đóng Gói/i.test(teamLbl)?`<div style="margin-top:46px;font-weight:700;">${/^X1/i.test(teamLbl)?'Trần Văn Hùng':'Lê Thị Bạch Lê'}</div>`:''}</div>
-        <div><b>Quản lý sản xuất</b><br><i>(ký, ghi rõ họ tên)</i><div style="margin-top:46px;font-weight:700;">Trần Hoàng Em</div></div>
-        <div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>
+        ${isSelfTeam
+          ? `<div><b>Người chấm công duyệt phép (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i></div><div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>`
+          : `<div><b>Tổ trưởng (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i>${/Đóng Gói/i.test(teamLbl)?`<div style="margin-top:46px;font-weight:700;">${/^X1/i.test(teamLbl)?'Trần Văn Hùng':'Lê Thị Bạch Lê'}</div>`:''}</div><div><b>Quản lý sản xuất</b><br><i>(ký, ghi rõ họ tên)</i><div style="margin-top:46px;font-weight:700;">Trần Hoàng Em</div></div><div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>`}
       </div>
-    </div>`).join('') || '<p>Không có đơn phép trong kỳ này.</p>';
+    </div>`;
+  }).join('') || '<p>Không có đơn phép trong kỳ này.</p>';
   area.innerHTML = pages;
   document.body.classList.add('printing-phep');
   window.print();
@@ -8132,6 +8144,8 @@ document.addEventListener('click', e => {
     const dup = list.some(p => p.unit === UK && p.empId === PHEP_DRAFT.empId && fd <= p.toDate && td >= p.fromDate && p.status !== 'rejected');
     if (dup && !confirm('Công nhân này đã có đơn phép trùng ngày! Vẫn muốn tạo thêm?')) return;
     const tm = S.teams.find(t => t.id === PHEP_DRAFT.teamId) || { name: '' };
+    const isSelfRec = phepIsSelfApprove(UK, PHEP_DRAFT.teamId);
+    const nowIso = phepNowISO();
     const rec = {
       id: 'ph_' + Date.now().toString(36),
       unit: UK,
@@ -8145,17 +8159,17 @@ document.addEventListener('click', e => {
       reasonCat: PHEP_DRAFT.reasonCat,
       reasonNote: ($('#pf-rnote')?.value || '').trim(),
       leaveType: PHEP_DRAFT.leaveType || 'plan',
-      status: PHEP_DRAFT.byLeader ? 'wait_ql' : 'wait_tt',
-      createdBy: PHEP_DRAFT.byLeader ? ('Tổ trưởng ' + tm.name) : ('Trợ lý ' + tm.name),
-      createdAt: phepNowISO(),
-      ...(PHEP_DRAFT.byLeader ? { ttBy: 'Tổ trưởng ' + tm.name, ttAt: phepNowISO() } : {})
+      status: isSelfRec ? 'approved' : (PHEP_DRAFT.byLeader ? 'wait_ql' : 'wait_tt'),
+      createdBy: isSelfRec ? ('Người chấm công ' + tm.name) : (PHEP_DRAFT.byLeader ? ('Tổ trưởng ' + tm.name) : ('Trợ lý ' + tm.name)),
+      createdAt: nowIso,
+      ...(isSelfRec ? { selfApproved: true, ttBy: 'Người chấm công ' + tm.name, ttAt: nowIso } : (PHEP_DRAFT.byLeader ? { ttBy: 'Tổ trưởng ' + tm.name, ttAt: nowIso } : {}))
     };
     list.push(rec);
     phepSave(list);
     phepApplyToAttendance(rec, 'P');
     PHEP_DRAFT = null;
     PHEP_TAB = 'queue';
-    showToast(rec.status === 'wait_ql' ? 'Đã gửi thẳng QLSX duyệt & tạm ghi P (chờ duyệt)' : 'Đã gửi Tổ trưởng duyệt & tạm ghi P (chờ duyệt)', 'success');
+    showToast(isSelfRec ? 'Đã lập & duyệt phép trực tiếp (hiệu lực ngay — P)! Cuối kỳ chỉ cần xuất in danh sách.' : (rec.status === 'wait_ql' ? 'Đã gửi thẳng QLSX duyệt & tạm ghi P (chờ duyệt)' : 'Đã gửi Tổ trưởng duyệt & tạm ghi P (chờ duyệt)'), 'success');
     phepRender(); render();
     return;
   }
@@ -8164,7 +8178,11 @@ document.addEventListener('click', e => {
     const [lv, id] = pa.dataset.papp.split('|');
     const L = phepLoad(), p = L.find(x => x.id === id);
     if (!p) return;
-    if (lv === 'tt') {
+    if (lv === 'self' || (phepIsSelfApprove(p.unit, p.teamId) && lv === 'tt')) {
+      p.status = 'approved'; p.selfApproved = true; p.ttBy = isAdmin() ? 'Nhân sự (thay người chấm)' : 'Người chấm công ' + p.teamName; p.ttAt = phepNowISO();
+      phepSave(L); phepApplyToAttendance(p, 'P');
+      showToast('Đã duyệt phép trực tiếp → Chốt chính thức P!', 'success');
+    } else if (lv === 'tt') {
       if (!isAdmin() && !phepCheckTTPin(p.unit)) return;
       p.status = 'wait_ql'; p.ttBy = isAdmin() ? 'Nhân sự (thay TT)' : 'Tổ trưởng ' + p.teamName; p.ttAt = phepNowISO();
       phepSave(L); showToast('Tổ trưởng đã duyệt → chuyển lên QLSX!', 'success');
@@ -8184,14 +8202,14 @@ document.addEventListener('click', e => {
     const ly = (prompt('Nhập lý do KHÔNG DUYỆT phép (bắt buộc):\nKhi không duyệt, chấm công sẽ tự động chuyển thành KP (Không phép).') || '').trim();
     if (!ly) { showToast('Cần nhập lý do không duyệt!', 'error'); return; }
     p.status = 'rejected'; p.rejectNote = ly;
-    p.rejectBy = lv === 'tt' ? ('Tổ trưởng ' + p.teamName) : (isAdmin() ? 'Nhân sự' : 'QLSX ' + p.unit.toUpperCase());
+    p.rejectBy = (lv === 'self' || (phepIsSelfApprove(p.unit, p.teamId) && lv === 'tt')) ? (isAdmin() ? 'Nhân sự' : 'Người chấm công ' + p.teamName) : (lv === 'tt' ? ('Tổ trưởng ' + p.teamName) : (isAdmin() ? 'Nhân sự' : 'QLSX ' + p.unit.toUpperCase()));
     p.rejectAt = phepNowISO();
     phepSave(L); phepApplyToAttendance(p, 'K');
     showToast('Đã từ chối phép & tự động chuyển sang KP (Không phép)!', 'success');
     phepRender(); render(); return;
   }
   if (e.target.id === 'phep-remind-period' || e.target.id === 'phep-copy-zalo') {
-    const L = phepFilteredForRole(phepLoad()).filter(p => p.status === 'wait_tt' || p.status === 'wait_ql');
+    const L = phepFilteredForRole(phepLoad()).filter(p => (p.status === 'wait_tt' || p.status === 'wait_ql') && !(phepIsSelfApprove(p.unit, p.teamId) && p.status === 'wait_ql'));
     const txt = L.length ? (`🔔 NHẮC DUYỆT PHÉP ONLINE (${L.length} đơn đang chờ — chưa tự chuyển KP)\n` + L.map((p,i)=>`${i+1}. ${p.empName} (${p.unit.toUpperCase()}·${p.teamName}) – ${phepDMY(p.fromDate)} (${phepHoursOrDays(p).label})${phepIsLateOrUrgent(p)?' [⚠ Đột xuất/tạo muộn]':''} – ${p.status==='wait_tt'?'Chờ Tổ trưởng':'Chờ QLSX'}`).join('\n')) : 'Không có đơn phép đang chờ duyệt.';
     navigator.clipboard?.writeText(txt).then(() => showToast('Đã copy tin nhắc duyệt Zalo!', 'success')).catch(() => prompt('Copy nội dung này:', txt));
     return;
