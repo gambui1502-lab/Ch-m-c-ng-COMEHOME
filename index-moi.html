@@ -2057,9 +2057,16 @@ html { -webkit-text-size-adjust: 100%; }
         <h4>🔑 Quản lý mã PIN truy cập</h4>
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <button data-do="apin">🔑 Đặt / đổi mã quản trị chính</button>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--bd);">
+            <div>
+              <div style="font-weight: 600;">Quản lý sản xuất (Duyệt Phép &amp; Cont)</div>
+              <div style="font-size: 11px; color: var(--mu);" id="qps"></div>
+            </div>
+            <button data-do="qpin">🔑 Đổi mã</button>
+          </div>
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 6px 0;">
             <div>
-              <div style="font-weight: 600;">Quản trị xem (Viewer)</div>
+              <div style="font-weight: 600;">Quản trị xem (CHỈ XEM toàn hệ thống)</div>
               <div style="font-size: 11px; color: var(--mu);" id="vps"></div>
             </div>
             <button data-do="vpin">🔑 Đổi mã</button>
@@ -2318,8 +2325,10 @@ const rd = x => Math.round(x * 100) / 100;
 
 let S, tab = U.tab, date = iso(new Date()), edit = false, safeMode = true, role = null, xFrom = '', xTo = '', pR = 'm', pF = '', pT = '', pTeam = 'all', pMet = 'P';
 const isAdmin = () => role === 'admin';
-const isView = () => role === 'view';
-const isMgr = () => role === 'admin' || role === 'view';
+const isQLSX = () => role === 'qlsx';
+const isPureView = () => role === 'view';
+const isView = () => role === 'view' || role === 'qlsx';
+const isMgr = () => role === 'admin' || role === 'view' || role === 'qlsx';
 const adminSelfTeam = tid => UK === 'vp' || (UK === 'x3' && tid === 'pt');
 const isVP = () => UK === 'vp';
 const UTERM = () => isVP() ? 'Bộ phận' : 'Tổ';
@@ -2457,6 +2466,7 @@ function applyGuard(r, set) {
 const countW = T => T.reduce((a, t) => a + t.groups.reduce((b, g) => b + g.w.length, 0), 0);
 
 const MASTER_ADMIN_KEY = 'dd_master_admin_session';
+const MASTER_QLSX_KEY = 'dd_master_qlsx_session';
 const MASTER_VIEW_KEY = 'dd_master_view_session';
 const MASTER_SAVED_ROLE_KEY = 'dd_master_saved_role';
 const MASTER_SAVED_PIN_KEY = 'dd_master_saved_pin';
@@ -2465,6 +2475,7 @@ const EMERGENCY_MASTER_PIN_HASH = '7uepd99yzt';
 
 const DEFAULT_LOGICAL_PINS = {
   admin: '',
+  qlsx: '492815',
   view: '686868',
   x1: { mau: '1001', ct: '1002', hss: '1003', kho: '1004', qc: '1005', dg: '1006', bt: '1007', bv: '1008' },
   x3: { ct: '3001', ls: '3002', son: '3003', qc: '3004', dg: '3005', pt: '3006' },
@@ -2474,6 +2485,7 @@ const DEFAULT_LOGICAL_PINS = {
 function clearAllSessions() {
   try {
     sessionStorage.removeItem(MASTER_ADMIN_KEY);
+    sessionStorage.removeItem(MASTER_QLSX_KEY);
     sessionStorage.removeItem(MASTER_VIEW_KEY);
     localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
     localStorage.removeItem(MASTER_SAVED_PIN_KEY);
@@ -2489,17 +2501,18 @@ function clearAllSessions() {
 function hasMgrSession() {
   try {
     if (sessionStorage.getItem(MASTER_ADMIN_KEY) === 'admin') return true;
+    if (sessionStorage.getItem(MASTER_QLSX_KEY) === 'qlsx') return true;
     if (sessionStorage.getItem(MASTER_VIEW_KEY) === 'view') return true;
     const sr = localStorage.getItem(MASTER_SAVED_ROLE_KEY);
     const sp = localStorage.getItem(MASTER_SAVED_PIN_KEY);
-    if ((sr === 'admin' || sr === 'view') && sp) return true;
+    if ((sr === 'admin' || sr === 'qlsx' || sr === 'view') && sp) return true;
     for (const k of UORDER) {
       const rk = UNITS[k].rk;
       const s = sessionStorage.getItem(rk);
-      if (s === 'admin' || s === 'view') return true;
+      if (s === 'admin' || s === 'qlsx' || s === 'view') return true;
       const ls = localStorage.getItem(rk + '_saved');
       const lp = localStorage.getItem(rk + '_saved_pin');
-      if ((ls === 'admin' || ls === 'view') && lp) return true;
+      if ((ls === 'admin' || ls === 'qlsx' || ls === 'view') && lp) return true;
     }
   } catch (e) {}
   return false;
@@ -2507,6 +2520,7 @@ function hasMgrSession() {
 
 function getDefaultPin(unitKey, teamId) {
   if (teamId === 'admin') return DEFAULT_LOGICAL_PINS.admin;
+  if (teamId === 'qlsx') return DEFAULT_LOGICAL_PINS.qlsx;
   if (teamId === 'view') return DEFAULT_LOGICAL_PINS.view;
   const unitPins = DEFAULT_LOGICAL_PINS[unitKey];
   return (unitPins && unitPins[teamId]) ? unitPins[teamId] : '';
@@ -2582,6 +2596,11 @@ function initRole() {
       tab = 'sum';
       return;
     }
+    if (sessionStorage.getItem(MASTER_QLSX_KEY) === 'qlsx') {
+      role = 'qlsx';
+      tab = 'sum';
+      return;
+    }
     if (sessionStorage.getItem(MASTER_VIEW_KEY) === 'view') {
       role = 'view';
       tab = 'sum';
@@ -2593,6 +2612,11 @@ function initRole() {
       tab = 'sum';
       return;
     }
+    if (role === 'qlsx') {
+      sessionStorage.setItem(MASTER_QLSX_KEY, 'qlsx');
+      tab = 'sum';
+      return;
+    }
     if (role === 'view') {
       sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
       tab = 'sum';
@@ -2601,14 +2625,14 @@ function initRole() {
     if (!role) {
       const mRole = localStorage.getItem(MASTER_SAVED_ROLE_KEY);
       const mPin = localStorage.getItem(MASTER_SAVED_PIN_KEY);
-      if ((mRole === 'admin' || mRole === 'view') && mPin) {
+      if ((mRole === 'admin' || mRole === 'qlsx' || mRole === 'view') && mPin) {
         if (mRole === 'view' && mPin === hp('6666')) {
           clearAllSessions();
           role = null;
           return;
         }
         role = mRole;
-        sessionStorage.setItem(mRole === 'admin' ? MASTER_ADMIN_KEY : MASTER_VIEW_KEY, mRole);
+        sessionStorage.setItem(mRole === 'admin' ? MASTER_ADMIN_KEY : (mRole === 'qlsx' ? MASTER_QLSX_KEY : MASTER_VIEW_KEY), mRole);
         tab = 'sum';
         return;
       }
@@ -2647,10 +2671,10 @@ function initRole() {
       }
     }
   } catch (e) { role = null; }
-  const defRolePin = role ? ((role === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, role)) : '';
-  const hasRoleAuth = role === 'admin' || (role === 'view' && (S.auth.view || defRolePin)) || (role && role !== 'view' && S.teams.some(t => t.id == role) && (S.auth.teams[role] || defRolePin));
+  const defRolePin = role ? ((role === 'view') ? DEFAULT_LOGICAL_PINS.view : (role === 'qlsx' ? DEFAULT_LOGICAL_PINS.qlsx : getDefaultPin(UK, role))) : '';
+  const hasRoleAuth = role === 'admin' || (role === 'qlsx' && ((S.auth && S.auth.qlsx) || defRolePin)) || (role === 'view' && ((S.auth && S.auth.view) || defRolePin)) || (role && role !== 'view' && role !== 'qlsx' && S.teams.some(t => t.id == role) && (S.auth.teams[role] || defRolePin));
   if (!hasRoleAuth) role = null;
-  if (role === 'admin' || role === 'view') tab = 'sum';
+  if (role === 'admin' || role === 'qlsx' || role === 'view') tab = 'sum';
   else if (role) tab = role;
 }
 
@@ -2767,11 +2791,13 @@ function tryLogin() {
     }
     return;
   }
-  const defPin = (r === 'view') ? DEFAULT_LOGICAL_PINS.view : getDefaultPin(UK, r);
-  const want = r === 'view' ? ((S.auth && S.auth.view) || (defPin ? hp(defPin) : '')) : ((S.auth && S.auth.teams && S.auth.teams[r]) || (defPin ? hp(defPin) : ''));
+  const defPin = (r === 'view') ? DEFAULT_LOGICAL_PINS.view : (r === 'qlsx' ? DEFAULT_LOGICAL_PINS.qlsx : getDefaultPin(UK, r));
+  const want = r === 'view' ? ((S.auth && S.auth.view) || (defPin ? hp(defPin) : '')) : r === 'qlsx' ? ((S.auth && S.auth.qlsx) || (defPin ? hp(defPin) : '')) : ((S.auth && S.auth.teams && S.auth.teams[r]) || (defPin ? hp(defPin) : ''));
   if (!want) {
     if (r === 'view') {
       $('#lm').textContent = 'Tài khoản Quản trị xem chưa được đặt mã. Hãy liên hệ quản trị.';
+    } else if (r === 'qlsx') {
+      $('#lm').textContent = 'Tài khoản Quản lý sản xuất chưa được đặt mã. Hãy liên hệ quản trị.';
     } else if (r === 'admin') {
       $('#lm').textContent = 'Sai mã PIN Quản trị. Vui lòng kiểm tra lại.';
     } else {
@@ -2785,7 +2811,13 @@ function tryLogin() {
     role = r;
     try {
       const rem = $('#lrem');
-      if (r === 'view') {
+      if (r === 'qlsx') {
+        sessionStorage.setItem(MASTER_QLSX_KEY, 'qlsx');
+        if (rem && rem.checked) {
+          localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'qlsx');
+          localStorage.setItem(MASTER_SAVED_PIN_KEY, hp(p));
+        }
+      } else if (r === 'view') {
         sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
         if (rem && rem.checked) {
           localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'view');
@@ -4165,8 +4197,9 @@ function render() {
   }
   document.body.classList.remove('switching-unit');
 
-  if (role && role !== 'admin' && role !== 'view' && !S.teams.some(t => t.id == role)) role = null;
-  if (role === 'view' && !S.auth.view && !DEFAULT_LOGICAL_PINS.view) role = null;
+  if (role && role !== 'admin' && role !== 'qlsx' && role !== 'view' && !S.teams.some(t => t.id == role)) role = null;
+  if (role === 'qlsx' && !(S.auth && S.auth.qlsx) && !DEFAULT_LOGICAL_PINS.qlsx) role = null;
+  if (role === 'view' && !(S.auth && S.auth.view) && !DEFAULT_LOGICAL_PINS.view) role = null;
   document.body.classList.toggle('locked', !role);
 
   if (!role) {
@@ -4202,11 +4235,13 @@ function render() {
   }
 
   if (adm) {
+    const qEl = $('#qps');
+    if (qEl) qEl.textContent = (S.auth && S.auth.qlsx) ? '✔ Đã đặt mã riêng (dùng chung X1, X3, VP)' : '✔ Đang dùng mã mặc định (đã ẩn)';
     const v = $('#vps');
-    if (v) v.textContent = (S.auth && S.auth.view) ? '✔ Đã đặt mã riêng' : '✔ Đang dùng mã mặc định (đã ẩn)';
+    if (v) v.textContent = (S.auth && S.auth.view) ? '✔ Đã đặt mã riêng (chỉ xem X1, X3, VP)' : '✔ Đang dùng mã mặc định (đã ẩn)';
   }
 
-  $('#who-t').textContent = adm ? 'Quản trị viên' : vw ? 'Quản trị xem' : (S.teams.find(t => t.id == role) || {}).name;
+  $('#who-t').textContent = adm ? 'Quản trị viên' : isQLSX() ? 'Quản lý sản xuất' : vw ? 'Quản trị xem (chỉ xem)' : (S.teams.find(t => t.id == role) || {}).name;
 
   if (adm && $('#pins')) {
     $('#pins').innerHTML = S.teams.map(t => {
@@ -4268,13 +4303,13 @@ function render() {
         <span class="tab-icon">🏢</span>
         <span>Báo cáo Toàn cty &amp; Xếp hạng</span>
       </button>
-      <button class="tab-btn tab-hub" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;" data-do="open-phep" title="Duyệt phép online &amp; Tổng hợp 10 ngày">
-        <span class="tab-icon">🔔</span>
-        <span>Duyệt Phép ${typeof phepBadgeHTML==='function'?phepBadgeHTML('mgr'):''}</span>
+      <button class="tab-btn tab-hub" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;" data-do="open-phep" title="${isPureView()?'Xem danh sách đơn phép (chỉ xem)':'Duyệt phép online &amp; Tổng hợp 10 ngày'}">
+        <span class="tab-icon">${isPureView()?'📋':'🔔'}</span>
+        <span>${isPureView()?'Xem Phép':'Duyệt Phép'} ${!isPureView()&&typeof phepBadgeHTML==='function'?phepBadgeHTML('mgr'):''}</span>
       </button>
-      <button class="tab-btn tab-hub" style="background:#f0fdfa;border-color:#5eead4;color:#0f766e;" data-do="open-dc" title="Duyệt Đóng Cont / Cơm nước">
-        <span class="tab-icon">🚚</span>
-        <span>Duyệt Đóng Cont ${typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML(isAdmin()?'hr':'ql'):''}</span>
+      <button class="tab-btn tab-hub" style="background:#f0fdfa;border-color:#5eead4;color:#0f766e;" data-do="open-dc" title="${isPureView()?'Xem Đóng Cont / Xe (chỉ xem)':'Duyệt Đóng Cont / Cơm nước'}">
+        <span class="tab-icon">${isPureView()?'🚢':'🚚'}</span>
+        <span>${isPureView()?'Xem Đóng Cont':'Duyệt Đóng Cont'} ${!isPureView()&&typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML(isAdmin()?'hr':'ql'):''}</span>
       </button>
     `;
   } else {
@@ -5964,7 +5999,7 @@ document.addEventListener('click', e => {
     if ($('#lr')) $('#lr').value = tid;
     const selBadge = $('#login-selected-badge');
     if (selBadge) selBadge.textContent = `Đã chọn: ${tname}`;
-    const defP = (tid === 'admin' || tid === 'view') ? '' : getDefaultPin(UK, tid);
+    const defP = (tid === 'admin' || tid === 'qlsx' || tid === 'view') ? '' : getDefaultPin(UK, tid);
     const hintP = defP ? ` (Mặc định: ${defP})` : '';
     if ($('#lp')) {
       $('#lp').placeholder = `Nhập mã PIN của ${tname}${hintP}...`;
@@ -5991,10 +6026,17 @@ document.addEventListener('click', e => {
             </div>
             <span class="btn-check">✔</span>
           </button>
+          <button type="button" class="login-team-btn" data-tid="qlsx" data-tname="Quản lý sản xuất" style="grid-column: span 2;">
+            <div>
+              <div style="font-weight: 700;">✅ Quản lý sản xuất (Duyệt Phép &amp; Cont)</div>
+              <div style="font-size: 11px; color: var(--mu);">1 người duy nhất — xem X1/X3/VP &amp; duyệt phép, Đóng Cont cấp 2</div>
+            </div>
+            <span class="btn-check">✔</span>
+          </button>
           <button type="button" class="login-team-btn" data-tid="view" data-tname="Quản trị xem" style="grid-column: span 2;">
             <div>
-              <div style="font-weight: 700;">👁 Quản trị xem</div>
-              <div style="font-size: 11px; color: var(--mu);">Chỉ xem dữ liệu &amp; xuất báo cáo Excel (nhiều người xem cùng lúc)</div>
+              <div style="font-weight: 700;">👁 Quản trị xem (CHỈ XEM)</div>
+              <div style="font-size: 11px; color: var(--mu);">Chỉ xem X1, X3, VP &amp; xuất báo cáo Excel — KHÔNG duyệt phép/cont</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
@@ -6229,12 +6271,33 @@ function doAct(a) {
     });
     return;
   }
-  if (a == 'vpin') {
-    showPrompt('Mã tài khoản Quản trị xem', 'Nhập mã (tối thiểu 4 ký tự; để trống = xóa mã):', '', p => {
-      if (p && p.length < 4) { showToast('Mã quá ngắn', 'error'); return; }
-      if (p) S.auth.view = hp(p); else delete S.auth.view;
+  if (a == 'qpin') {
+    showPrompt('Đặt mã Quản lý sản xuất (Duyệt Phép & Cont)', 'Nhập mã PIN riêng cho 1 người Quản lý sản xuất duy nhất (tối thiểu 4 ký tự; tự đồng bộ X1, X3, VP):', '', p => {
+      if (!p || p.length < 4) { showToast('Mã quá ngắn', 'error'); return; }
+      const hashed = hp(p);
+      S.auth.qlsx = hashed;
+      if (FB) {
+        ['x1', 'cc', 'vp'].forEach(rt => {
+          FB.ref(rt + '/auth/qlsx').set(hashed).catch(() => {});
+        });
+      }
       save(); render();
-      showToast(p ? 'Đã đặt mã Quản trị xem' : 'Đã xóa mã Quản trị xem', 'info');
+      showToast('Đã cập nhật mã Quản lý sản xuất cho toàn hệ thống!', 'success');
+    });
+    return;
+  }
+  if (a == 'vpin') {
+    showPrompt('Mã tài khoản Quản trị xem (chỉ xem)', 'Nhập mã (tối thiểu 4 ký tự; tự đồng bộ X1, X3, VP):', '', p => {
+      if (!p || p.length < 4) { showToast('Mã quá ngắn', 'error'); return; }
+      const hashed = hp(p);
+      S.auth.view = hashed;
+      if (FB) {
+        ['x1', 'cc', 'vp'].forEach(rt => {
+          FB.ref(rt + '/auth/view').set(hashed).catch(() => {});
+        });
+      }
+      save(); render();
+      showToast('Đã cập nhật mã Quản trị xem (chỉ xem) cho toàn hệ thống!', 'success');
     });
     return;
   }
@@ -7319,22 +7382,24 @@ function openDCApp(opts = {}) {
   const vpIs1 = UK === 'vp' && role === 'adt';
   const vpIs3 = UK === 'vp' && role === 'ch';
   const isTTDG = opts.isTTDG !== undefined ? opts.isTTDG : ((UK === 'x1' || UK === 'x3') && role === 'dg');
-  const isQLSX = opts.isQLSX !== undefined ? opts.isQLSX : (role === 'view');
+  const isQL = opts.isQLSX !== undefined ? opts.isQLSX : (role === 'qlsx');
+  const isRO = opts.isReadOnly !== undefined ? opts.isReadOnly : (role === 'view');
   const isA = opts.isAdmin !== undefined ? opts.isAdmin : (role === 'admin' || vpIs1);
-  const isV = opts.isView !== undefined ? opts.isView : (role === 'view' || vpIs3);
+  const isV = opts.isView !== undefined ? opts.isView : vpIs3;
   const unitKey = opts.unit || (vpIs3 ? 'x3' : vpIs1 ? 'x1' : (UK || 'x1'));
   const lockedShop = opts.lockedShop !== undefined ? opts.lockedShop : (isTTDG ? (UK === 'x3' ? 3 : 1) : null);
   const userLabel = opts.userLabel || (
     isTTDG ? ('Tổ trưởng Tổ Đóng Gói – ' + (UK === 'x3' ? 'Xưởng 3' : 'Xưởng 1'))
-    : isQLSX ? 'Quản lý sản xuất (duyệt cấp 2)'
+    : isQL ? 'Quản lý sản xuất (duyệt cấp 2)'
+    : isRO ? 'Quản trị xem (CHỈ XEM)'
     : vpIs1 ? 'Văn phòng 1 – Nhân sự 1'
     : vpIs3 ? 'Văn phòng 3 – Nhân sự'
     : (isA ? 'Quản trị toàn quyền (Nhân sự 2)' : ((S.teams.find(t => t.id == role) || {}).name || UNITS[unitKey]?.name || ''))
   );
-  const defTab = (opts.openTab !== undefined) ? opts.openTab : ((isTTDG || isQLSX || isA || isV) ? 5 : 0);
+  const defTab = (opts.openTab !== undefined) ? opts.openTab : ((isTTDG || isQL || isRO || isA || isV) ? 5 : 0);
   const send = () => {
     try {
-      fr.contentWindow.postMessage({ type: 'ch-init', unit: unitKey, isAdmin: isA, isView: isV, isTTDG, isQLSX, lockedShop, userLabel, openTab: defTab }, '*');
+      fr.contentWindow.postMessage({ type: 'ch-init', unit: unitKey, isAdmin: isA, isView: isV, isTTDG, isQLSX: isQL, isReadOnly: isRO, lockedShop, userLabel, openTab: defTab }, '*');
     } catch (e) {}
   };
   if (fr.contentDocument && fr.contentDocument.readyState === 'complete') send();
@@ -7570,7 +7635,7 @@ $('#lp').addEventListener('keydown', e => { if (e.key == 'Enter') tryLogin(); })
 </script>
 
 <div id="dc-overlay" class="dc-overlay" aria-label="App Đóng Cont / Xe">
-  <iframe id="dc-frame" src="dong-cont.html?v=20261231_prod1" title="App Nhập Đóng Cont / Xe"></iframe>
+  <iframe id="dc-frame" src="dong-cont.html?v=20261231_prod2" title="App Nhập Đóng Cont / Xe"></iframe>
 </div>
 
 <div id="phep-overlay" class="phep-overlay" aria-label="Phê duyệt phép online">
@@ -7727,9 +7792,10 @@ function phepFilteredForRole(list) {
   return list.filter(p => p.unit === UK && p.teamId === role);
 }
 function phepCountPending(mode) {
+  if (isPureView()) return 0;
   const L = phepLoad();
   if (mode === 'team') return L.filter(p => p.unit === UK && p.teamId === role && (p.status === 'wait_tt' || (phepIsSelfApprove(p.unit, p.teamId) && p.status === 'wait_ql'))).length;
-  if (isView()) return L.filter(p => p.unit === UK && p.status === 'wait_ql' && !phepIsSelfApprove(p.unit, p.teamId)).length;
+  if (isQLSX()) return L.filter(p => p.unit === UK && p.status === 'wait_ql' && !phepIsSelfApprove(p.unit, p.teamId)).length;
   return L.filter(p => p.status === 'wait_tt' || p.status === 'wait_ql').length;
 }
 function phepBadgeHTML(mode) {
@@ -7850,7 +7916,7 @@ function phepRender() {
   const waitQL = list.filter(p => p.status === 'wait_ql' && !phepIsSelfApprove(p.unit, p.teamId)).length;
   const canCreate = (UK === 'x1' || UK === 'x3') && !isView();
   tabsEl.innerHTML = `
-    <button type="button" data-ptab="queue" class="${PHEP_TAB==='queue'?'active':''}">🔔 Chờ duyệt &amp; Danh sách (${isView() ? waitQL : (!isAdmin() ? waitTT : (waitTT + waitQL))})</button>
+    <button type="button" data-ptab="queue" class="${PHEP_TAB==='queue'?'active':''}">${isPureView() ? '👁 Danh sách đơn phép (chỉ xem)' : `🔔 Chờ duyệt &amp; Danh sách (${isQLSX() ? waitQL : (!isAdmin() ? waitTT : (waitTT + waitQL))})`}</button>
     ${canCreate ? `<button type="button" data-ptab="new" class="${PHEP_TAB==='new'?'active':''}">＋ Tạo đơn phép</button>` : ''}
     <button type="button" data-ptab="sum10" class="${PHEP_TAB==='sum10'?'active':''}">📅 Tổng hợp 10 ngày / In A4</button>
     ${isAdmin() ? `<button type="button" data-ptab="reconcile" class="${PHEP_TAB==='reconcile'?'active':''}">🔍 Đối chiếu chấm công</button>` : ''}
@@ -7863,16 +7929,16 @@ function phepRender() {
   else bodyEl.innerHTML = phepQueueHTML(list);
 }
 function phepQueueHTML(list) {
-  const isQL = isView(), isAdm = isAdmin(), isTL = !isQL && !isAdm;
+  const isQL = isQLSX(), isRO = isPureView(), isAdm = isAdmin(), isTL = !isQL && !isRO && !isAdm;
   const sorted = [...list].sort((a, b) => {
     const pri = s => (s === 'wait_tt' || s === 'wait_ql') ? 0 : 1;
     return pri(a.status) - pri(b.status) || b.fromDate.localeCompare(a.fromDate);
   });
-  const zaloBtn = `<button type="button" class="phep-btn-sec" id="phep-copy-zalo">📨 Copy nhắc duyệt gửi Zalo</button>`;
+  const zaloBtn = isRO ? '' : `<button type="button" class="phep-btn-sec" id="phep-copy-zalo">📨 Copy nhắc duyệt gửi Zalo</button>`;
   if (!sorted.length) {
-    return `<div style="text-align:center;padding:24px;color:#64748b;">Chưa có đơn phép nào. Bấm <b>"＋ Tạo đơn phép"</b> hoặc nút <b>"＋ Phép"</b> ngay cạnh tên công nhân.</div>`;
+    return `<div style="text-align:center;padding:24px;color:#64748b;">Chưa có đơn phép nào.${isRO ? '' : ' Bấm <b>"＋ Tạo đơn phép"</b> hoặc nút <b>"＋ Phép"</b> ngay cạnh tên công nhân.'}</div>`;
   }
-  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+  return `${isRO ? '<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:8px;">👁 <b>Chế độ Quản trị xem (CHỈ XEM):</b> Bạn xem được toàn bộ đơn phép nhưng không có quyền duyệt. Chỉ tài khoản <b>Quản lý sản xuất</b> mới duyệt phép cấp 2.</div>' : ''}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
     <span style="font-size:12.5px;color:#475569;">Đang xem <b>${sorted.length}</b> đơn · Quá 24h nhắc vàng, quá 48h cảnh báo đỏ.</span>
     ${zaloBtn}
   </div>` + sorted.map(p => {
@@ -7881,8 +7947,8 @@ function phepQueueHTML(list) {
     const isLate = phepIsLateOrUrgent(p);
     const lateCnt = isLate ? phepLateCountInMonth(phepLoad(), p.empId, p.empName, (p.fromDate || '').slice(0, 7)) : 0;
     const isSelf = phepIsSelfApprove(p.unit, p.teamId);
-    const showTTBtn = (p.status === 'wait_tt' || (isSelf && p.status === 'wait_ql')) && (isTL || isAdm);
-    const showQLBtn = !isSelf && p.status === 'wait_ql' && (isQL || isAdm);
+    const showTTBtn = !isRO && (p.status === 'wait_tt' || (isSelf && p.status === 'wait_ql')) && (isTL || isAdm);
+    const showQLBtn = !isRO && !isSelf && p.status === 'wait_ql' && (isQL || isAdm);
     return `<div class="phep-card ${p.status} ${over ? 'overdue' : ''}">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
         <div><b>${esc(p.empName)}</b> <span style="font-size:12px;color:#475569;">(${p.unit.toUpperCase()} · ${esc(p.teamName)} · ${esc(p.empType || 'CT')})</span></div>
@@ -8180,6 +8246,7 @@ document.addEventListener('click', e => {
   }
   const pa = e.target.closest('[data-papp]');
   if (pa) {
+    if (isPureView()) { showToast('Tài khoản Quản trị xem chỉ có quyền xem, không được duyệt phép!', 'error'); return; }
     const [lv, id] = pa.dataset.papp.split('|');
     const L = phepLoad(), p = L.find(x => x.id === id);
     if (!p) return;
@@ -8200,6 +8267,7 @@ document.addEventListener('click', e => {
   }
   const prj = e.target.closest('[data-prej]');
   if (prj) {
+    if (isPureView()) { showToast('Tài khoản Quản trị xem chỉ có quyền xem, không được từ chối phép!', 'error'); return; }
     const [lv, id] = prj.dataset.prej.split('|');
     const L = phepLoad(), p = L.find(x => x.id === id);
     if (!p) return;

@@ -218,7 +218,7 @@ try{const a=localStorage.getItem(K),b=localStorage.getItem(OLD);
  if(a){const o=JSON.parse(a);giaMoi(o);S={...S,...o}}
  else if(b){const o=JSON.parse(b);S.x=3;S.w[3].p=o.p.map(p=>({n:p.n,t:p.t||''}));S.trips=o.trips.map(t=>({...t,x:3,id:uid(),u:0,r:{...X[3].r}}))}
 }catch(e){}
-S.sun=S.sun||{};S.prop=S.prop||{};const CH_MODE={active:false,isAdmin:false,isView:false,isTTDG:false,isQLSX:false,roleCode:'',unit:'',userLabel:'',lockedShop:null};
+S.sun=S.sun||{};S.prop=S.prop||{};const CH_MODE={active:false,isAdmin:false,isView:false,isTTDG:false,isQLSX:false,isReadOnly:false,roleCode:'',unit:'',userLabel:'',lockedShop:null};
 const broadcastDC=()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'dc-state',data:S},'*')}catch(e){}};
 let RTDB_REF=null,RTDB_PREV={trips:{},w:{},ky:{},lk:{},gone:{},cut:''},RTDB_STATE={ready:false,online:false,err:''};
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S));saveErr=''}catch(e){saveErr='Máy không lưu được dữ liệu. Tải file sao lưu ngay trước khi đóng trang.'}broadcastDC();if(typeof rtdbPush==='function')rtdbPush()};
@@ -465,9 +465,9 @@ function countPendingByRole(){
   res.all=res.tt+res.ql+res.hr+res.hrTrips;
   return res;
 }
-const canApproveTT=()=>CH_MODE.active?(CH_MODE.isTTDG||CH_MODE.isAdmin):true;
-const canApproveQL=()=>CH_MODE.active?(CH_MODE.isQLSX||CH_MODE.isView||CH_MODE.isAdmin):true;
-const canApproveHR=()=>CH_MODE.active?CH_MODE.isAdmin:laNS();
+const canApproveTT=()=>CH_MODE.active?(!CH_MODE.isReadOnly&&(CH_MODE.isTTDG||CH_MODE.isAdmin)):true;
+const canApproveQL=()=>CH_MODE.active?(!CH_MODE.isReadOnly&&(CH_MODE.isQLSX||CH_MODE.isAdmin)):true;
+const canApproveHR=()=>CH_MODE.active?(!CH_MODE.isReadOnly&&CH_MODE.isAdmin):laNS();
 // Chỉ chuyến ĐÃ NHÂN SỰ DUYỆT mới tính vào Bảng tổng chính thức & Bảng thanh toán kỳ lương!
 const pickApproved=(x,a,b=a)=>pick(x,a,b).filter(t=>t.ap==='approved');
 const pickPending=(x,a,b=a)=>pick(x,a,b).filter(t=>t.ap!=='approved'&&t.ap!=='rejected');
@@ -823,7 +823,7 @@ function step3HTML(p){
 function approvalQueueTab(){
   const xOk=xuongOk();
   const isTT=canApproveTT(),isQL=canApproveQL(),isHR=canApproveHR();
-  const roleTitle=isHR?'Nhân sự — Kiểm tra & CHỐT đưa vào bảng lương (không nhập liệu)':CH_MODE.isTTDG?'Cấp 1: Tổ trưởng Tổ Đóng Gói (duyệt)':(CH_MODE.isQLSX||CH_MODE.isView)?'Cấp 2: Quản lý sản xuất (duyệt)':'Theo dõi 3 cấp duyệt & chốt';
+  const roleTitle=CH_MODE.isReadOnly?'👁 Quản trị xem (CHỈ XEM — không có quyền duyệt)':isHR?'Nhân sự — Kiểm tra & CHỐT đưa vào bảng lương (không nhập liệu)':CH_MODE.isTTDG?'Cấp 1: Tổ trưởng Tổ Đóng Gói (duyệt)':CH_MODE.isQLSX?'Cấp 2: Quản lý sản xuất (duyệt)':'Theo dõi 3 cấp duyệt & chốt';
   const dayPairs=[...new Set(S.trips.filter(t=>!t.nhap&&xOk.includes(+t.x)).map(t=>t.x+'|'+t.date))];
   dayPairs.forEach(k=>{const[xx,dd]=k.split('|');getProp(+xx,dd)});
   const allPropsAll=Object.values(S.prop||{}).filter(p=>p&&xOk.includes(+p.x)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -962,7 +962,7 @@ function approvalQueueTab(){
 }
 function draw(){
 $('#x').innerHTML=Object.entries(X).filter(([k])=>xuongOk().includes(+k)).map(([k,c])=>`<button data-shop="${k}" class="${k==S.x?'on':''}" aria-pressed="${k==S.x}">${c.ten}</button>`).join('');
-const ns=laNS(),isApr=(CH_MODE.active&&(CH_MODE.isTTDG||CH_MODE.isQLSX||CH_MODE.isView||CH_MODE.isAdmin))||!CH_MODE.active;const kin=!ns&&tab!=0&&tab!=4&&tab!=5;if(kin)pre=null;const sai=ns?ngaySai(S.x,prevM()+'-01',today()).length:0;const pCnt=countPendingByRole();const pBadge=ns?pCnt.hr+pCnt.hrTrips:CH_MODE.isTTDG?pCnt.tt:(CH_MODE.isQLSX||CH_MODE.isView)?pCnt.ql:pCnt.all;const navItems=ns?[[0,'Chấm chuyến'],[5,'Chờ duyệt'],[2,'Kiểm tra ngày'],[3,'Xuất Excel'],[1,'Người'],[4,'Hướng dẫn']]:isApr&&CH_MODE.active?[[5,'Duyệt'],[0,'Xem chuyến'],[4,'Hướng dẫn']]:(CH_MODE.active&&CH_MODE.lockedShop?[[0,'Chấm chuyến'],[4,'Hướng dẫn']]:[[0,'Chấm chuyến'],[5,'Duyệt'],[4,'Hướng dẫn'],[3,'🔒 Nhân sự']]);$('nav').innerHTML=navItems.map(([i,x])=>`<button data-tab="${i}" class="${i==tab||kin&&i==3?'on':''}">${x}${i==2&&sai?` <i class="so" title="Số ngày cần đối chiếu">${sai}</i>`:''}${i==5&&pBadge?` <i class="so" title="Đang chờ duyệt">${pBadge}</i>`:''}</button>`).join('');
+const ns=laNS(),isApr=(CH_MODE.active&&(CH_MODE.isTTDG||CH_MODE.isQLSX||CH_MODE.isView||CH_MODE.isReadOnly||CH_MODE.isAdmin))||!CH_MODE.active;const kin=!ns&&tab!=0&&tab!=4&&tab!=5;if(kin)pre=null;const sai=ns?ngaySai(S.x,prevM()+'-01',today()).length:0;const pCnt=countPendingByRole();const pBadge=CH_MODE.isReadOnly?0:ns?pCnt.hr+pCnt.hrTrips:CH_MODE.isTTDG?pCnt.tt:CH_MODE.isQLSX?pCnt.ql:pCnt.all;const navItems=ns?[[0,'Chấm chuyến'],[5,'Chờ duyệt'],[2,'Kiểm tra ngày'],[3,'Xuất Excel'],[1,'Người'],[4,'Hướng dẫn']]:CH_MODE.isReadOnly?[[5,'Xem Đóng Cont'],[0,'Xem chuyến'],[4,'Hướng dẫn']]:isApr&&CH_MODE.active?[[5,'Duyệt'],[0,'Xem chuyến'],[4,'Hướng dẫn']]:(CH_MODE.active&&CH_MODE.lockedShop?[[0,'Chấm chuyến'],[4,'Hướng dẫn']]:[[0,'Chấm chuyến'],[5,'Duyệt'],[4,'Hướng dẫn'],[3,'🔒 Nhân sự']]);$('nav').innerHTML=navItems.map(([i,x])=>`<button data-tab="${i}" class="${i==tab||kin&&i==3?'on':''}">${x}${i==2&&sai?` <i class="so" title="Số ngày cần đối chiếu">${sai}</i>`:''}${i==5&&pBadge?` <i class="so" title="Đang chờ duyệt">${pBadge}</i>`:''}</button>`).join('');
 document.body.classList.toggle('wide',!!pre);
 // Mỗi nơi một màu: xưởng 1, xưởng 3, và phần nhân sự (tab Kiểm tra ngày, Xuất Excel, Danh sách người)
 const oNS=tab!=0&&tab!=4;document.body.dataset.mau=oNS?'ns':S.x;$('#noi').textContent=oNS?`Nhân sự, đang xem ${C().ten.toLowerCase()}`:C().ten;
@@ -997,11 +997,11 @@ else if(d.ppm){const[m,xx,dd]=d.ppm.split('|'),p=getProp(+xx,dd);p.payMethod=m;p
 else if(d.ppmi){const[k,m,xx,dd]=d.ppmi.split('|'),p=getProp(+xx,dd);p.pmByItem=p.pmByItem||{};p.pmByItem[k]=m}
 else if(d.hrpmi){const[k,m,xx,dd]=d.hrpmi.split('|'),p=getProp(+xx,dd);if(!canApproveHR())return;p.hrPmByItem=p.hrPmByItem||{};p.hrPmByItem[k]=m;p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:`Xác nhận ${k=='water'?'Nước':k=='meal'?'Cơm đêm':'Xe nâng tay'}: ${payMethodLabel(m)}`}];msg='Đã xác nhận hình thức chi: '+pmSummary(p)}
 else if(d.hrpm){const[m,xx,dd]=d.hrpm.split('|'),p=getProp(+xx,dd);if(!canApproveHR())return;p.hrPayMethod=m;p.hrPmByItem={water:m,meal:m,jack:m};p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Xác nhận hình thức chi: '+payMethodLabel(m)}];msg='Đã cập nhật hình thức chi: '+payMethodLabel(m)}
-else if(d.psub){const[xx,dd,how]=d.psub.split('|'),p=getProp(+xx,dd);const miss=[p.wantWater&&!pmOf(p,'water')?'Nước uống':'',p.wantMeal&&!pmOf(p,'meal')?'Cơm đêm':'',p.wantJack&&!pmOf(p,'jack')?'Xe nâng tay':''].filter(Boolean);if(miss.length){msg='Chưa gửi được: bắt buộc chọn Hiện vật hoặc Chi tiền cho '+miss.join(', ')+' (không để mặc định).';draw();return}if(how==='paper'){p.paperSigned=true;p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Đã ký bản giấy — gửi Nhân sự kiểm soát'}];msg='Đã chuyển phiếu đã ký giấy sang hộp Chờ Nhân sự chốt.'}else{p.status='wait_tt';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Gửi duyệt online → Tổ trưởng Đóng Gói'}];msg='Đã gửi bộ phiếu lên Tổ trưởng Tổ Đóng Gói duyệt.'}}
-else if(d.pspec){const[lv,xx,dd]=d.pspec.split('|'),p=getProp(+xx,dd);const ly=(prompt('Trường hợp đặc biệt cần BGĐ duyệt kèm theo!\nNhập lý do đề nghị ngoại lệ (bắt buộc):')||'').trim();if(!ly){msg='Cần nhập lý do ngoại lệ.';draw();return}p.special=true;p.specialReason=ly;p.bgdApproved=false;if(lv==='tt'){p.status='wait_ql';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'TT Đóng Gói đề nghị duyệt ngoại lệ (cần BGĐ)',note:ly}];msg='Đã chuyển lên QLSX kèm yêu cầu BGĐ duyệt ngoại lệ.'}else{p.status='wait_bgd';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX duyệt ngoại lệ → Chờ BGĐ duyệt kèm theo',note:ly}];msg='Đã chuyển sang 2b. Chờ BGĐ duyệt ngoại lệ trước khi Nhân sự chốt lương.'}}
-else if(d.pbgd){const[xx,dd]=d.pbgd.split('|'),p=getProp(+xx,dd);const who=(prompt('Ghi nhận Ban Giám Đốc đã duyệt ngoại lệ (VD: Ông Nguyễn Hữu Hiếu đã ký giấy / duyệt Zalo):')||'').trim();if(!who){msg='Cần ghi rõ người/hình thức BGĐ đã duyệt.';draw();return}p.bgdApproved=true;p.bgdBy=who;p.bgdAt=Date.now();if(p.status==='wait_bgd'||p.status==='wait_ql')p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Ghi nhận BGĐ đã duyệt ngoại lệ: '+who}];msg='Đã ghi nhận BGĐ duyệt ngoại lệ → chuyển sang 3. Chờ Nhân sự chốt lương.'}
-else if(d.pap){const[lv,xx,dd]=d.pap.split('|'),p=getProp(+xx,dd),V=propViolations(+xx,dd,p);if(lv==='tt'&&canApproveTT()&&!V.length){p.status='wait_ql';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'TT Đóng Gói đã duyệt → chuyển QLSX'}];msg='Đã duyệt cấp 1, chuyển lên QLSX.'}else if(lv==='ql'&&canApproveQL()&&!V.length){if(p.special&&!p.bgdApproved){p.status='wait_bgd';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX đã duyệt → Chờ BGĐ duyệt ngoại lệ'}];msg='Phiếu đặc biệt cần BGĐ duyệt kèm theo trước khi Nhân sự chốt.'}else{p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX đã duyệt → chuyển Nhân sự'}];msg='Đã duyệt cấp 2, chuyển sang Chờ Nhân sự chốt.'}}else if(lv==='hr'&&canApproveHR()){if((V.length||p.special)&&!p.bgdApproved){msg='Trường hợp đặc biệt/bất thường BẮT BUỘC có BGĐ duyệt kèm theo trước khi Nhân sự chốt lương!';draw();return}if(!p.hrPayMethod)p.hrPayMethod=p.payMethod||'cash';p.status='approved';let tCnt=0;S.trips.forEach(t=>{if(t&&!t.nhap&&+t.x===+xx&&t.date===dd&&t.ap!=='approved'){t.ap='approved';t.apBy=actorNow();t.apAt=Date.now();tCnt++}});p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:p.special?'Nhân sự đã kiểm tra & CHỐT (có BGĐ duyệt ngoại lệ)':'Nhân sự đã kiểm tra & CHỐT vào bảng lương'}];msg=`Đã CHỐT cả bộ (${tCnt?tCnt+' chuyến + ':''}phiếu cơm/nước) đưa vào Bảng lương (${pmSummary(p)}).`}}
-else if(d.prej){const[lv,xx,dd]=d.prej.split('|'),p=getProp(+xx,dd);const ly=(prompt('Nhập lý do không duyệt / trả về (bắt buộc):')||'').trim();if(!ly){msg='Cần nhập lý do không duyệt.';draw();return}p.status='rejected';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:lv==='hr'?'Nhân sự KHÔNG chốt — trả về đối chiếu lại':lv==='ql'?'QLSX trả về':'TT Đóng Gói trả về',note:ly}];msg=lv==='hr'?'Đã chuyển sang Cần đối chiếu lại (chưa đưa vào bảng lương).':'Đã trả về kèm lý do.'}
+else if(d.psub){if(CH_MODE.isReadOnly){msg='Tài khoản Quản trị xem chỉ xem, không được gửi duyệt!';draw();return}const[xx,dd,how]=d.psub.split('|'),p=getProp(+xx,dd);const miss=[p.wantWater&&!pmOf(p,'water')?'Nước uống':'',p.wantMeal&&!pmOf(p,'meal')?'Cơm đêm':'',p.wantJack&&!pmOf(p,'jack')?'Xe nâng tay':''].filter(Boolean);if(miss.length){msg='Chưa gửi được: bắt buộc chọn Hiện vật hoặc Chi tiền cho '+miss.join(', ')+' (không để mặc định).';draw();return}if(how==='paper'){p.paperSigned=true;p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Đã ký bản giấy — gửi Nhân sự kiểm soát'}];msg='Đã chuyển phiếu đã ký giấy sang hộp Chờ Nhân sự chốt.'}else{p.status='wait_tt';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Gửi duyệt online → Tổ trưởng Đóng Gói'}];msg='Đã gửi bộ phiếu lên Tổ trưởng Tổ Đóng Gói duyệt.'}}
+else if(d.pspec){if(CH_MODE.isReadOnly){msg='Tài khoản Quản trị xem chỉ xem, không được duyệt!';draw();return}const[lv,xx,dd]=d.pspec.split('|'),p=getProp(+xx,dd);const ly=(prompt('Trường hợp đặc biệt cần BGĐ duyệt kèm theo!\nNhập lý do đề nghị ngoại lệ (bắt buộc):')||'').trim();if(!ly){msg='Cần nhập lý do ngoại lệ.';draw();return}p.special=true;p.specialReason=ly;p.bgdApproved=false;if(lv==='tt'){p.status='wait_ql';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'TT Đóng Gói đề nghị duyệt ngoại lệ (cần BGĐ)',note:ly}];msg='Đã chuyển lên QLSX kèm yêu cầu BGĐ duyệt ngoại lệ.'}else{p.status='wait_bgd';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX duyệt ngoại lệ → Chờ BGĐ duyệt kèm theo',note:ly}];msg='Đã chuyển sang 2b. Chờ BGĐ duyệt ngoại lệ trước khi Nhân sự chốt lương.'}}
+else if(d.pbgd){if(CH_MODE.isReadOnly){msg='Tài khoản Quản trị xem chỉ xem, không được duyệt!';draw();return}const[xx,dd]=d.pbgd.split('|'),p=getProp(+xx,dd);const who=(prompt('Ghi nhận Ban Giám Đốc đã duyệt ngoại lệ (VD: Ông Nguyễn Hữu Hiếu đã ký giấy / duyệt Zalo):')||'').trim();if(!who){msg='Cần ghi rõ người/hình thức BGĐ đã duyệt.';draw();return}p.bgdApproved=true;p.bgdBy=who;p.bgdAt=Date.now();if(p.status==='wait_bgd'||p.status==='wait_ql')p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'Ghi nhận BGĐ đã duyệt ngoại lệ: '+who}];msg='Đã ghi nhận BGĐ duyệt ngoại lệ → chuyển sang 3. Chờ Nhân sự chốt lương.'}
+else if(d.pap){if(CH_MODE.isReadOnly){msg='Tài khoản Quản trị xem chỉ xem, không được duyệt!';draw();return}const[lv,xx,dd]=d.pap.split('|'),p=getProp(+xx,dd),V=propViolations(+xx,dd,p);if(lv==='tt'&&canApproveTT()&&!V.length){p.status='wait_ql';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'TT Đóng Gói đã duyệt → chuyển QLSX'}];msg='Đã duyệt cấp 1, chuyển lên QLSX.'}else if(lv==='ql'&&canApproveQL()&&!V.length){if(p.special&&!p.bgdApproved){p.status='wait_bgd';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX đã duyệt → Chờ BGĐ duyệt ngoại lệ'}];msg='Phiếu đặc biệt cần BGĐ duyệt kèm theo trước khi Nhân sự chốt.'}else{p.status='wait_hr';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:'QLSX đã duyệt → chuyển Nhân sự'}];msg='Đã duyệt cấp 2, chuyển sang Chờ Nhân sự chốt.'}}else if(lv==='hr'&&canApproveHR()){if((V.length||p.special)&&!p.bgdApproved){msg='Trường hợp đặc biệt/bất thường BẮT BUỘC có BGĐ duyệt kèm theo trước khi Nhân sự chốt lương!';draw();return}if(!p.hrPayMethod)p.hrPayMethod=p.payMethod||'cash';p.status='approved';let tCnt=0;S.trips.forEach(t=>{if(t&&!t.nhap&&+t.x===+xx&&t.date===dd&&t.ap!=='approved'){t.ap='approved';t.apBy=actorNow();t.apAt=Date.now();tCnt++}});p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:p.special?'Nhân sự đã kiểm tra & CHỐT (có BGĐ duyệt ngoại lệ)':'Nhân sự đã kiểm tra & CHỐT vào bảng lương'}];msg=`Đã CHỐT cả bộ (${tCnt?tCnt+' chuyến + ':''}phiếu cơm/nước) đưa vào Bảng lương (${pmSummary(p)}).`}}
+else if(d.prej){if(CH_MODE.isReadOnly){msg='Tài khoản Quản trị xem chỉ xem, không được trả về!';draw();return}const[lv,xx,dd]=d.prej.split('|'),p=getProp(+xx,dd);const ly=(prompt('Nhập lý do không duyệt / trả về (bắt buộc):')||'').trim();if(!ly){msg='Cần nhập lý do không duyệt.';draw();return}p.status='rejected';p.hist=[...(p.hist||[]),{at:Date.now(),by:actorNow(),act:lv==='hr'?'Nhân sự KHÔNG chốt — trả về đối chiếu lại':lv==='ql'?'QLSX trả về':'TT Đóng Gói trả về',note:ly}];msg=lv==='hr'?'Đã chuyển sang Cần đối chiếu lại (chưa đưa vào bảng lương).':'Đã trả về kèm lý do.'}
 else if(d.pprint){const[xx,dd]=d.pprint.split('|');printProposal(+xx,dd);return}
 else if(d.tap&&canApproveHR()){const[act,id]=d.tap.split('|'),t=get(id);if(t){t.ap=act==='ok'?'approved':'rejected';t.apBy=actorNow();t.apAt=Date.now();if(act==='no'){const ly=(prompt('Lý do từ chối chuyến (tuỳ chọn):')||'').trim();t.apNote=ly}msg=act==='ok'?'Đã chấp nhận chuyến vào Bảng tổng.':'Đã từ chối chuyến.'}}
 else if(d.hrAlltrips&&canApproveHR()){let cnt=0;S.trips.forEach(t=>{if(t&&!t.nhap&&xuongOk().includes(+t.x)&&t.ap!=='approved'&&t.ap!=='rejected'){t.ap='approved';t.apBy=actorNow();t.apAt=Date.now();cnt++}});msg='Đã chấp nhận '+cnt+' chuyến vào Bảng tổng chính thức.'}
@@ -1276,9 +1276,12 @@ function applyCHInit(m){
   CH_MODE.active = true;
   CH_MODE.isAdmin = !!m.isAdmin;
   CH_MODE.isView = !!m.isView;
+  CH_MODE.isReadOnly = !!m.isReadOnly;
+  CH_MODE.isQLSX = !!m.isQLSX;
+  CH_MODE.isTTDG = !!m.isTTDG;
   CH_MODE.unit = m.unit || 'x1';
   CH_MODE.userLabel = m.userLabel || '';
-  if (!CH_MODE.isAdmin && !CH_MODE.isView && (m.unit === 'x1' || m.unit === 'x3')) {
+  if (!CH_MODE.isAdmin && !CH_MODE.isView && !CH_MODE.isQLSX && !CH_MODE.isReadOnly && (m.unit === 'x1' || m.unit === 'x3')) {
     CH_MODE.lockedShop = m.unit === 'x3' ? 3 : 1;
     S.x = CH_MODE.lockedShop;
     tab = 0;
@@ -1291,7 +1294,7 @@ function applyCHInit(m){
   const lbl = document.getElementById('ch-role-lbl');
   const backBtn = document.getElementById('ch-back-btn');
   if (backBtn) {
-    backBtn.textContent = (CH_MODE.lockedShop && !CH_MODE.isTTDG && !CH_MODE.isAdmin && !CH_MODE.isView) ? '🚪 Đăng xuất' : '← Về Chấm công';
+    backBtn.textContent = (CH_MODE.lockedShop && !CH_MODE.isTTDG && !CH_MODE.isAdmin && !CH_MODE.isView && !CH_MODE.isQLSX && !CH_MODE.isReadOnly) ? '🚪 Đăng xuất' : '← Về Chấm công';
   }
   if (lbl) {
     const roleTxt = CH_MODE.isAdmin ? 'Quản trị / Kiểm tra & chốt (Toàn quyền)' : CH_MODE.isView ? 'Kiểm tra & chốt (Đóng Cont)' : (CH_MODE.lockedShop === 3 ? 'Nhập Đóng Cont – Xưởng 3' : 'Nhập Đóng Cont – Xưởng 1');
@@ -1513,6 +1516,7 @@ setTimeout(rtdbConnect, 80);
     CH_MODE.isView=!!m.isView;
     CH_MODE.isTTDG=!!m.isTTDG;
     CH_MODE.isQLSX=!!m.isQLSX;
+    CH_MODE.isReadOnly=!!m.isReadOnly;
     CH_MODE.roleCode=m.roleCode||'';
     CH_MODE.lockedShop=m.lockedShop||null;
     CH_MODE.userLabel=m.userLabel||'';
