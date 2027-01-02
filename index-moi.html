@@ -1829,6 +1829,17 @@ html { -webkit-text-size-adjust: 100%; }
   body.printing-phep #phep-print-area th,body.printing-phep #phep-print-area td{border:1px solid #000;padding:4px 5px;text-align:center}
   body.printing-phep #phep-print-area td.l{text-align:left}
   body.printing-phep #phep-print-area .sg{display:flex;justify-content:space-around;margin-top:24px;text-align:center;height:90px}
+  body.printing-phep #phep-print-area.slip-mode{padding:0 !important}
+  body.printing-phep #phep-print-area .phep-slip-page{page-break-after:always;padding:0;margin:0}
+  body.printing-phep #phep-print-area .phep-slip-page:last-child{page-break-after:auto}
+  body.printing-phep #phep-print-area .phep-slip-a5{height:137mm;box-sizing:border-box;padding:5mm 6mm 4mm;font:13px/1.45 "Times New Roman",serif;color:#000;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  body.printing-phep #phep-print-area .phep-slip-cut{border-top:1px dashed #666;margin:2mm 0;height:0;position:relative}
+  body.printing-phep #phep-print-area .phep-slip-cut::after{content:"✂ Cắt tại đây (1/2 tờ A4)";position:absolute;right:0;top:-7px;font:9.5px Arial,sans-serif;color:#666;background:#fff;padding:0 4px}
+  body.printing-phep #phep-print-area .phep-slip-sg{display:flex;justify-content:space-between;text-align:center;font-weight:700;font-size:13px;margin-top:6px;padding-bottom:14mm}
+  body.printing-phep #phep-print-area .phep-slip-sg > div{width:24%}
+  body.printing-phep #phep-print-area .phep-slip-dot{border-bottom:1px dotted #000;display:inline-block;padding:0 4px;line-height:1.25}
+  body.printing-phep #phep-print-area .phep-slip-chk{display:inline-block;width:11px;height:11px;border:1px solid #000;text-align:center;line-height:10px;font-size:10px;margin-right:4px;vertical-align:middle}
+  @page{size:A4 portrait;margin:5mm 10mm}
 }
 </style>
 
@@ -7963,12 +7974,14 @@ function phepQueueHTML(list) {
     return pri(a.status) - pri(b.status) || b.fromDate.localeCompare(a.fromDate);
   });
   const zaloBtn = isRO ? '' : `<button type="button" class="phep-btn-sec" id="phep-copy-zalo">📨 Copy nhắc duyệt gửi Zalo</button>`;
+  const daySlips = sorted.filter(p => p.status !== 'rejected' && date >= p.fromDate && date <= p.toDate);
+  const printDayBtn = `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="date" id="phep-slip-date" value="${esc(window._PHEP_SLIP_DATE || date)}" style="padding:4px 7px;border-radius:6px;border:1px solid #cbd5e1;font-size:12px;" title="Chọn ngày để in đơn phép (2 đơn/A4)"><button type="button" class="phep-btn-sec" style="background:#eff6ff;border-color:#93c5fd;color:#1e40af;" id="phep-print-day-slips">🖨 In đơn ngày (2/A4)</button>${zaloBtn}</div>`;
   if (!sorted.length) {
     return `<div style="text-align:center;padding:24px;color:#64748b;">Chưa có đơn phép nào.${isRO ? '' : ' Bấm <b>"＋ Tạo đơn phép"</b> hoặc nút <b>"＋ Phép"</b> ngay cạnh tên công nhân.'}</div>`;
   }
   return `${isRO ? '<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:8px;">👁 <b>Chế độ Quản trị xem (CHỈ XEM):</b> Bạn xem được toàn bộ đơn phép nhưng không có quyền duyệt. Chỉ tài khoản <b>Quản lý sản xuất</b> mới duyệt phép cấp 2.</div>' : ''}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
     <span style="font-size:12.5px;color:#475569;">Đang xem <b>${sorted.length}</b> đơn · Quá 24h nhắc vàng, quá 48h cảnh báo đỏ.</span>
-    ${zaloBtn}
+    ${printDayBtn}
   </div>` + sorted.map(p => {
     const hd = phepHoursOrDays(p);
     const over = phepIsOverdue(p), w24 = phepIsWarn24(p);
@@ -7999,6 +8012,7 @@ function phepQueueHTML(list) {
       <div class="phep-actions">
         ${showTTBtn ? (isSelf ? `<button type="button" class="phep-btn-ok" data-papp="self|${p.id}">✓ Người chấm duyệt (→ P)</button><button type="button" class="phep-btn-no" data-prej="self|${p.id}">✕ Không duyệt (→ KP)</button>` : `<button type="button" class="phep-btn-ok" data-papp="tt|${p.id}">✓ Tổ trưởng duyệt</button><button type="button" class="phep-btn-no" data-prej="tt|${p.id}">✕ Không duyệt</button>`) : ''}
         ${showQLBtn ? `<button type="button" class="phep-btn-ok" data-papp="ql|${p.id}">✓ QLSX duyệt (→ P)</button><button type="button" class="phep-btn-no" data-prej="ql|${p.id}">✕ Không duyệt (→ KP)</button>` : ''}
+        <button type="button" class="phep-btn-sec" style="border-color:#93c5fd;color:#1e40af;background:#eff6ff;" data-pprint-one="${p.id}">🖨 In 1/2 A4</button>
         ${!isRO && (isAdm || (isTL && p.status === 'wait_tt')) ? `<button type="button" class="phep-btn-sec" data-pedit="${p.id}">✎ Sửa</button>` : ''}
         ${!isRO && isAdm && (p.status === 'approved' || p.status === 'rejected') ? `<button type="button" class="phep-btn-sec" style="border-color:#f59e0b;color:#92400e;background:#fffbeb;" data-pundo="${p.id}">↩ Hoàn tác</button>` : ''}
         ${!isRO && (isAdm || (isTL && p.status === 'wait_tt')) ? `<button type="button" class="phep-btn-sec" style="border-color:#fca5a5;color:#b91c1c;background:#fef2f2;" data-pdel="${p.id}">🗑 Xoá đơn</button>` : ''}
@@ -8055,6 +8069,14 @@ function phepNewFormHTML() {
       <div class="phep-chips">
         <button type="button" data-pltype="plan" class="${(d.leaveType||'plan')==='plan'?'on':''}">🟢 Báo trước (NLĐ ký trước khi nghỉ)</button>
         <button type="button" data-pltype="urgent" class="${d.leaveType==='urgent'?'on':''}">🟠 Đột xuất / Ốm (duyệt online trước, ký bổ sung khi đi làm lại)</button>
+      </div>
+    </div>
+    <div class="phep-fld" style="margin-top:10px;">
+      <label>Theo chế độ nghỉ phép (in lên đơn giấy)</label>
+      <div class="phep-chips">
+        <button type="button" data-ppay="" class="${!(d.payType)?'on':''}">Chưa chọn (tick trên giấy)</button>
+        <button type="button" data-ppay="paid" class="${d.payType==='paid'?'on':''}">☑ Được hưởng lương</button>
+        <button type="button" data-ppay="unpaid" class="${d.payType==='unpaid'?'on':''}">☐ Không hưởng lương</button>
       </div>
     </div>
     <div class="phep-fld" style="margin-top:10px;">
@@ -8184,6 +8206,93 @@ function phepReconcileHTML(listAll) {
     <div style="font-size:12.5px;margin-top:4px;">${missing.length ? missing.map(m => `• <b>${esc(m.name)}</b> (${esc(m.team)}) — ${m.sc}`).join('<br>') : '✓ Tất cả ô Phép ngày đang xem đều khớp đơn.'}</div>
   </div>`;
 }
+function phepSlipHTML(p) {
+  const isADT = p.unit === 'x1';
+  const coTop = isADT ? 'Công ty CP ARTEX Đồng Tháp' : 'CTY TNHH COMEHOME.VN';
+  const coKinhGui = isADT ? 'Ban Giám Đốc Công Ty Cổ Phần ARTEX Đồng Tháp;' : 'Ban Giám Đốc Công Ty TNHH COMEHOME.VN;';
+  const formCode = isADT ? 'BM/MH-10' : '';
+  const hd = phepHoursOrDays(p);
+  const soNgay = p.mode === 'hour' ? `${p.hours || 0} giờ (${p.fromT || ''}–${p.toT || ''})` : String(hd.val).replace('.', ',');
+  const dSrc = p.fromDate || p.createdAt?.slice(0, 10) || date;
+  const [yy, mm, dd] = (dSrc || '').split('-');
+  const dateLine = (yy && mm && dd)
+    ? `Đồng Tháp, ngày ${dd} tháng ${mm} năm ${yy}`
+    : `Đồng Tháp, ngày &nbsp;&nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp;&nbsp; năm 202...`;
+  const paidChk = p.payType === 'paid' ? '✓' : '';
+  const unpaidChk = p.payType === 'unpaid' ? '✓' : '';
+  const reasonTxt = `${p.reasonCat || ''}${p.reasonNote ? ' — ' + p.reasonNote : ''}`.trim();
+  const teamLbl = `${p.teamName || ''} (${isADT ? 'Xưởng 1' : 'Xưởng 3'})`;
+  return `
+  <div class="phep-slip-a5">
+    <div>
+      ${formCode ? `<div style="text-align:right;font-size:10.5px;margin-bottom:1px;">${formCode}</div>` : '<div style="height:6px;"></div>'}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div style="font-weight:700;font-size:13.5px;white-space:nowrap;">${coTop}</div>
+        <div style="text-align:center;font-weight:700;font-size:12.5px;line-height:1.25;">
+          <div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+          <div style="text-decoration:underline;text-underline-offset:3px;">Độc lập - Tự do - Hạnh phúc</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-weight:700;font-size:18px;letter-spacing:0.5px;margin:7px 0 6px;">ĐƠN XIN NGHỈ PHÉP</div>
+      <div style="font-size:13px;line-height:1.45;">
+        <div><b><i><u>Kính gửi :</u></i></b> &nbsp;<b>- ${coKinhGui}</b></div>
+        <div style="padding-left:64px;font-weight:700;">- Phòng Hành Chính Nhân Sự.</div>
+      </div>
+      <div style="margin-top:6px;font-size:13px;line-height:1.7;">
+        <div style="display:flex;gap:8px;align-items:baseline;">
+          <span style="white-space:nowrap;">Tôi tên:</span>
+          <span class="phep-slip-dot" style="flex:1.1;font-weight:700;">${esc(p.empName || '')}</span>
+          <span style="white-space:nowrap;">nhân viên phòng (tổ):</span>
+          <span class="phep-slip-dot" style="flex:1;">${esc(teamLbl)}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:baseline;">
+          <span style="white-space:nowrap;">Xin phép nghỉ:</span>
+          <span class="phep-slip-dot" style="min-width:44px;text-align:center;font-weight:700;">${esc(soNgay)}</span>
+          <span style="white-space:nowrap;">${p.mode === 'hour' ? ', ngày:' : 'ngày, từ ngày:'}</span>
+          <span class="phep-slip-dot" style="flex:0.8;text-align:center;">${esc(phepDMY(p.fromDate))}</span>
+          <span style="white-space:nowrap;">đến hết ngày:</span>
+          <span class="phep-slip-dot" style="flex:0.8;text-align:center;">${esc(phepDMY(p.toDate))}</span>
+        </div>
+        <div>Theo chế độ nghỉ phép:</div>
+        <div style="display:flex;gap:48px;padding-left:4px;">
+          <span><span class="phep-slip-chk">${paidChk}</span>ngày phép được hưởng lương</span>
+          <span><span class="phep-slip-chk">${unpaidChk}</span>ngày phép không hưởng lương</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:baseline;">
+          <span style="white-space:nowrap;">Lý do nghỉ:</span>
+          <span class="phep-slip-dot" style="flex:1;">${esc(reasonTxt)}</span>
+        </div>
+        <div style="border-bottom:1px dotted #000;height:18px;"></div>
+        <div style="margin-top:2px;">Rất mong được sự chấp thuận của Giám đốc.</div>
+      </div>
+    </div>
+    <div>
+      <div style="text-align:right;font-style:italic;font-size:12.5px;margin:2px 12px 2px 0;">${dateLine}</div>
+      <div class="phep-slip-sg">
+        <div>Người làm đơn</div>
+        <div>Trưởng BP</div>
+        <div>Nhân sự</div>
+        <div>Quản lý duyệt</div>
+      </div>
+    </div>
+  </div>`;
+}
+function phepPrintSlips(slips) {
+  if (!slips || !slips.length) { showToast('Không có đơn phép nào để in!', 'info'); return; }
+  const area = $('#phep-print-area');
+  if (!area) return;
+  const pages = [];
+  for (let i = 0; i < slips.length; i += 2) {
+    const a = slips[i], b = slips[i + 1];
+    pages.push(`<div class="phep-slip-page">${phepSlipHTML(a)}<div class="phep-slip-cut"></div>${b ? phepSlipHTML(b) : ''}</div>`);
+  }
+  area.innerHTML = pages.join('');
+  area.classList.add('slip-mode');
+  document.body.classList.add('printing-phep');
+  window.print();
+  document.body.classList.remove('printing-phep');
+  area.classList.remove('slip-mode');
+}
 function phepPrint10() {
   if (!PHEP_PERIOD) PHEP_PERIOD = phepPeriodOf(date);
   const pr = phepPeriodRange(PHEP_PERIOD.ym, PHEP_PERIOD.idx);
@@ -8234,6 +8343,22 @@ document.addEventListener('click', e => {
   if (plt && PHEP_DRAFT) { PHEP_DRAFT.leaveType = plt.dataset.pltype; phepRender(); return; }
   const rc = e.target.closest('[data-prcat]');
   if (rc && PHEP_DRAFT) { PHEP_DRAFT.reasonCat = rc.dataset.prcat; phepRender(); return; }
+  const py = e.target.closest('[data-ppay]');
+  if (py && PHEP_DRAFT) { PHEP_DRAFT.payType = py.dataset.ppay; phepRender(); return; }
+  const ppo = e.target.closest('[data-pprint-one]');
+  if (ppo) {
+    const p = phepLoad().find(x => x.id === ppo.dataset.pprintOne);
+    if (p) phepPrintSlips([p]);
+    return;
+  }
+  if (e.target.id === 'phep-print-day-slips') {
+    const targetD = ($('#phep-slip-date')?.value) || window._PHEP_SLIP_DATE || date;
+    window._PHEP_SLIP_DATE = targetD;
+    const slips = phepFilteredForRole(phepLoad()).filter(p => p.status !== 'rejected' && targetD >= p.fromDate && targetD <= p.toDate);
+    if (!slips.length) { showToast(`Không có đơn phép nào ngày ${phepDMY(targetD)}!`, 'info'); return; }
+    phepPrintSlips(slips);
+    return;
+  }
   if (e.target.id === 'pf-cancel-edit') { PHEP_DRAFT = null; PHEP_TAB = 'queue'; phepRender(); return; }
   if (e.target.id === 'pf-submit' && PHEP_DRAFT) {
     const fd = $('#pf-from')?.value || date, td = $('#pf-to')?.value || fd;
@@ -8261,6 +8386,7 @@ document.addEventListener('click', e => {
         reasonCat: PHEP_DRAFT.reasonCat,
         reasonNote: ($('#pf-rnote')?.value || '').trim(),
         leaveType: PHEP_DRAFT.leaveType || 'plan',
+        payType: PHEP_DRAFT.payType || '',
         editedAt: phepNowISO(),
         editedBy: isAdmin() ? 'Quản trị viên' : ('Tổ trưởng ' + oldP.teamName)
       };
@@ -8291,6 +8417,7 @@ document.addEventListener('click', e => {
       reasonCat: PHEP_DRAFT.reasonCat,
       reasonNote: ($('#pf-rnote')?.value || '').trim(),
       leaveType: PHEP_DRAFT.leaveType || 'plan',
+      payType: PHEP_DRAFT.payType || '',
       status: isSelfRec ? 'approved' : (PHEP_DRAFT.byLeader ? 'wait_ql' : 'wait_tt'),
       createdBy: isSelfRec ? ('Người chấm công ' + tm.name) : (PHEP_DRAFT.byLeader ? ('Tổ trưởng ' + tm.name) : ('Trợ lý ' + tm.name)),
       createdAt: nowIso,
@@ -8361,7 +8488,7 @@ document.addEventListener('click', e => {
       fromDate: p.fromDate, toDate: p.toDate, mode: p.mode || 'full',
       fromT: p.fromT || '07:30', toT: p.toT || '11:30',
       reasonCat: p.reasonCat || 'Việc riêng', reasonNote: p.reasonNote || '',
-      leaveType: p.leaveType || 'plan', byLeader: false
+      leaveType: p.leaveType || 'plan', payType: p.payType || '', byLeader: false
     };
     PHEP_TAB = 'new';
     phepRender(); return;
@@ -8409,6 +8536,7 @@ document.addEventListener('change', e => {
   }
   if (e.target.id === 'pf-from' && PHEP_DRAFT) PHEP_DRAFT.fromDate = e.target.value;
   if (e.target.id === 'pf-to' && PHEP_DRAFT) PHEP_DRAFT.toDate = e.target.value;
+  if (e.target.id === 'phep-slip-date') window._PHEP_SLIP_DATE = e.target.value;
   if (e.target.id === 'phep-ym' && PHEP_PERIOD) { PHEP_PERIOD.ym = e.target.value; phepRender(); }
 });
 // Production: no offline test banner or sample attendance seed button
