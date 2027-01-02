@@ -2998,7 +2998,7 @@ function showGuideDialog() {
           <ul style="margin: 0; padding-left: 18px; color: #431407; font-size: 12.5px;">
             <li><b>Hàng ngày:</b> Tạo đơn ngay cạnh tên (nút <b>＋ Phép</b>) → <b>Tổ trưởng duyệt cấp 1</b> (PIN xác nhận 4 số) → <b>QLSX duyệt cấp 2</b> ngay trong ngày.</li>
             <li><b>Riêng Bảo Vệ &amp; Tạp Vụ (X1) và Phụ trợ (X3):</b> Người chấm công trực tiếp duyệt phép có hiệu lực ngay (<b>không chờ QLSX duyệt</b>), chỉ cần xuất in bảng 10 ngày để ký lưu.</li>
-            <li><b>Xưởng 1 (ADT):</b> <b>Bắt buộc in đơn lẻ từng người từng ngày</b> (2 đơn/A4 hoặc 1/2 A4, mẫu <code>BM/MH-10</code>).</li>
+            <li><b>Xưởng 1 (ADT):</b> <b>Bắt buộc in đơn lẻ từng người từng ngày</b> (2 đơn/A4 hoặc 1/2 A4, mẫu <code>BM/MH-10</code>) + <b>in danh sách 10 ngày để Tổ trưởng ký xác nhận</b>.</li>
             <li><b>Xưởng 3 (CH):</b> Dùng <b>bảng tổng hợp 10 ngày/lần</b> (ngày 10, 20 và cuối tháng, <b>không bắt buộc</b> in từng người từng ngày).</li>
             <li><b>Cảnh báo — KHÔNG tự phạt KP:</b> Đơn tạo trong ngày/sau ngày nghỉ tự gắn <b>⚠ Đột xuất/tạo muộn</b> &amp; đếm số lần/tháng. Đơn quên duyệt quá 48h chỉ báo đỏ nhắc nhở, <b>chỉ chuyển KP khi chủ động bấm Không duyệt kèm lý do</b>.</li>
             <li><b>Đơn nghỉ đột xuất chưa ký được:</b> Duyệt online trước, khi NLĐ đi làm lại ký bù rồi tick <b>✓ Đã xác nhận</b>. Không ai ký thay.</li>
@@ -8142,8 +8142,8 @@ function phepGuideHTML() {
           • Trợ lý lập đơn → <b>Tổ trưởng duyệt cấp 1</b> *(gõ PIN xác nhận 4 số, nhớ tạm 15 phút)* → <b>Quản lý sản xuất duyệt cấp 2</b>.<br>
           • Chính Tổ trưởng lập đơn → tự chuyển thẳng lên <b>Quản lý sản xuất duyệt</b>.<br>
           • <b>Riêng Bảo Vệ &amp; Tạp Vụ (X1) và Phụ trợ (X3):</b> Người chấm công trực tiếp duyệt phép và <b>có hiệu lực ngay (P)</b>, không chờ QLSX duyệt — chỉ cần xuất in danh sách 10 ngày để ký lưu.</li>
-        <li><b>Xưởng 1 (ADT):</b> <b>BẮT BUỘC</b> in đơn phép <b>từng người từng ngày</b> (mẫu ARTEX Đồng Tháp <code>BM/MH-10</code>, ghép 2 đơn/tờ A4 hoặc 1/2 A4 nếu lẻ 1 đơn).</li>
-        <li><b>Xưởng 3 (CH):</b> Chốt theo <b>danh sách tổng hợp 10 ngày / lần</b> (ngày 10, 20 &amp; cuối tháng — <b>KHÔNG bắt buộc</b> in đơn lẻ từng người từng ngày; chỉ in lẻ khi cần).</li>
+        <li><b>Xưởng 1 (ADT):</b> (1) <b>BẮT BUỘC</b> in đơn phép <b>từng người từng ngày</b> (mẫu <code>BM/MH-10</code>, ghép 2 đơn/tờ A4 hoặc 1/2 A4); (2) Mỗi <b>10 ngày</b> in <b>danh sách tổng hợp để Tổ trưởng ký xác nhận</b>.</li>
+        <li><b>Xưởng 3 (CH):</b> Chốt theo <b>danh sách tổng hợp 10 ngày / lần</b> (ngày 10, 20 &amp; cuối tháng — <b>KHÔNG bắt buộc</b> in đơn lẻ từng người từng ngày; NLĐ ký từng dòng + lãnh đạo ký chốt).</li>
       </ol>
     </div>
 
@@ -8305,18 +8305,24 @@ function phepPrint10() {
   if (!area) return;
   const pages = Object.entries(byTeam).map(([teamLbl, arr]) => {
     const isSelfTeam = arr.length > 0 && phepIsSelfApprove(arr[0].unit, arr[0].teamId);
+    const isX1Team = arr.length > 0 && arr[0].unit === 'x1';
+    const subTxt = isSelfTeam
+      ? '(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại. Bộ phận do Người chấm công trực tiếp duyệt phép, không qua QLSX.)'
+      : isX1Team
+        ? '(Xưởng 1 ADT: Tổ trưởng ký xác nhận tổng hợp 10 ngày — đã có đơn lẻ từng người từng ngày mẫu BM/MH-10 đính kèm.)'
+        : '(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại trước khi nộp chốt kỳ. Tổ trưởng &amp; QLSX ký duyệt chung ở cuối bảng.)';
     return `
     <div style="page-break-after:always;">
       <h2 style="text-align:center;margin:0 0 4px;">BẢNG TỔNG HỢP ĐƠN PHÉP 10 NGÀY — ${esc(teamLbl)}</h2>
-      <p style="text-align:center;margin:0 0 10px;">${pr.lbl}<br><i style="font-size:11.5px;">${isSelfTeam ? '(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại. Bộ phận do Người chấm công trực tiếp duyệt phép, không qua QLSX.)' : '(Người lao động ký trực tiếp vào dòng của mình — trường hợp đột xuất ký bổ sung khi đi làm lại trước khi nộp chốt kỳ. Tổ trưởng &amp; QLSX ký duyệt chung ở cuối bảng.)'}</i></p>
+      <p style="text-align:center;margin:0 0 10px;">${pr.lbl}<br><i style="font-size:11.5px;">${subTxt}</i></p>
       <table>
-        <thead><tr><th>STT</th><th>Họ tên</th><th>CT/TV</th><th>Ngày nghỉ</th><th>Thời gian nghỉ</th><th>Loại</th><th>Lý do</th><th>Kết quả duyệt online</th><th style="min-width:84px;">NLĐ ký xác nhận</th></tr></thead>
-        <tbody>${arr.map((p,i)=>`<tr style="height:${arr.length<=5?52:arr.length<=12?40:30}px;"><td>${i+1}</td><td class="l">${esc(p.empName)}</td><td>${esc(p.empType||'CT')}</td><td>${phepDMY(p.fromDate)}${p.toDate!==p.fromDate?'→'+phepDMY(p.toDate):''}</td><td>${phepHoursOrDays(p).label}</td><td>${phepIsLateOrUrgent(p)?'Đột xuất/tạo muộn<br><i style="font-size:10px;">(ký bổ sung)</i>':'Báo trước'}</td><td class="l">${esc(p.reasonCat)}${p.reasonNote?' - '+esc(p.reasonNote):''}${p.rejectNote?' [Từ chối: '+esc(p.rejectNote)+']':''}</td><td>${p.status==='approved'?'Đã duyệt (P)':p.status==='rejected'?'Không duyệt (KP)':'Chờ duyệt (P tạm)'}</td><td>${p.workerSigned?'✓ Đã XN':''}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>STT</th><th>Họ tên</th><th>CT/TV</th><th>Ngày nghỉ</th><th>Thời gian nghỉ</th><th>Loại</th><th>Lý do</th><th>Kết quả duyệt online</th><th style="min-width:84px;">${isX1Team ? 'Ghi chú / Kèm đơn' : 'NLĐ ký xác nhận'}</th></tr></thead>
+        <tbody>${arr.map((p,i)=>`<tr style="height:${arr.length<=5?52:arr.length<=12?40:30}px;"><td>${i+1}</td><td class="l">${esc(p.empName)}</td><td>${esc(p.empType||'CT')}</td><td>${phepDMY(p.fromDate)}${p.toDate!==p.fromDate?'→'+phepDMY(p.toDate):''}</td><td>${phepHoursOrDays(p).label}</td><td>${phepIsLateOrUrgent(p)?'Đột xuất/tạo muộn<br><i style="font-size:10px;">(ký bổ sung)</i>':'Báo trước'}</td><td class="l">${esc(p.reasonCat)}${p.reasonNote?' - '+esc(p.reasonNote):''}${p.rejectNote?' [Từ chối: '+esc(p.rejectNote)+']':''}</td><td>${p.status==='approved'?'Đã duyệt (P)':p.status==='rejected'?'Không duyệt (KP)':'Chờ duyệt (P tạm)'}</td><td>${p.workerSigned?'✓ Đã XN':(isX1Team?'Kèm đơn BM/MH-10':'')}</td></tr>`).join('')}</tbody>
       </table>
       <div class="sg">
         ${isSelfTeam
           ? `<div><b>Người chấm công duyệt phép (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i></div><div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>`
-          : `<div><b>Tổ trưởng (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i>${/Đóng Gói/i.test(teamLbl)?`<div style="margin-top:46px;font-weight:700;">${/^X1/i.test(teamLbl)?'Trần Văn Hùng':'Lê Thị Bạch Lê'}</div>`:''}</div><div><b>Quản lý sản xuất</b><br><i>(ký, ghi rõ họ tên)</i><div style="margin-top:46px;font-weight:700;">Trần Hoàng Em</div></div><div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>`}
+          : `<div><b>${isX1Team ? 'Tổ trưởng ký xác nhận' : 'Tổ trưởng'} (${esc(teamLbl)})</b><br><i>(ký, ghi rõ họ tên)</i>${/Đóng Gói/i.test(teamLbl)?`<div style="margin-top:46px;font-weight:700;">${/^X1/i.test(teamLbl)?'Trần Văn Hùng':'Lê Thị Bạch Lê'}</div>`:''}</div><div><b>Quản lý sản xuất</b><br><i>(ký, ghi rõ họ tên)</i><div style="margin-top:46px;font-weight:700;">Trần Hoàng Em</div></div><div><b>Nhân sự kiểm soát</b><br><i>(ký, ghi rõ họ tên)</i></div>`}
       </div>
     </div>`;
   }).join('') || '<p>Không có đơn phép trong kỳ này.</p>';
