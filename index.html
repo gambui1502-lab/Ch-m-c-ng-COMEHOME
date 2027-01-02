@@ -2817,7 +2817,7 @@ function tryLogin() {
     return;
   }
 
-  if (hp(p) === want || (defPin && p === defPin)) {
+  if (hp(p) === want) {
     clearAllSessions();
     role = r;
     try {
