@@ -8283,11 +8283,20 @@ function phepPrintSlips(slips) {
   if (!slips || !slips.length) { showToast('Không có đơn phép nào để in!', 'info'); return; }
   const area = $('#phep-print-area');
   if (!area) return;
+  // Tách riêng từng xưởng & từng tổ — tuyệt đối KHÔNG trộn tổ hay trộn xưởng trên cùng 1 tờ A4!
+  const groups = {};
+  slips.forEach(p => {
+    const k = `${p.unit || ''}|${p.teamId || p.teamName || ''}`;
+    (groups[k] || (groups[k] = [])).push(p);
+  });
   const pages = [];
-  for (let i = 0; i < slips.length; i += 2) {
-    const a = slips[i], b = slips[i + 1];
-    pages.push(`<div class="phep-slip-page">${phepSlipHTML(a)}<div class="phep-slip-cut"></div>${b ? phepSlipHTML(b) : ''}</div>`);
-  }
+  Object.keys(groups).sort().forEach(k => {
+    const arr = groups[k];
+    for (let i = 0; i < arr.length; i += 2) {
+      const a = arr[i], b = arr[i + 1];
+      pages.push(`<div class="phep-slip-page">${phepSlipHTML(a)}<div class="phep-slip-cut"></div>${b ? phepSlipHTML(b) : ''}</div>`);
+    }
+  });
   area.innerHTML = pages.join('');
   area.classList.add('slip-mode');
   document.body.classList.add('printing-phep');
