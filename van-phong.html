@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tăng ca, Nghỉ phép &amp; Công tác Văn phòng – COMEHOME / ARTEX</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root{--bg:#f3f5f9;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--brand:#1d4ed8;--brand2:#dbeafe;
+        --ok:#15803d;--okbg:#dcfce7;--no:#b91c1c;--nobg:#fee2e2;--wait:#b45309;--waitbg:#fef3c7;--info:#1e40af;--infobg:#e0e7ff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  button,input,select,textarea{font:inherit}
+  header{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header .brand{font-weight:700;font-size:17px}
+  header .logo{height:54px;width:auto;display:block;margin-left:8px;background:#fff;padding:5px 10px}
+  header .brand small{display:block;font-weight:400;opacity:.85;font-size:12px}
+  header .who{margin-left:auto;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 12px;cursor:pointer}
+  header button:hover{background:rgba(255,255,255,.28)}
+  nav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 8px;position:sticky;top:0;z-index:5}
+  nav button{border:none;background:none;padding:12px 14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+  nav button.on{color:var(--brand);border-bottom-color:var(--brand)}
+  nav .sep{width:1px;background:var(--line);margin:8px 6px}
+  .badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:12px;margin-left:4px;text-align:center}
+  main{max-width:1100px;margin:16px auto;padding:0 12px 60px}
+  .card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:18px;margin-bottom:16px}
+  h2{margin:0 0 14px;font-size:19px}
+  h3{margin:18px 0 10px;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+  input,select,textarea{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);min-width:0}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand)}
+  input:disabled{background:#f1f5f9;color:var(--muted)}
+  textarea{min-height:64px;resize:vertical}
+  .btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--ink)}
+  .btn:hover{background:#f8fafc}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#1e40af}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.no{background:#fff;border-color:var(--no);color:var(--no)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row.end{justify-content:flex-end}
+  .muted{color:var(--muted);font-size:13px}
+  .apply{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin:14px 0;display:grid;grid-template-columns:repeat(4,110px) 1fr;gap:10px;align-items:end}
+  .apply .ttl{grid-column:1/-1;font-size:13px;color:var(--muted)}
+  .emp{display:grid;grid-template-columns:28px minmax(140px,1.2fr) minmax(150px,2fr) 112px 112px 112px 112px 56px;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+  .emp .k2{background:#fafafa}
+  .lock{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;color:var(--ink);font-weight:600}
+  .emp.head{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;border-bottom:2px solid var(--line)}
+  .emp.off input[type=text],.emp.off input[type=time]{opacity:.4}
+  .emp .hrs{text-align:right;font-weight:700}
+  .emp input[type=checkbox]{width:18px;height:18px}
+  .list .item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fff}
+  .list .item.recv{flex-wrap:wrap}
+  .rcv{display:flex;gap:8px;align-items:center;cursor:default;flex-wrap:wrap}
+  .act-l{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+  .act-in{width:90px}
+  .item .rcv{flex:1 1 100%;padding-left:32px}
+  .rcv .rn{flex:1;min-width:0}
+  .list .item:hover{border-color:#93c5fd;background:#f8fbff}
+  .item .main{flex:1;min-width:0}
+  .item .t{font-weight:700}
+  .item .s{color:var(--muted);font-size:13px;margin-top:2px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .p-wait{background:var(--waitbg);color:var(--wait)}.p-ok{background:var(--okbg);color:var(--ok)}
+  .p-no{background:var(--nobg);color:var(--no)}.p-info{background:var(--infobg);color:var(--info)}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:24px 10px}
+  .modal.show{display:flex}
+  .modal .box{background:#fff;border-radius:12px;max-width:900px;width:100%;padding:18px;position:relative}
+  .modal .box.small{max-width:420px}
+  .modal .x{position:absolute;right:10px;top:8px;border:none;background:none;font-size:26px;cursor:pointer;color:var(--muted)}
+  /* Mẫu giấy */
+  .paper{border:1px solid #94a3b8;padding:16px;background:#fff;font-family:"Times New Roman",serif;font-size:15px}
+  .paper table{border-collapse:collapse;width:100%}
+  .paper th,.paper td{border:1px solid #475569;padding:5px 6px;vertical-align:top}
+  .paper th{background:#f1f5f9;font-size:13px}
+  .paper .ph td{font-size:13px}
+  .paper .ph .ttl{font-size:20px;font-weight:700;text-align:center;vertical-align:middle;width:62%}
+  .paper .ttlbox{display:flex;align-items:center;gap:8px}
+  .paper .ttlbox img{width:118px;height:auto;flex:none}
+  .paper .ttlbox span{flex:1}
+  /* Quốc hiệu, Tiêu ngữ theo Nghị định 30/2020/NĐ-CP: đậm, canh giữa, kẻ ngang dài bằng dòng Tiêu ngữ */
+  .paper .qh{text-align:center;font-size:13px;line-height:1.35;white-space:nowrap}
+  .paper .qh span{display:inline-block;font-size:14px;padding-bottom:3px;border-bottom:1px solid #000}
+  .paper .co{text-align:center}
+  .paper .co img{width:100px;height:auto;display:block;margin:0 auto 4px}
+  .paper .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;font-weight:700}
+  .paper .c{text-align:center}.paper .r{text-align:right}
+  .paper .np p{margin:8px 0}
+  .signs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:14px;border:1px solid #475569}
+  .sign{border-right:1px solid #475569;padding:8px;text-align:center;min-height:120px}
+  .sign:last-child{border-right:none}
+  .signs.s3{grid-template-columns:repeat(3,1fr)}
+  .login{max-width:420px;margin:40px auto}
+  .sign .h{font-weight:700;font-size:14px;margin-bottom:8px}
+  .stamp{display:inline-block;border-radius:8px;padding:6px 8px;font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.35}
+  .stamp .ic{font-size:26px;line-height:1;display:block}
+  .stamp.ok{color:var(--ok);background:var(--okbg)}.stamp.no{color:var(--no);background:var(--nobg)}
+  .stamp.wait{color:var(--wait);background:var(--waitbg)}.stamp.na{color:var(--muted)}
+  .stamp .why{display:block;margin-top:4px;color:#7f1d1d;font-style:italic}
+  .actbox{margin-top:16px;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid var(--line)}
+  /* Toast */
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
+  #toast.show{opacity:1}
+  #toast.err{background:#991b1b}
+  #loading{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#60a5fa,#1d4ed8);display:none;z-index:60}
+  #loading.show{display:block;animation:ld 1s infinite linear}
+  @keyframes ld{0%{opacity:.4}50%{opacity:1}100%{opacity:.4}}
+  table.adm{border-collapse:collapse;width:100%}
+  table.adm th,table.adm td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}
+  table.adm th{font-size:12px;color:var(--muted);text-transform:uppercase}
+  table.adm input[type=text],table.adm select{width:100%}
+  .subnav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .subnav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .subnav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  #reportBox{overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin-top:12px}
+  @media (max-width:720px){
+    .apply{grid-template-columns:1fr 1fr}
+    .apply .wide{grid-column:1/-1}
+    .paper .ttlbox{flex-direction:column}
+    .paper .co,.paper .qh{margin:0 auto}
+    .emp{grid-template-columns:28px 1fr 1fr;grid-template-areas:"c n h" "c d d" "c v r" "c v2 r2"}
+    .emp.head{display:none}
+    .emp>:nth-child(1){grid-area:c}.emp>:nth-child(2){grid-area:n;font-weight:700}.emp>:nth-child(3){grid-area:d}
+    .emp>:nth-child(4){grid-area:v}.emp>:nth-child(5){grid-area:r}.emp>:nth-child(6){grid-area:v2}.emp>:nth-child(7){grid-area:r2}
+    .emp>:nth-child(8){grid-area:h}
+    .apply{grid-template-columns:1fr 1fr}
+    .signs{grid-template-columns:1fr 1fr}
+    .sign:nth-child(2){border-right:none}.sign:nth-child(-n+2){border-bottom:1px solid #475569}
+  }
+  @media print{
+    body{background:#fff}
+    body.print-report > *:not(#printArea){display:none!important}
+    body.print-report #printArea{display:block!important}
+    body.print-paper > *:not(#printArea){display:none!important}
+    body.print-paper #printArea{display:block!important}
+  }
+  #printArea{display:none}
+</style>
+</head>
+<body>
+<div id="loading"></div>
+<header>
+  <a href="index.html" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 11px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;">← Về Chấm công</a>
+  <div class="brand">ARTEX ĐỒNG THÁP<small>Tăng ca, Nghỉ phép &amp; Công tác Văn phòng <span id="vpFbState" style="opacity:.9;font-weight:600;">• Đang kết nối...</span></small></div>
+  <img class="logo" id="logo" alt="Logo ARTEX Đồng Tháp" src="data:image/png;base64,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">
+  <div class="who" id="who"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ===================== TRẠNG THÁI & TIỆN ÍCH ===================== */
+const R = { TBP:'Trưởng BP', BGD:'Ban Giám Đốc', NS:'Nhân sự', NV:'Nhân viên' };
+const L = { TC:'Tăng ca', NP:'Nghỉ phép', CT:'Công tác' };
+const ST = { CHO_TBP:'Chờ Trưởng BP duyệt', CHO_BGD:'Chờ BGĐ duyệt', TBP_TC:'Trưởng BP không duyệt',
+             BGD_OK:'BGĐ đã duyệt', BGD_TC:'BGĐ không duyệt', NS_OK:'Nhân sự đã tiếp nhận' };
+const KQ = { OK:'Duyệt', NO:'Không duyệt', SKIP:'Chuyển thẳng BGĐ' };
+const PHEP = ['Có hưởng lương','Không hưởng lương'];
+
+const S = {
+  pub: null, view: null, inbox: [], pending: 0, lastPending: -1, admin: null, adminTab: 'bp', recvNotes: {}, recvActual: {},
+  token: localStorage.getItem('tc_token') || '',
+  user: JSON.parse(localStorage.getItem('tc_user') || 'null')
+};
+
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD = s => { s = String(s || ''); return s.length >= 10 ? s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(0,4) : s; };
+const fmtDT = s => { s = String(s || ''); return s.length >= 16 ? s.slice(11,16) + ' · ' + fmtD(s) : fmtD(s); };
+const num = n => String(Math.round(Number(n || 0) * 100) / 100).replace('.', ',');
+const isRecv = d => [ST.BGD_OK, ST.BGD_TC, ST.TBP_TC].includes(d.trangThai);
+
+
+/* ==========================================================================
+   FIREBASE RTDB BACKEND ADAPTER — ISOLATED BRANCH '/vp_don'
+   (Port 1:1 từ apps-script/Code.gs — giờ nghỉ trưa chuẩn VP: 11:30–13:00)
+   Tuyệt đối KHÔNG đọc/ghi /x1, /cc, /vp, /dongcont, /phep!
+   ========================================================================== */
+const VP_FB_CONFIG = {
+  apiKey: 'AIzaSyBJYuk9S0a094zSkxZAEoBEU24XDhR97ZA',
+  authDomain: 'comehome-diemdanh.firebaseapp.com',
+  databaseURL: 'https://comehome-diemdanh-default-rtdb.firebaseio.com',
+  projectId: 'comehome-diemdanh',
+  storageBucket: 'comehome-diemdanh.firebasestorage.app',
+  messagingSenderId: '1006530727549',
+  appId: '1:1006530727549:web:7037223b8045270ffc6b14'
+};
+
+const VP_YES = 'Có', VP_NO = 'Không';
+const VP_R = { TBP: 'Trưởng BP', BGD: 'Ban Giám Đốc', NS: 'Nhân sự', NV: 'Nhân viên' };
+const VP_TBP_ROLES = [VP_R.TBP, VP_R.NS];
+const VP_LOAI = { TANG_CA: 'Tăng ca', NGHI_PHEP: 'Nghỉ phép', CONG_TAC: 'Công tác' };
+const VP_MA_LOAI = { TANG_CA: 'TC', NGHI_PHEP: 'NP', CONG_TAC: 'CT' };
+const VP_KQ = { OK: 'Duyệt', NO: 'Không duyệt', SKIP: 'Chuyển thẳng BGĐ' };
+const VP_ST = {
+  CHO_TBP: 'Chờ Trưởng BP duyệt', CHO_BGD: 'Chờ BGĐ duyệt', TBP_TC: 'Trưởng BP không duyệt',
+  BGD_OK: 'BGĐ đã duyệt', BGD_TC: 'BGĐ không duyệt', NS_OK: 'Nhân sự đã tiếp nhận'
+};
+const VP_PHEP = ['Có hưởng lương', 'Không hưởng lương'];
+const VP_NGAY_HIEN_THI = 10;
+const VP_GIO_MOT_NGAY = 8;
+const VP_NGHI_TRUA = ['11:30', '13:00'];
+const VP_GIO_LAM = ['07:30', '17:00'];
+const VP_NGAY_LE_CO_DINH = ['01-01', '04-30', '05-01', '09-02'];
+const VP_NGAY_LE_THEO_NAM = [];
+const VP_LOGO = 'data:image/png;base64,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';
+const DS_NHAN_VIEN = [
+  { bp: 'Phòng Nhân sự', bgd: 'Nguyễn Hữu Hiếu', bgd2: 'Nguyễn Hữu Hưng', tbp: 'Cao Thị Trúc Linh', cu: [],
+    nv: ['Cao Thị Trúc Linh', 'Huỳnh Thị Như Hằng', 'Chế Thị Mai Hiếu', 'Bùi Thị Hồng Gấm', 'Lê Thị Thanh Thúy'] },
+  { bp: 'Phòng Cung ứng', bgd: 'Nguyễn Hữu Hưng', bgd2: 'Dương Nguyên Minh', tbp: 'Đinh Công Trường An', cu: [],
+    nv: ['Đinh Công Trường An', 'Nguyễn Thanh Nhanh', 'Võ Thị Thuỳ Dung', 'Huỳnh Thị Thanh Tuyền', 'Lê Hồng Kháng',
+      'Châu Thị Thanh Thảo', 'Phan Thị Kim Ngân', 'Phạm Kim Ngân', 'Lâm Thị Mộng Hoài', 'Nguyễn Hoàng Long', 'Phan Thị Ngọc Quyên'] },
+  { bp: 'Phòng Kế toán – Kho', bgd: 'Nguyễn Hữu Hiếu', tbp: 'Nguyễn Thị Cẩm Tú', cu: [],
+    nv: ['Nguyễn Thị Cẩm Tú', 'Hà Thị Cẩm Nhanh', 'Võ Hoàng Em', 'Trần Thị Kiêm Yến', 'Lê Minh Tiến', 'Chế Thị Thanh Thảo', 'Hà Thị Thuý An'] },
+  { bp: 'Phòng Shipping', bgd: 'Nguyễn Hữu Hưng', tbp: '', cu: [],
+    nv: ['Lê Thị Trang Thư'] },
+  { bp: 'Bộ phận QA - QC truyền thống', bgd: 'Dương Nguyên Minh', tbp: 'Trần Nhựt Duy', cu: ['Phòng QA'],
+    nv: ['Trần Nhựt Duy', 'Lâm Thị Mộng Cầm', 'Nguyễn Tuấn Kiệt', 'Trần Yến Linh', 'Phạm Ngọc Tỷ'] },
+  { bp: 'Bộ phận GONOGO', bgd: 'Dương Nguyên Minh', tbp: 'Vũ Thái Hưng', cu: ['GONOGO'],
+    nv: ['Vũ Thái Hưng', 'Bùi Vĩnh Phú', 'Trần Tuấn Vũ', 'Nguyễn Thị Ánh Huyền', 'Trần Duy Thanh', 'Trần Tín Nghĩa'] },
+  { bp: 'Bộ phận Sale', bgd: 'Nguyễn Hữu Hưng', tbp: '', cu: [],
+    nv: ['Nguyễn Văn Thông'] },
+  { bp: 'Bộ phận Sản xuất', bgd: 'Dương Nguyên Minh', tbp: 'Trần Hoàng Em', cu: ['Sản xuất'],
+    nv: ['Trần Hoàng Em', 'Lê Thị Bạch Lê', 'Nguyễn Thị Yến Nhi', 'Trần Văn Hùng', 'Nguyễn Thị Kiều Trang', 'Trần Quang Khải',
+      'Nguyễn Hoàng Trường', 'Bùi Minh Điền', 'Ngô Thị Xuân Trang', 'Nguyễn Thị Anh Thi'] },
+  { bp: 'Bảo trì', bgd: 'Dương Nguyên Minh', tbp: 'Trần Hoàng Em', cu: [],
+    nv: ['Nguyễn Văn Ngân', 'Nguyễn Quốc Dinh', 'Huỳnh Văn Tài'] }
+];
+
+let VP_DB_REF = null;
+let VP_DATA = { bp: {}, nv: {}, nd: {}, don: {}, ct: {}, meta: {} };
+let VP_READY = false;
+let VP_ONLINE = false;
+let VP_ERR = '';
+
+function vpSetState(txt, ok) {
+  const el = document.getElementById('vpFbState');
+  if (el) {
+    el.textContent = '• ' + txt;
+    el.style.color = ok ? '#bbf7d0' : '#fde68a';
+  }
+}
+
+function vpUuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'vp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+}
+function vpHash(salt, id, pin) {
+  // Deterministic 2-part hash in pure JS (fast, works offline & http/https)
+  const s = String(salt || '') + ':' + String(id || '') + ':' + String(pin || '');
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 'h2_' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function vpRandPin() {
+  let s = '';
+  for (let i = 0; i < 6; i++) s += Math.floor(Math.random() * 10);
+  return s;
+}
+function vpNowStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function vpTodayStr() { return vpNowStr().slice(0, 10); }
+function vpDaysAgo(n) {
+  const d = new Date(Date.now() - n * 86400000);
+  const p = x => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function vpFmtD(s) { s = String(s || ''); return s.length >= 10 ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : s; }
+function vpFmtDT(s) { s = String(s || ''); return s.length >= 16 ? s.slice(11,16)+' '+vpFmtD(s) : vpFmtD(s); }
+function vpNum(n) { n = Number(n || 0); return String(Math.round(n * 100) / 100).replace('.', ','); }
+function vpEsc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function vpClean(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().replace(/^=+/, '').trim().slice(0, max || 200); }
+function vpIsAct(o) { return o && o.active !== VP_NO; }
+function vpSort(arr) { arr.sort((a, b) => String(a.ten || '').localeCompare(String(b.ten || ''), 'vi')); return arr; }
+function vpIndexBy(arr, k) { const o = {}; arr.forEach(x => { if (x) o[x[k]] = x; }); return o; }
+function vpToArr(map) { return map ? Object.values(map).filter(Boolean) : []; }
+function vpToMin(t) { const p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+function vpNormTime(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return '';
+  return ('0' + m[1]).slice(-2) + ':' + m[2];
+}
+function vpNormDate(s) { s = String(s || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+function vpHours(a, b) {
+  let diff = vpToMin(b) - vpToMin(a);
+  if (diff <= 0) diff += 1440;
+  return Math.round(diff / 60 * 100) / 100;
+}
+function vpMaxNghi(tu, den) {
+  let ms = Date.parse(tu), end = Date.parse(den), n = 0;
+  for (let i = 0; i < 400 && ms <= end; i++, ms += 86400000) {
+    const d = new Date(ms), s = d.toISOString().slice(0, 10);
+    if (d.getUTCDay() !== 0 && VP_NGAY_LE_CO_DINH.indexOf(s.slice(5)) < 0 && VP_NGAY_LE_THEO_NAM.indexOf(s) < 0) n++;
+  }
+  return n;
+}
+function vpGioNghi(a, b) {
+  const ta = vpToMin(a), tb = vpToMin(b);
+  if (tb <= ta) return 0;
+  const t1 = vpToMin(VP_NGHI_TRUA[0]), t2 = vpToMin(VP_NGHI_TRUA[1]);
+  const trua = Math.max(0, Math.min(tb, t2) - Math.max(ta, t1));
+  return Math.round((tb - ta - trua) / 60 * 100) / 100;
+}
+function vpGioNghiNhieuNgay(tu, gTu, den, gDen) {
+  let ms = Date.parse(tu), end = Date.parse(den), tong = 0;
+  for (let i = 0; i < 400 && ms <= end; i++, ms += 86400000) {
+    const s = new Date(ms).toISOString().slice(0, 10);
+    if (!vpMaxNghi(s, s)) continue;
+    let a = s === tu ? gTu : VP_GIO_LAM[0], b = s === den ? gDen : VP_GIO_LAM[1];
+    if (a < VP_GIO_LAM[0]) a = VP_GIO_LAM[0];
+    if (b > VP_GIO_LAM[1]) b = VP_GIO_LAM[1];
+    tong += vpGioNghi(a, b);
+  }
+  return Math.round(tong * 100) / 100;
+}
+function vpGocDong(loai, l) {
+  if (loai === VP_LOAI.TANG_CA) return Number(l.soGio || 0);
+  if (loai === VP_LOAI.NGHI_PHEP && l.gioTu) return Number(l.soGioNghi || 0);
+  return Number(l.soNgay || 0);
+}
+function vpSoTinh(loai, l) {
+  const co = l.thucTe !== '' && l.thucTe != null;
+  const n = co ? Number(l.thucTe) : vpGocDong(loai, l);
+  if (loai === VP_LOAI.NGHI_PHEP && l.gioTu) return co ? Math.round(n / VP_GIO_MOT_NGAY * 100) / 100 : Number(l.soNgay || 0);
+  return n;
+}
+function vpGocThucTe(loai, l) { return l.thucTe !== '' && l.thucTe != null ? Number(l.thucTe) : vpGocDong(loai, l); }
+function vpNgayGui(d) { return String(d.guiLuc || d.ngay).slice(0, 10); }
+function vpIsRecv(d) { return d.trangThai === VP_ST.BGD_OK || d.trangThai === VP_ST.BGD_TC || d.trangThai === VP_ST.TBP_TC; }
+function vpSalt() { return (VP_DATA.meta && VP_DATA.meta.salt) || 'comehome_vp'; }
+function vpTbpBpIds(u) {
+  if (VP_TBP_ROLES.indexOf(u.vaiTro) < 0) return [];
+  return vpToArr(VP_DATA.bp).filter(b => vpIsAct(b) && b.tbpId === u.id).map(b => b.id);
+}
+function vpNvTheoTen(ten) {
+  const t = String(ten || '').toLowerCase();
+  return vpToArr(VP_DATA.nv).find(n => vpIsAct(n) && String(n.ten).toLowerCase() === t) || null;
+}
+function vpNdTheoTen(ten) {
+  const t = String(ten || '').toLowerCase();
+  return vpToArr(VP_DATA.nd).find(u => vpIsAct(u) && String(u.ten).toLowerCase() === t) || null;
+}
+function vpAllowedBpIds(u) {
+  const active = vpToArr(VP_DATA.bp).filter(vpIsAct);
+  if (u.vaiTro === VP_R.BGD) return [];
+  if (u.vaiTro === VP_R.NS) return active.map(b => b.id);
+  const ids = vpTbpBpIds(u);
+  const nv = u._nv || vpNvTheoTen(u.ten);
+  if (nv && ids.indexOf(nv.bpId) < 0 && active.some(b => b.id === nv.bpId)) ids.push(nv.bpId);
+  return ids;
+}
+function vpPubUser(u) {
+  const ids = vpTbpBpIds(u);
+  const nv = u._nv || vpNvTheoTen(u.ten);
+  return { id: u.id, ten: u.ten, vaiTro: u.vaiTro, laTbp: ids.length > 0, tbpBpIds: ids,
+    nvId: nv ? nv.id : '', bpId: nv ? nv.bpId : '', bpIds: vpAllowedBpIds(u) };
+}
+function vpMine(u, d) {
+  if (u.vaiTro === VP_R.NS) return true;
+  if (u.vaiTro === VP_R.TBP) return d.tbpId === u.id;
+  if (u.vaiTro === VP_R.BGD) return d.trangThai !== VP_ST.CHO_TBP && d.trangThai !== VP_ST.TBP_TC;
+  return false;
+}
+function vpIsPendingFor(u, d) {
+  if (u.vaiTro === VP_R.TBP) return d.trangThai === VP_ST.CHO_TBP;
+  if (u.vaiTro === VP_R.BGD) return d.trangThai === VP_ST.CHO_BGD;
+  if (u.vaiTro === VP_R.NS) return vpIsRecv(d) || (d.trangThai === VP_ST.CHO_TBP && d.tbpId === u.id);
+  return false;
+}
+function vpGroupLines() {
+  const g = {};
+  vpToArr(VP_DATA.ct).forEach(l => { (g[l.donId] = g[l.donId] || []).push(l); });
+  return g;
+}
+function vpView(d, lines) {
+  const v = { ...d };
+  v.lines = lines.map(l => ({
+    id: l.id, hoTen: l.hoTen, noiDung: l.noiDung || '', gioVao: l.gioVao || '', gioRa: l.gioRa || '',
+    gioVao2: l.gioVao2 || '', gioRa2: l.gioRa2 || '', soGio: Number(l.soGio || 0),
+    tuNgay: l.tuNgay || '', denNgay: l.denNgay || '', soNgay: Number(l.soNgay || 0),
+    loaiPhep: l.loaiPhep || '', lyDo: l.lyDo || '',
+    thucTe: l.thucTe === '' || l.thucTe == null ? null : Number(l.thucTe),
+    gioTu: l.gioTu || '', gioDen: l.gioDen || '', soGioNghi: Number(l.soGioNghi || 0),
+    bpNv: l.bpNv || '', goc: vpGocDong(d.loai, l)
+  }));
+  v.tongGio = Math.round(v.lines.reduce((s, l) => s + l.soGio, 0) * 100) / 100;
+  v.coThucTe = v.lines.some(l => l.thucTe !== null);
+  v.tongGoc = Math.round(v.lines.reduce((s, l) => s + l.goc, 0) * 100) / 100;
+  v.tongThucTe = Math.round(v.lines.reduce((s, l) => s + (l.thucTe !== null ? l.thucTe : l.goc), 0) * 100) / 100;
+  return v;
+}
+function vpViewsOf(dons) {
+  const g = vpGroupLines();
+  return dons.map(d => vpView(d, g[d.id] || [])).sort((a, b) => a.guiLuc < b.guiLuc ? 1 : a.guiLuc > b.guiLuc ? -1 : 0);
+}
+function vpNextCode(loaiKey, today) {
+  const prefix = (VP_MA_LOAI[loaiKey] || 'TC') + '-' + today.slice(2, 4) + today.slice(5, 7) + '-';
+  let max = 0;
+  vpToArr(VP_DATA.don).forEach(d => {
+    if (d.ma && d.ma.indexOf(prefix) === 0) { const n = parseInt(d.ma.slice(prefix.length), 10); if (n > max) max = n; }
+  });
+  return prefix + ('00' + (max + 1)).slice(-3);
+}
+
+// Local session store (does not clutter Firebase!)
+const VP_SESS_KEY = 'vp_don_sessions_v1';
+function vpGetSess(token) {
+  try {
+    const m = JSON.parse(localStorage.getItem(VP_SESS_KEY) || '{}');
+    const s = m[token];
+    if (!s || Date.now() > s.exp) return null;
+    return s;
+  } catch (e) { return null; }
+}
+function vpSetSess(token, uid) {
+  try {
+    const m = JSON.parse(localStorage.getItem(VP_SESS_KEY) || '{}');
+    m[token] = { uid, exp: Date.now() + 21600 * 1000 };
+    localStorage.setItem(VP_SESS_KEY, JSON.stringify(m));
+  } catch (e) {}
+}
+function vpDelSess(token) {
+  try {
+    const m = JSON.parse(localStorage.getItem(VP_SESS_KEY) || '{}');
+    delete m[token];
+    localStorage.setItem(VP_SESS_KEY, JSON.stringify(m));
+  } catch (e) {}
+}
+function vpAuth(token, roles) {
+  if (!token) throw new Error('SESSION: Vui lòng đăng nhập.');
+  const ss = vpGetSess(token);
+  if (!ss) throw new Error('SESSION: Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+  if (ss.uid.indexOf('E:') === 0) {
+    const nv = VP_DATA.nv[ss.uid.slice(2)];
+    if (!nv || !vpIsAct(nv)) throw new Error('SESSION: Tài khoản không còn hoạt động.');
+    if (roles && roles.indexOf(VP_R.NV) < 0) throw new Error('Bạn không có quyền thực hiện thao tác này.');
+    vpSetSess(token, ss.uid);
+    return { id: nv.id, ten: nv.ten, vaiTro: VP_R.NV, _nv: nv };
+  }
+  const u = VP_DATA.nd[ss.uid];
+  if (!u || !vpIsAct(u)) throw new Error('SESSION: Tài khoản không còn hoạt động.');
+  if (roles && roles.indexOf(u.vaiTro) < 0) throw new Error('Bạn không có quyền thực hiện thao tác này.');
+  vpSetSess(token, ss.uid);
+  return u;
+}
+
+function vpSavePatch(patch) {
+  if (!VP_DB_REF) throw new Error('Chưa kết nối Firebase /vp_don. Vui lòng kiểm tra mạng hoặc Firebase Rules.');
+  return VP_DB_REF.update(patch);
+}
+
+// First-time auto-seed (EXACT 9 departments, 49 employees, 3 BGĐ, 5 Trưởng BP, HR Cao Thị Trúc Linh)
+async function vpEnsureSeed() {
+  if (vpToArr(VP_DATA.bp).length > 0 && vpToArr(VP_DATA.nd).length > 0) return;
+  const salt = vpUuid();
+  const nd = {}, bp = {}, nv = {};
+  const seedUsers = [
+    ['Nguyễn Hữu Hiếu', VP_R.BGD], ['Dương Nguyên Minh', VP_R.BGD],
+    ['Nguyễn Hữu Hưng', VP_R.BGD], ['Cao Thị Trúc Linh', VP_R.NS]
+  ];
+  const byName = {};
+  seedUsers.forEach(([ten, role]) => {
+    const id = vpUuid(), pin = vpRandPin();
+    nd[id] = { id, ten, vaiTro: role, pinHash: vpHash(salt, id, pin), pin, active: VP_YES, sai: '0', khoaDen: '' };
+    byName[ten.toLowerCase() + '|' + role] = nd[id];
+  });
+  const bgdDefault = byName['nguyễn hữu hưng|' + VP_R.BGD].id;
+  DS_NHAN_VIEN.forEach(g => {
+    const bgd = byName[g.bgd.toLowerCase() + '|' + VP_R.BGD];
+    const bgd2 = g.bgd2 ? byName[g.bgd2.toLowerCase() + '|' + VP_R.BGD] : null;
+    let tbp = null;
+    if (g.tbp) {
+      tbp = byName[g.tbp.toLowerCase() + '|' + VP_R.TBP] || byName[g.tbp.toLowerCase() + '|' + VP_R.NS];
+      if (!tbp) {
+        const id = vpUuid(), pin = vpRandPin();
+        tbp = { id, ten: g.tbp, vaiTro: VP_R.TBP, pinHash: vpHash(salt, id, pin), pin, active: VP_YES, sai: '0', khoaDen: '' };
+        nd[id] = tbp;
+        byName[g.tbp.toLowerCase() + '|' + VP_R.TBP] = tbp;
+      }
+    }
+    const bpId = vpUuid();
+    bp[bpId] = { id: bpId, ten: g.bp, tbpId: tbp ? tbp.id : '', bgdId: bgd ? bgd.id : bgdDefault, bgdId2: bgd2 ? bgd2.id : '', active: VP_YES };
+    g.nv.forEach(ten => {
+      const id = vpUuid();
+      const hasTk = Object.values(nd).some(u => u.ten.toLowerCase() === ten.toLowerCase());
+      const pin = hasTk ? '' : vpRandPin();
+      nv[id] = { id, ten, bpId, active: VP_YES, pinHash: hasTk ? '' : vpHash(salt, id, pin), pin, sai: '0', khoaDen: '' };
+    });
+  });
+  const meta = { salt, defaultBgd: bgdDefault, seededAt: vpNowStr() };
+  VP_DATA = { bp, nv, nd, don: {}, ct: {}, meta };
+  await VP_DB_REF.set(VP_DATA);
+}
+
+let VP_INIT_PROMISE = null;
+function vpConnect() {
+  if (VP_INIT_PROMISE) return VP_INIT_PROMISE;
+  VP_INIT_PROMISE = new Promise((resolve, reject) => {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(VP_FB_CONFIG);
+      const db = firebase.database();
+      VP_DB_REF = db.ref('vp_don');
+      db.ref('.info/connected').on('value', s => {
+        VP_ONLINE = !!s.val();
+        if (VP_READY) vpSetState(VP_ONLINE ? 'Đã đồng bộ trực tuyến' : 'Mất mạng (đang chờ)', VP_ONLINE);
+      });
+      let first = true;
+      VP_DB_REF.on('value', async snap => {
+        const v = snap.val();
+        if (v) {
+          VP_DATA = {
+            bp: v.bp || {}, nv: v.nv || {}, nd: v.nd || {},
+            don: v.don || {}, ct: v.ct || {}, meta: v.meta || {}
+          };
+        }
+        if (first) {
+          first = false;
+          try {
+            if (!v || !v.bp || !v.nd) await vpEnsureSeed();
+            VP_READY = true;
+            vpSetState('Đã đồng bộ trực tuyến', true);
+            resolve(true);
+          } catch (e) {
+            VP_ERR = e.message || String(e);
+            vpSetState('Lỗi khởi tạo /vp_don', false);
+            reject(e);
+          }
+        }
+      }, err => {
+        VP_ERR = (err && err.code) ? err.code : String(err);
+        vpSetState('Chưa mở Rule /vp_don trên Firebase', false);
+        if (first) { first = false; reject(new Error('Chưa đọc được nhánh /vp_don trên Firebase (' + VP_ERR + '). Vui lòng mở Rule "vp_don":{".read":true,".write":true} trong Firebase Console!')); }
+      });
+    } catch (e) {
+      vpSetState('Lỗi Firebase', false);
+      reject(e);
+    }
+  });
+  return VP_INIT_PROMISE;
+}
+
+// Monthly report HTML builder (ported verbatim from Code.gs)
+function vpStepText(kq, ten, luc, emptyText) {
+  if (!kq) return vpEsc(emptyText);
+  if (kq === VP_KQ.SKIP) return 'Chuyển thẳng BGĐ<br>(đơn có TBP ' + vpEsc(ten) + ')';
+  const cls = kq === VP_KQ.OK ? 'ok' : 'no';
+  const icon = kq === VP_KQ.OK ? '✔ ' : '✘ ';
+  return '<span class="' + cls + '">' + icon + vpEsc(kq) + '</span><br>' + vpEsc(ten) + '<br>' + vpEsc(vpFmtDT(luc));
+}
+function vpBuildReport(month, loaiKey) {
+  month = /^\d{4}-\d{2}$/.test(String(month)) ? String(month) : vpTodayStr().slice(0, 7);
+  loaiKey = VP_LOAI[loaiKey] ? loaiKey : 'TANG_CA';
+  const first = month + '-01', last = month + '-31';
+  const lines = vpGroupLines();
+  const rows = []; let pending = 0;
+  vpToArr(VP_DATA.don).forEach(d => {
+    if (d.loai !== VP_LOAI[loaiKey]) return;
+    const ls = lines[d.id] || [];
+    const inMonth = loaiKey === 'TANG_CA' ? d.ngay.slice(0, 7) === month : ls.some(l => l.tuNgay <= last && l.denNgay >= first);
+    if (!inMonth) return;
+    if (d.trangThai === VP_ST.CHO_TBP || d.trangThai === VP_ST.CHO_BGD) { pending++; return; }
+    ls.forEach(l => rows.push({ d, l }));
+  });
+  rows.sort((a, b) => {
+    const ka = (loaiKey === 'TANG_CA' ? a.d.ngay : a.l.tuNgay) + a.d.bpTen + a.l.hoTen;
+    const kb = (loaiKey === 'TANG_CA' ? b.d.ngay : b.l.tuNgay) + b.d.bpTen + b.l.hoTen;
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+  const sum = {};
+  rows.forEach(r => {
+    if (r.d.bgdKq !== VP_KQ.OK) return;
+    const k = r.l.nvId || r.l.hoTen;
+    const s = sum[k] || (sum[k] = { hoTen: r.l.hoTen, bpTen: r.l.bpNv || r.d.bpTen, lan: 0, gio: 0, coLuong: 0, khongLuong: 0, gioNghi: 0, ngayCT: 0 });
+    s.lan++;
+    const n = vpSoTinh(r.d.loai, r.l);
+    if (loaiKey === 'TANG_CA') s.gio += n;
+    else if (loaiKey === 'CONG_TAC') s.ngayCT += n;
+    else {
+      if (r.l.loaiPhep === VP_PHEP[0]) s.coLuong += n; else s.khongLuong += n;
+      if (r.l.gioTu) s.gioNghi += vpGocThucTe(r.d.loai, r.l);
+    }
+  });
+  Object.keys(sum).forEach(k => ['gio','coLuong','khongLuong','gioNghi','ngayCT'].forEach(f => sum[k][f] = Math.round(sum[k][f]*100)/100));
+  const summary = Object.values(sum).sort((a, b) => (a.bpTen + a.hoTen).localeCompare(b.bpTen + b.hoTen, 'vi'));
+  return { month, loaiKey, loai: VP_LOAI[loaiKey], rows, summary, pending, at: vpNowStr() };
+}
+function vpReportHead(rep, tieuDe) {
+  const mm = rep.month.slice(5) + '/' + rep.month.slice(0, 4);
+  return '<html><head><meta charset="utf-8"><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#111}h1{font-size:16px;text-align:center;margin:6px 0 2px}h2{font-size:12px;margin:14px 0 4px}.sub{text-align:center;margin-bottom:8px}.co{font-weight:bold}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:3px 4px;vertical-align:top}th{background:#e5e7eb}.c{text-align:center}.r{text-align:right}.ok{color:#15803d;font-weight:bold}.no{color:#b91c1c;font-weight:bold}.sig{width:100%;margin-top:18px}.sig td{border:none;text-align:center;font-weight:bold;height:70px}</style></head><body>' +
+    '<div><img src="' + VP_LOGO + '" width="100" height="52" alt="Logo ARTEX Đồng Tháp" style="margin-left:36px"></div>' +
+    '<div class="co">CÔNG TY CP ARTEX ĐỒNG THÁP</div><h1>TỔNG HỢP ' + tieuDe + ' THÁNG ' + mm + '</h1>' +
+    '<div class="sub">Dùng để chấm công · Lập lúc ' + vpEsc(vpFmtDT(rep.at)) + (rep.by ? ' · Người lập: ' + vpEsc(rep.by) : '') + '</div>' +
+    (rep.pending ? '<p class="no">Lưu ý: còn ' + rep.pending + ' đơn trong tháng đang chờ duyệt, chưa có trong bảng này.</p>' : '');
+}
+function vpReportHtml(rep) {
+  const nsCell = d => '<td>' + (d.nsLuc ? vpEsc(d.nsTen) + '<br>' + vpEsc(vpFmtDT(d.nsLuc)) + (d.nsGhiChu ? '<br><b class="no">NS ghi nhận: ' + vpEsc(d.nsGhiChu) + '</b>' : '') : 'Chưa tiếp nhận') + '</td>';
+  const foot = '<table class="sig"><tr><td>Người lập</td><td>TP Nhân sự</td><td>Ban Giám Đốc</td></tr></table></body></html>';
+  if (rep.loaiKey === 'CONG_TAC') {
+    const h = [vpReportHead(rep, 'GIẤY ĐI CÔNG TÁC')];
+    h.push('<h2>1. Chi tiết</h2><table><thead><tr><th>STT</th><th>Mã giấy</th><th>Bộ phận</th><th>Họ tên</th><th>Từ ngày</th><th>Đến ngày</th><th>Số ngày (giấy)</th><th>Ngày thực tế</th><th>Nơi đến</th><th>Nội dung công việc</th><th>Không bấm vân tay</th><th>Ban Giám Đốc</th><th>Ý kiến / lý do</th><th>Nhân sự tiếp nhận</th></tr></thead><tbody>');
+    if (!rep.rows.length) h.push('<tr><td colspan="14" class="c">Không có giấy nào.</td></tr>');
+    rep.rows.forEach((r, i) => {
+      const d = r.d, l = r.l, co = l.thucTe !== '' && l.thucTe != null;
+      h.push(`<tr><td class="c">${i+1}</td><td>${vpEsc(d.ma)}</td><td>${vpEsc(l.bpNv||d.bpTen)}</td><td>${vpEsc(l.hoTen)}</td><td class="c">${vpFmtD(l.tuNgay)}</td><td class="c">${vpFmtD(l.denNgay)}</td><td class="r">${vpNum(l.soNgay)}</td><td class="r${co&&Number(l.thucTe)!==Number(l.soNgay)?' no':''}">${co?vpNum(l.thucTe):'—'}</td><td>${vpEsc(d.noiDen)}</td><td>${vpEsc(d.noiDungCT)}</td><td class="c">${d.khongVanTay===VP_YES?'☑':'☐'}</td><td>${vpStepText(d.bgdKq,d.bgdTen,d.bgdLuc,'—')}</td><td>${vpEsc(d.bgdLyDo?'BGĐ: '+d.bgdLyDo:'')}</td>${nsCell(d)}</tr>`);
+    });
+    h.push('</tbody></table><h2>2. Tổng hợp theo nhân viên (chỉ giấy BGĐ đã duyệt)</h2><table><thead><tr><th>STT</th><th>Họ tên</th><th>Bộ phận</th><th>Số giấy</th><th>Tổng ngày công tác</th></tr></thead><tbody>');
+    if (!rep.summary.length) h.push('<tr><td colspan="5" class="c">Không có dữ liệu.</td></tr>');
+    let tot = 0;
+    rep.summary.forEach((s, i) => { h.push(`<tr><td class="c">${i+1}</td><td>${vpEsc(s.hoTen)}</td><td>${vpEsc(s.bpTen)}</td><td class="c">${s.lan}</td><td class="r">${vpNum(s.ngayCT)}</td></tr>`); tot += s.ngayCT; });
+    if (rep.summary.length) h.push(`<tr><td colspan="4" class="r"><b>Tổng cộng</b></td><td class="r"><b>${vpNum(tot)}</b></td></tr>`);
+    h.push('</tbody></table>' + foot);
+    return h.join('');
+  }
+  const tc = rep.loaiKey === 'TANG_CA';
+  const h = [vpReportHead(rep, tc ? 'ĐĂNG KÝ TĂNG CA' : 'ĐƠN NGHỈ PHÉP')];
+  h.push('<h2>1. Chi tiết</h2><table><thead><tr><th>STT</th>');
+  if (tc) h.push('<th>Ngày</th><th>Mã đơn</th><th>Bộ phận</th><th>Họ tên</th><th>Nội dung tăng ca</th><th>Vào 1</th><th>Ra 1</th><th>Vào 2</th><th>Ra 2</th><th>Tổng giờ (đơn)</th><th>Giờ thực tế</th>');
+  else h.push('<th>Mã đơn</th><th>Bộ phận</th><th>Họ tên</th><th>Từ ngày</th><th>Đến ngày</th><th>Nghỉ theo giờ</th><th>Số ngày (đơn)</th><th>Thực tế</th><th>Loại phép</th><th>Lý do</th>');
+  h.push('<th>Trưởng BP</th><th>Ban Giám Đốc</th><th>Ý kiến / lý do</th><th>Nhân sự tiếp nhận</th></tr></thead><tbody>');
+  if (!rep.rows.length) h.push('<tr><td colspan="16" class="c">Không có đơn nào.</td></tr>');
+  const tt = (l, goc, dv) => (l.thucTe === '' || l.thucTe == null) ? '<td class="r">—</td>' : `<td class="r${Number(l.thucTe)!==Number(goc||0)?' no':''}">${vpNum(l.thucTe)}${dv?' '+dv:''}</td>`;
+  rep.rows.forEach((r, i) => {
+    const d = r.d, l = r.l;
+    h.push(`<tr><td class="c">${i+1}</td>`);
+    if (tc) h.push(`<td class="c">${vpFmtD(d.ngay)}</td><td>${vpEsc(d.ma)}</td><td>${vpEsc(d.bpTen)}</td><td>${vpEsc(l.hoTen)}</td><td>${vpEsc(l.noiDung)}</td><td class="c">${vpEsc(l.gioVao)}</td><td class="c">${vpEsc(l.gioRa)}</td><td class="c">${vpEsc(l.gioVao2)}</td><td class="c">${vpEsc(l.gioRa2)}</td><td class="r">${vpNum(l.soGio)}</td>${tt(l,l.soGio)}`);
+    else h.push(`<td>${vpEsc(d.ma)}</td><td>${vpEsc(d.bpTen)}</td><td>${vpEsc(l.hoTen)}</td><td class="c">${vpFmtD(l.tuNgay)}</td><td class="c">${vpFmtD(l.denNgay)}</td><td class="c">${l.gioTu?vpEsc(l.gioTu+'–'+l.gioDen)+'<br>('+vpNum(l.soGioNghi)+' giờ)':''}</td><td class="r">${vpNum(l.soNgay)}</td>${l.gioTu?tt(l,l.soGioNghi,'giờ'):tt(l,l.soNgay,'ngày')}<td>${vpEsc(l.loaiPhep)}</td><td>${vpEsc(l.lyDo)}</td>`);
+    h.push(`<td>${vpStepText(d.tbpKq,d.tbpTen,d.tbpLuc,d.tbpId?'':'Không qua TBP')}</td><td>${vpStepText(d.bgdKq,d.bgdTen,d.bgdLuc,'—')}</td><td>${vpEsc([d.tbpYk?'TBP: '+d.tbpYk:'',d.bgdLyDo?'BGĐ: '+d.bgdLyDo:''].filter(Boolean).join(' · '))}</td>${nsCell(d)}</tr>`);
+  });
+  h.push('</tbody></table><h2>2. Tổng hợp theo nhân viên (chỉ đơn BGĐ đã duyệt; ưu tiên số thực tế Nhân sự ghi nhận)</h2><table><thead><tr><th>STT</th><th>Họ tên</th><th>Bộ phận</th><th>Số đơn</th>');
+  h.push(tc ? '<th>Tổng giờ tăng ca</th>' : '<th>Ngày phép có lương</th><th>Ngày phép không lương</th><th>Trong đó nghỉ theo giờ (giờ)</th>');
+  h.push('</tr></thead><tbody>');
+  if (!rep.summary.length) h.push('<tr><td colspan="7" class="c">Không có dữ liệu.</td></tr>');
+  let tot=0,t1=0,t2=0,t3=0;
+  rep.summary.forEach((s, i) => {
+    h.push(`<tr><td class="c">${i+1}</td><td>${vpEsc(s.hoTen)}</td><td>${vpEsc(s.bpTen)}</td><td class="c">${s.lan}</td>`);
+    if (tc) { h.push(`<td class="r">${vpNum(s.gio)}</td>`); tot += s.gio; }
+    else { h.push(`<td class="r">${vpNum(s.coLuong)}</td><td class="r">${vpNum(s.khongLuong)}</td><td class="r">${s.gioNghi?vpNum(s.gioNghi):''}</td>`); t1+=s.coLuong;t2+=s.khongLuong;t3+=s.gioNghi; }
+    h.push('</tr>');
+  });
+  if (rep.summary.length) h.push(`<tr><td colspan="4" class="r"><b>Tổng cộng</b></td>${tc?`<td class="r"><b>${vpNum(tot)}</b></td>`:`<td class="r"><b>${vpNum(t1)}</b></td><td class="r"><b>${vpNum(t2)}</b></td><td class="r"><b>${t3?vpNum(t3):''}</b></td>`}</tr>`);
+  h.push('</tbody></table>' + (tc?'':`<p>Nghỉ theo giờ quy đổi ${VP_GIO_MOT_NGAY} giờ = 1 ngày (không tính nghỉ trưa ${VP_NGHI_TRUA.join('–')}) và đã cộng vào số ngày phép.</p>`) + foot);
+  return h.join('');
+}
+
+const VP_API = {
+  async getPublicData() {
+    await vpConnect();
+    return {
+      departments: vpSort(vpToArr(VP_DATA.bp).filter(vpIsAct).map(d => ({ id: d.id, ten: d.ten }))),
+      employees: vpSort(vpToArr(VP_DATA.nv).filter(vpIsAct).map(e => ({ id: e.id, ten: e.ten, bpId: e.bpId }))),
+      users: vpSort(vpToArr(VP_DATA.nd).filter(vpIsAct).map(u => ({ id: u.id, ten: u.ten, vaiTro: u.vaiTro }))),
+      today: vpTodayStr(), leCoDinh: VP_NGAY_LE_CO_DINH, leTheoNam: VP_NGAY_LE_THEO_NAM,
+      gioMotNgay: VP_GIO_MOT_NGAY, nghiTrua: VP_NGHI_TRUA, gioLam: VP_GIO_LAM
+    };
+  },
+  async login(id, pin) {
+    await vpConnect();
+    id = String(id || '');
+    let kind = id.slice(0, 2), rid = id.slice(2), u, mapKey = 'nd';
+    if (kind !== 'E:' && kind !== 'U:') { kind = 'U:'; rid = id; }
+    if (kind === 'E:') {
+      const nv = VP_DATA.nv[rid];
+      if (!nv || !vpIsAct(nv)) throw new Error('Tài khoản không tồn tại hoặc đã ngưng.');
+      u = vpNdTheoTen(nv.ten);
+      if (!u) { u = nv; mapKey = 'nv'; }
+    } else {
+      u = VP_DATA.nd[rid];
+    }
+    if (!u || !vpIsAct(u)) throw new Error('Tài khoản không tồn tại hoặc đã ngưng.');
+    if (!u.pinHash) throw new Error('Tài khoản chưa có PIN. Vui lòng báo Nhân sự cấp PIN.');
+    const now = vpNowStr();
+    if (u.khoaDen && u.khoaDen > now) throw new Error('Nhập sai PIN quá nhiều lần. Thử lại sau ' + vpFmtDT(u.khoaDen) + '.');
+    if (vpHash(vpSalt(), u.id, String(pin || '')) !== u.pinHash) {
+      let sai = Number(u.sai || 0) + 1;
+      const patch = {};
+      if (sai >= 5) {
+        const d = new Date(Date.now() + 10 * 60000);
+        const p = x => String(x).padStart(2, '0');
+        u.sai = '0';
+        u.khoaDen = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      } else { u.sai = String(sai); }
+      patch[`${mapKey}/${u.id}/sai`] = u.sai;
+      patch[`${mapKey}/${u.id}/khoaDen`] = u.khoaDen || '';
+      await vpSavePatch(patch);
+      throw new Error(sai >= 5 ? 'Sai PIN 5 lần, tài khoản bị khóa 10 phút.' : 'Sai mã PIN (lần ' + sai + '/5).');
+    }
+    if (u.sai !== '0' || u.khoaDen) {
+      u.sai = '0'; u.khoaDen = '';
+      await vpSavePatch({ [`${mapKey}/${u.id}/sai`]: '0', [`${mapKey}/${u.id}/khoaDen`]: '' });
+    }
+    const token = vpUuid() + vpUuid();
+    vpSetSess(token, (mapKey === 'nv' ? 'E:' : '') + u.id);
+    return { token, user: vpPubUser(mapKey === 'nv' ? { id: u.id, ten: u.ten, vaiTro: VP_R.NV, _nv: u } : u) };
+  },
+  async ssoFromMainAdmin() {
+    await vpConnect();
+    if (sessionStorage.getItem('dd_master_admin_session') !== 'admin') throw new Error('Chưa đăng nhập Admin ở app chính.');
+    const ns = vpToArr(VP_DATA.nd).find(u => vpIsAct(u) && u.vaiTro === VP_R.NS);
+    if (!ns) throw new Error('Chưa có tài khoản Nhân sự trong /vp_don.');
+    const token = vpUuid() + vpUuid();
+    vpSetSess(token, ns.id);
+    return { token, user: vpPubUser(ns) };
+  },
+  async logout(token) { vpDelSess(token); return true; },
+  async whoAmI(token) { await vpConnect(); return vpPubUser(vpAuth(token)); },
+  async changePin(token, oldPin, newPin) {
+    await vpConnect();
+    const me = vpAuth(token), u = me._nv || me, mapKey = me._nv ? 'nv' : 'nd';
+    if (vpHash(vpSalt(), u.id, String(oldPin || '')) !== u.pinHash) throw new Error('PIN hiện tại không đúng.');
+    if (!/^\d{4,8}$/.test(String(newPin || ''))) throw new Error('PIN mới phải gồm 4–8 chữ số.');
+    u.pinHash = vpHash(vpSalt(), u.id, String(newPin)); u.pin = String(newPin);
+    await vpSavePatch({ [`${mapKey}/${u.id}/pinHash`]: u.pinHash, [`${mapKey}/${u.id}/pin`]: u.pin });
+    return true;
+  },
+  async submitRequest(p) {
+    await vpConnect(); p = p || {};
+    const loaiKey = VP_LOAI[p.loai] ? p.loai : 'TANG_CA';
+    const me = vpAuth(p.token);
+    if (me.vaiTro === VP_R.BGD) throw new Error('Ban Giám Đốc không cần lập đơn.');
+    let myBps = vpAllowedBpIds(me);
+    if (!myBps.length) throw new Error('Tài khoản của bạn chưa thuộc bộ phận nào. Vui lòng báo Nhân sự.');
+    const lines = Array.isArray(p.lines) ? p.lines : [];
+    if (!lines.length) throw new Error('Đơn chưa có nhân viên nào.');
+    if (lines.length > 200) throw new Error('Một đơn tối đa 200 dòng.');
+    let bp = null, tenBgd = null;
+    const meNv = me._nv || vpNvTheoTen(me.ten);
+    if (loaiKey === 'NGHI_PHEP') {
+      if (!meNv || !vpIsAct(meNv)) throw new Error('Tên của bạn chưa có trong danh sách nhân viên. Vui lòng báo Nhân sự.');
+      if (lines.length !== 1 || lines[0].nvId !== meNv.id) throw new Error('Bạn chỉ được xin nghỉ phép cho chính mình.');
+      p.bpId = meNv.bpId;
+      if (myBps.indexOf(meNv.bpId) < 0) myBps.push(meNv.bpId);
+    }
+    if (loaiKey === 'CONG_TAC') {
+      myBps = vpToArr(VP_DATA.bp).filter(vpIsAct).map(b => b.id);
+      tenBgd = vpToArr(VP_DATA.nd).filter(u => vpIsAct(u) && u.vaiTro === VP_R.BGD).map(u => String(u.ten).toLowerCase());
+    } else {
+      bp = VP_DATA.bp[p.bpId];
+      if (!bp || !vpIsAct(bp)) throw new Error('Vui lòng chọn bộ phận/tổ.');
+      if (myBps.indexOf(bp.id) < 0) throw new Error('Bạn chỉ được lập đơn cho bộ phận của mình.');
+    }
+    const today = vpTodayStr(), now = vpNowStr();
+    let ngay = today;
+    if (loaiKey === 'TANG_CA') {
+      ngay = vpNormDate(p.ngay) || today;
+      if (ngay < vpDaysAgo(31) || ngay > vpDaysAgo(-60)) throw new Error('Ngày tăng ca chỉ được chọn trong khoảng 31 ngày trước đến 60 ngày tới.');
+    }
+    const ct = {};
+    if (loaiKey === 'CONG_TAC') {
+      ct.tu = vpNormDate(p.tuNgay); ct.den = vpNormDate(p.denNgay);
+      if (!ct.tu || !ct.den) throw new Error('Vui lòng chọn ngày đi công tác (từ ngày / đến ngày).');
+      if (ct.den < ct.tu) throw new Error('"Đến ngày" phải sau hoặc bằng "Từ ngày".');
+      ct.so = Math.round((Date.parse(ct.den) - Date.parse(ct.tu)) / 86400000) + 1;
+      if (ct.so > 60) throw new Error('Một giấy đi công tác tối đa 60 ngày.');
+      ct.noiDung = vpClean(p.noiDung, 1000); ct.noiDen = vpClean(p.noiDen, 300);
+      if (!ct.noiDung) throw new Error('Vui lòng nhập nội dung công việc.');
+      if (!ct.noiDen) throw new Error('Vui lòng nhập nơi đến.');
+    }
+    const seen = {};
+    const outLines = lines.map((l, i) => {
+      const emp = VP_DATA.nv[l.nvId];
+      if (!emp || !vpIsAct(emp)) throw new Error(`Dòng ${i+1}: nhân viên không hợp lệ.`);
+      if (seen[emp.id]) throw new Error(`Nhân viên ${emp.ten} bị chọn trùng.`);
+      seen[emp.id] = true;
+      if (tenBgd && tenBgd.indexOf(String(emp.ten).toLowerCase()) >= 0) throw new Error(emp.ten + ' thuộc Ban Giám Đốc, không cử trong giấy công tác.');
+      if (bp ? emp.bpId !== bp.id : myBps.indexOf(emp.bpId) < 0) throw new Error(emp.ten + ' không thuộc bộ phận bạn được lập đơn.');
+      const o = { id: vpUuid(), nvId: emp.id, hoTen: emp.ten, noiDung: '', gioVao: '', gioRa: '', soGio: '', tuNgay: '', denNgay: '', soNgay: '', loaiPhep: '', lyDo: '', gioVao2: '', gioRa2: '', thucTe: '', gioTu: '', gioDen: '', soGioNghi: '', bpNv: (VP_DATA.bp[emp.bpId] || {}).ten || '' };
+      if (loaiKey === 'TANG_CA') {
+        o.gioVao = vpNormTime(l.gioVao); o.gioRa = vpNormTime(l.gioRa);
+        if (!o.gioVao || !o.gioRa) throw new Error(emp.ten + ': giờ vào / giờ ra khung 1 không hợp lệ.');
+        o.gioVao2 = vpNormTime(l.gioVao2); o.gioRa2 = vpNormTime(l.gioRa2);
+        if (!o.gioVao2 !== !o.gioRa2) throw new Error(emp.ten + ': khung giờ 2 phải nhập đủ giờ vào và giờ ra.');
+        o.noiDung = vpClean(l.noiDung, 300);
+        if (!o.noiDung) throw new Error(emp.ten + ': vui lòng nhập nội dung tăng ca.');
+        o.soGio = String(Math.round((vpHours(o.gioVao, o.gioRa) + (o.gioVao2 ? vpHours(o.gioVao2, o.gioRa2) : 0)) * 100) / 100);
+      } else if (loaiKey === 'NGHI_PHEP') {
+        if (l.theoGio) {
+          o.tuNgay = vpNormDate(l.tuNgay); o.denNgay = vpNormDate(l.denNgay) || o.tuNgay;
+          if (!o.tuNgay) throw new Error('Vui lòng chọn ngày bắt đầu nghỉ.');
+          if (o.denNgay < o.tuNgay) throw new Error('Ngày kết thúc nghỉ phải sau hoặc bằng ngày bắt đầu.');
+          if (Date.parse(o.denNgay) - Date.parse(o.tuNgay) > 59 * 86400000) throw new Error('Một đơn nghỉ tối đa 60 ngày.');
+          if (!vpMaxNghi(o.tuNgay, o.denNgay)) throw new Error('Khoảng ngày đã chọn là Chủ nhật / ngày lễ.');
+          o.gioTu = vpNormTime(l.gioTu); o.gioDen = vpNormTime(l.gioDen);
+          if (!o.gioTu || !o.gioDen) throw new Error('Vui lòng nhập giờ bắt đầu nghỉ và giờ kết thúc nghỉ.');
+          if (o.tuNgay === o.denNgay && o.gioDen <= o.gioTu) throw new Error('Giờ kết thúc nghỉ phải sau giờ bắt đầu nghỉ.');
+          let gn = vpGioNghiNhieuNgay(o.tuNgay, o.gioTu, o.denNgay, o.gioDen);
+          if (!(gn > 0)) throw new Error('Khoảng thời gian đã chọn không có giờ làm việc nào.');
+          if (l.soGioNghi !== undefined && l.soGioNghi !== null && String(l.soGioNghi).trim() !== '') {
+            const sua = Number(String(l.soGioNghi).replace(',', '.')), maxGio = vpMaxNghi(o.tuNgay, o.denNgay) * VP_GIO_MOT_NGAY;
+            if (!(sua > 0) || Math.round(sua * 4) !== sua * 4) throw new Error('Số giờ nghỉ không hợp lệ (bội số của 0,25 giờ).');
+            if (sua > maxGio) throw new Error('Số giờ nghỉ tối đa ' + maxGio + ' giờ.');
+            gn = sua;
+          }
+          o.soGioNghi = String(gn);
+          o.soNgay = String(Math.round(gn / VP_GIO_MOT_NGAY * 100) / 100);
+        } else {
+          o.tuNgay = vpNormDate(l.tuNgay); o.denNgay = vpNormDate(l.denNgay);
+          if (!o.tuNgay || !o.denNgay) throw new Error('Vui lòng chọn từ ngày / đến ngày.');
+          if (o.denNgay < o.tuNgay) throw new Error('"Đến ngày" phải sau hoặc bằng "Từ ngày".');
+          const n = Number(l.soNgay);
+          if (!(n > 0) || n > 60 || Math.round(n * 2) !== n * 2) throw new Error('Số ngày nghỉ không hợp lệ (bội số của 0,5).');
+          const maxN = vpMaxNghi(o.tuNgay, o.denNgay);
+          if (!maxN) throw new Error('Khoảng ngày đã chọn là Chủ nhật / ngày lễ.');
+          if (n > maxN) throw new Error(`Số ngày nghỉ tối đa là ${maxN} ngày (không tính Chủ nhật và ngày lễ).`);
+          o.soNgay = String(n);
+        }
+        if (VP_PHEP.indexOf(l.loaiPhep) < 0) throw new Error('Vui lòng chọn loại phép.');
+        o.loaiPhep = l.loaiPhep; o.lyDo = vpClean(l.lyDo, 300);
+        if (!o.lyDo) throw new Error('Vui lòng nhập lý do nghỉ.');
+      } else {
+        o.tuNgay = ct.tu; o.denNgay = ct.den; o.soNgay = String(ct.so);
+      }
+      return o;
+    });
+    if (loaiKey === 'CONG_TAC') {
+      const tenBp = []; outLines.forEach(o => { if (tenBp.indexOf(o.bpNv) < 0) tenBp.push(o.bpNv); });
+      bp = { id: VP_DATA.nv[outLines[0].nvId].bpId, ten: tenBp.join(', ') };
+    }
+    let tbp = null, skipTbp = null;
+    if (loaiKey !== 'CONG_TAC') {
+      tbp = bp.tbpId ? VP_DATA.nd[bp.tbpId] : null;
+      if (tbp && (!vpIsAct(tbp) || VP_TBP_ROLES.indexOf(tbp.vaiTro) < 0)) tbp = null;
+      if (tbp) {
+        const tl = tbp.ten.toLowerCase();
+        if (me.ten.toLowerCase() === tl || outLines.some(o => o.hoTen.toLowerCase() === tl)) { skipTbp = tbp; tbp = null; }
+      }
+    }
+    const bgds = vpToArr(VP_DATA.nd).filter(u => vpIsAct(u) && u.vaiTro === VP_R.BGD);
+    const byId = vpIndexBy(bgds, 'id');
+    const bgd = byId[bp.bgdId] || byId[VP_DATA.meta.defaultBgd] || bgds[0];
+    if (!bgd) throw new Error('Chưa có tài khoản Ban Giám Đốc.');
+    const bgd2 = bp.bgdId2 && byId[bp.bgdId2] && bp.bgdId2 !== bgd.id ? byId[bp.bgdId2] : null;
+    const don = {
+      id: vpUuid(), ma: vpNextCode(loaiKey, today), loai: VP_LOAI[loaiKey], bpId: bp.id, bpTen: bp.ten,
+      nguoiLap: me.ten, ngay, guiLuc: now, trangThai: tbp ? VP_ST.CHO_TBP : VP_ST.CHO_BGD,
+      tbpId: tbp ? tbp.id : '', tbpTen: tbp ? tbp.ten : (skipTbp ? skipTbp.ten : ''),
+      tbpKq: skipTbp ? VP_KQ.SKIP : '', tbpLuc: skipTbp ? now : '', tbpYk: '',
+      bgdId: bgd.id, bgdTen: 'Ban Giám Đốc', bgdKq: '', bgdLuc: '', bgdLyDo: '', nsTen: '', nsLuc: '',
+      ghiChu: vpClean(p.ghiChu, 500), bgdId2: bgd2 ? bgd2.id : '', nsGhiChu: '', nguoiLapId: me.id,
+      noiDungCT: ct.noiDung || '', noiDen: ct.noiDen || '', khongVanTay: loaiKey === 'CONG_TAC' ? (p.khongVanTay === false ? VP_NO : VP_YES) : ''
+    };
+    const patch = { ['don/' + don.id]: don };
+    outLines.forEach(o => { o.donId = don.id; o.ma = don.ma; patch['ct/' + o.id] = o; });
+    await vpSavePatch(patch);
+    return vpView(don, outLines);
+  },
+  async listMyRequests(token) {
+    await vpConnect();
+    const u = vpAuth(token), ids = vpTbpBpIds(u), since = vpDaysAgo(VP_NGAY_HIEN_THI);
+    const nv = u._nv || vpNvTheoTen(u.ten), lines = vpGroupLines(), ten = u.ten.toLowerCase();
+    const dons = vpToArr(VP_DATA.don).filter(d => {
+      if (vpNgayGui(d) < since) return false;
+      if (ids.indexOf(d.bpId) >= 0 || d.nguoiLapId === u.id) return true;
+      if (!d.nguoiLapId && String(d.nguoiLap).toLowerCase() === ten) return true;
+      return nv ? (lines[d.id] || []).some(l => l.nvId === nv.id) : false;
+    });
+    return vpViewsOf(dons);
+  },
+  async getInbox(token) {
+    await vpConnect();
+    const u = vpAuth(token), since = vpDaysAgo(u.vaiTro === VP_R.BGD ? VP_NGAY_HIEN_THI : 62);
+    const dons = vpToArr(VP_DATA.don).filter(d => vpMine(u, d) && (vpIsPendingFor(u, d) || vpNgayGui(d) >= since));
+    return {
+      user: vpPubUser(u), items: vpViewsOf(dons),
+      pending: dons.filter(d => vpIsPendingFor(u, d)).length,
+      pendingTbp: dons.filter(d => d.trangThai === VP_ST.CHO_TBP && d.tbpId === u.id).length,
+      pendingRecv: u.vaiTro === VP_R.NS ? dons.filter(vpIsRecv).length : 0
+    };
+  },
+  async pendingCount(token) {
+    await vpConnect(); const u = vpAuth(token);
+    return vpToArr(VP_DATA.don).filter(d => vpMine(u, d) && vpIsPendingFor(u, d)).length;
+  },
+  async listRequests(token, month) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]);
+    month = /^\d{4}-\d{2}$/.test(String(month)) ? String(month) : vpTodayStr().slice(0, 7);
+    return vpViewsOf(vpToArr(VP_DATA.don).filter(d => d.ngay.slice(0, 7) === month));
+  },
+  async decide(token, id, approve, note) {
+    await vpConnect(); const u = vpAuth(token, [VP_R.TBP, VP_R.BGD, VP_R.NS]);
+    const d = VP_DATA.don[id]; if (!d) throw new Error('Không tìm thấy đơn.');
+    note = vpClean(note, 500); const now = vpNowStr();
+    if (u.vaiTro !== VP_R.BGD) {
+      if (d.tbpId !== u.id) throw new Error('Đơn này không thuộc quyền duyệt của bạn.');
+      if (d.trangThai !== VP_ST.CHO_TBP) throw new Error('Đơn đã được xử lý trước đó.');
+      if (!approve && !note) throw new Error('Vui lòng nhập lý do không phê duyệt.');
+      d.tbpTen = u.ten; d.tbpKq = approve ? VP_KQ.OK : VP_KQ.NO; d.tbpLuc = now; d.tbpYk = note;
+      d.trangThai = approve ? VP_ST.CHO_BGD : VP_ST.TBP_TC;
+    } else {
+      if (d.trangThai !== VP_ST.CHO_BGD) throw new Error('Đơn chưa đến bước BGĐ hoặc đã được xử lý.');
+      if (!approve && !note) throw new Error('Vui lòng nhập lý do không phê duyệt.');
+      if (d.bgdId !== u.id) { if (d.bgdId2 === u.id) d.bgdId2 = d.bgdId; d.bgdId = u.id; }
+      d.bgdTen = u.ten; d.bgdKq = approve ? VP_KQ.OK : VP_KQ.NO; d.bgdLuc = now; d.bgdLyDo = note;
+      d.trangThai = approve ? VP_ST.BGD_OK : VP_ST.BGD_TC;
+    }
+    await vpSavePatch({ ['don/' + d.id]: d });
+    return vpViewsOf([d])[0];
+  },
+  async hrReceive(token, ids, notes, actuals) {
+    await vpConnect(); const u = vpAuth(token, [VP_R.NS]);
+    const want = {}; (ids || []).forEach(i => { want[String(i)] = true; });
+    notes = notes && typeof notes === 'object' ? notes : {};
+    actuals = actuals && typeof actuals === 'object' ? actuals : {};
+    const lines = vpGroupLines();
+    const dons = vpToArr(VP_DATA.don).filter(d => want[d.id] && vpIsRecv(d));
+    const patch = {};
+    dons.forEach(d => {
+      const a = actuals[d.id]; if (!a || typeof a !== 'object' || d.trangThai !== VP_ST.BGD_OK) return;
+      (lines[d.id] || []).forEach(l => {
+        const raw = a[l.id]; if (raw === undefined || raw === null || String(raw).trim() === '') return;
+        const x = Number(String(raw).replace(',', '.'));
+        const gio = d.loai === VP_LOAI.TANG_CA || (d.loai === VP_LOAI.NGHI_PHEP && l.gioTu);
+        if (!(x >= 0)) throw new Error(`${d.ma} – ${l.hoTen}: số thực tế không hợp lệ.`);
+        if (d.loai === VP_LOAI.TANG_CA && x > 24) throw new Error(`${d.ma} – ${l.hoTen}: tối đa 24 giờ.`);
+        if (gio && d.loai === VP_LOAI.NGHI_PHEP && x > VP_GIO_MOT_NGAY * 60) throw new Error(`${d.ma} – ${l.hoTen}: số giờ nghỉ quá lớn.`);
+        if (!gio && (x > 60 || Math.round(x * 2) !== x * 2)) throw new Error(`${d.ma} – ${l.hoTen}: số ngày phải là bội số 0,5.`);
+        l.thucTe = String(Math.round(x * 100) / 100);
+        patch['ct/' + l.id + '/thucTe'] = l.thucTe;
+      });
+    });
+    const now = vpNowStr();
+    dons.forEach(d => {
+      d.nsTen = u.ten; d.nsLuc = now; d.trangThai = VP_ST.NS_OK; d.nsGhiChu = vpClean(notes[d.id], 500);
+      patch['don/' + d.id] = d;
+    });
+    if (Object.keys(patch).length) await vpSavePatch(patch);
+    return dons.length;
+  },
+  async deleteOldData(token, xoaThat) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]);
+    const t = vpTodayStr(); let y = Number(t.slice(0,4)), m = Number(t.slice(5,7)) - 2;
+    if (m <= 0) { m += 12; y--; }
+    const cuoi = y + '-' + ('0' + m).slice(-2);
+    const lines = vpGroupLines(), xoa = {};
+    let soTC = 0, soNP = 0, soCT = 0;
+    vpToArr(VP_DATA.don).forEach(d => {
+      let th = d.ngay.slice(0, 7);
+      if (vpNgayGui(d).slice(0, 7) > th) th = vpNgayGui(d).slice(0, 7);
+      (lines[d.id] || []).forEach(l => { if (l.denNgay && l.denNgay.slice(0,7) > th) th = l.denNgay.slice(0,7); });
+      if (!th || th > cuoi) return;
+      xoa[d.id] = true;
+      if (d.loai === VP_LOAI.TANG_CA) soTC++; else if (d.loai === VP_LOAI.CONG_TAC) soCT++; else soNP++;
+    });
+    const kq = { thangCuoi: cuoi, tangCa: soTC, nghiPhep: soNP, congTac: soCT, daXoa: false };
+    if (!xoaThat || !(soTC + soNP + soCT)) return kq;
+    const patch = {};
+    Object.keys(xoa).forEach(id => { patch['don/' + id] = null; });
+    vpToArr(VP_DATA.ct).forEach(l => { if (xoa[l.donId]) patch['ct/' + l.id] = null; });
+    await vpSavePatch(patch);
+    kq.daXoa = true;
+    return kq;
+  },
+  async getMonthlyReport(token, month, loaiKey) {
+    await vpConnect(); const u = vpAuth(token, [VP_R.NS]);
+    const rep = vpBuildReport(month, loaiKey); rep.by = u.ten;
+    return { html: vpReportHtml(rep), rows: rep.rows.length, pending: rep.pending, month: rep.month, loai: rep.loai };
+  },
+  async exportMonthlyPdf(token, month, loaiKey) {
+    await vpConnect(); const u = vpAuth(token, [VP_R.NS]);
+    const rep = vpBuildReport(month, loaiKey); rep.by = u.ten;
+    const htmlStr = vpReportHtml(rep);
+    const w = window.open('', '_blank');
+    if (w) { w.document.write(htmlStr); w.document.close(); setTimeout(() => { try { w.print(); } catch (e) {} }, 400); }
+    else { $('#printArea').innerHTML = htmlStr; document.body.classList.add('print-report'); window.print(); document.body.classList.remove('print-report'); }
+    return { fileName: `Tong hop ${rep.loaiKey} ${rep.month}.pdf`, base64: '', url: '' };
+  },
+  async adminGetData(token) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]);
+    const nds = vpToArr(VP_DATA.nd);
+    const bps = vpSort(vpToArr(VP_DATA.bp).map(d => ({ id: d.id, ten: d.ten, tbpId: d.tbpId || '', bgdId: d.bgdId || '', bgdId2: d.bgdId2 || '', active: vpIsAct(d) })));
+    const nvs = vpSort(vpToArr(VP_DATA.nv).map(e => {
+      const tk = nds.find(u => vpIsAct(u) && u.ten.toLowerCase() === String(e.ten).toLowerCase());
+      return { id: e.id, ten: e.ten, bpId: e.bpId, active: vpIsAct(e), pin: tk ? '' : (e.pin || ''), tkDuyet: tk ? tk.vaiTro : '' };
+    }));
+    const users = vpSort(nds.map(u => ({ id: u.id, ten: u.ten, vaiTro: u.vaiTro, active: vpIsAct(u), pin: u.pin || '' })));
+    return { departments: bps, employees: nvs, users, defaultBgd: (VP_DATA.meta && VP_DATA.meta.defaultBgd) || '' };
+  },
+  async adminSaveDepartment(token, d) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]); d = d || {};
+    const ten = vpClean(d.ten, 100); if (!ten) throw new Error('Vui lòng nhập tên bộ phận.');
+    if (vpToArr(VP_DATA.bp).some(x => x.id !== d.id && x.ten.toLowerCase() === ten.toLowerCase())) throw new Error('Tên bộ phận đã tồn tại.');
+    const o = d.id ? { ...VP_DATA.bp[d.id] } : { id: vpUuid() };
+    o.ten = ten; o.tbpId = d.tbpId || ''; o.bgdId = d.bgdId || ''; o.bgdId2 = d.bgdId2 || ''; o.active = d.active === false ? VP_NO : VP_YES;
+    await vpSavePatch({ ['bp/' + o.id]: o });
+    return VP_API.adminGetData(token);
+  },
+  async adminSaveEmployee(token, e) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]); e = e || {};
+    const ten = vpClean(e.ten, 100); if (!ten) throw new Error('Vui lòng nhập họ tên.');
+    if (!VP_DATA.bp[e.bpId]) throw new Error('Vui lòng chọn bộ phận.');
+    const o = e.id ? { ...VP_DATA.nv[e.id] } : { id: vpUuid(), sai: '0', khoaDen: '' };
+    const pin = String(e.pin || '').trim();
+    if (pin && !/^\d{4,8}$/.test(pin)) throw new Error('PIN phải gồm 4–8 chữ số.');
+    o.ten = ten; o.bpId = e.bpId; o.active = e.active === false ? VP_NO : VP_YES;
+    if (pin) { o.pinHash = vpHash(vpSalt(), o.id, pin); o.pin = pin; o.sai = '0'; o.khoaDen = ''; }
+    else if (!o.pinHash && !vpNdTheoTen(o.ten)) { const rp = vpRandPin(); o.pinHash = vpHash(vpSalt(), o.id, rp); o.pin = rp; }
+    await vpSavePatch({ ['nv/' + o.id]: o });
+    return VP_API.adminGetData(token);
+  },
+  async adminImportEmployees(token, text) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]);
+    const bpByName = {}; vpToArr(VP_DATA.bp).forEach(b => { bpByName[b.ten.toLowerCase()] = b; });
+    const exists = {}; vpToArr(VP_DATA.nv).forEach(n => { exists[(n.ten + '|' + n.bpId).toLowerCase()] = true; });
+    let added = 0, skipped = 0; const newBps = [], patch = {};
+    String(text || '').split(/\r?\n/).forEach(line => {
+      const parts = line.split(/\t|;|\|/).map(s => vpClean(s, 100));
+      const ten = parts[0], bpTen = parts[1];
+      if (!ten || !bpTen || /^(họ tên|ho ten|stt)$/i.test(ten)) { if (line.trim()) skipped++; return; }
+      let bp = bpByName[bpTen.toLowerCase()];
+      if (!bp) {
+        bp = { id: vpUuid(), ten: bpTen, tbpId: '', bgdId: (VP_DATA.meta && VP_DATA.meta.defaultBgd) || '', active: VP_YES };
+        patch['bp/' + bp.id] = bp; bpByName[bpTen.toLowerCase()] = bp; newBps.push(bpTen);
+      }
+      const key = (ten + '|' + bp.id).toLowerCase();
+      if (exists[key]) { skipped++; return; }
+      exists[key] = true;
+      const id = vpUuid(), hasTk = !!vpNdTheoTen(ten), rp = hasTk ? '' : vpRandPin();
+      patch['nv/' + id] = { id, ten, bpId: bp.id, active: VP_YES, pinHash: hasTk ? '' : vpHash(vpSalt(), id, rp), pin: rp, sai: '0', khoaDen: '' };
+      added++;
+    });
+    if (Object.keys(patch).length) await vpSavePatch(patch);
+    return { added, skipped, newDepartments: newBps, data: await VP_API.adminGetData(token) };
+  },
+  async adminSaveUser(token, x) {
+    await vpConnect(); const me = vpAuth(token, [VP_R.NS]); x = x || {};
+    const ten = vpClean(x.ten, 100); if (!ten) throw new Error('Vui lòng nhập họ tên.');
+    if ([VP_R.TBP, VP_R.BGD, VP_R.NS].indexOf(x.vaiTro) < 0) throw new Error('Vai trò không hợp lệ.');
+    const pin = String(x.pin || '').trim();
+    if (pin && !/^\d{4,8}$/.test(pin)) throw new Error('PIN phải gồm 4–8 chữ số.');
+    const o = x.id ? { ...VP_DATA.nd[x.id] } : { id: vpUuid(), sai: '0', khoaDen: '' };
+    if (!x.id && !pin) throw new Error('Vui lòng đặt PIN cho người dùng mới.');
+    if (o.id === me.id && (x.active === false || x.vaiTro !== VP_R.NS)) throw new Error('Không thể tự ngưng hoặc đổi vai trò của chính mình.');
+    o.ten = ten; o.vaiTro = x.vaiTro; o.active = x.active === false ? VP_NO : VP_YES;
+    if (pin) { o.pinHash = vpHash(vpSalt(), o.id, pin); o.pin = pin; o.sai = '0'; o.khoaDen = ''; }
+    await vpSavePatch({ ['nd/' + o.id]: o });
+    return VP_API.adminGetData(token);
+  },
+  async adminSetDefaultBgd(token, userId) {
+    await vpConnect(); vpAuth(token, [VP_R.NS]);
+    const u = VP_DATA.nd[userId];
+    if (!u || u.vaiTro !== VP_R.BGD) throw new Error('Người được chọn không phải BGĐ.');
+    await vpSavePatch({ 'meta/defaultBgd': u.id });
+    return VP_API.adminGetData(token);
+  }
+};
+
+let loadingCount = 0;
+async function call(fn, ...args) {
+  loadingCount++; $('#loading').classList.add('show');
+  try {
+    if (!VP_API[fn]) throw new Error('Không có hàm: ' + fn);
+    return await VP_API[fn](...args);
+  } catch (err) {
+    let m = (err && err.message) || String(err);
+    m = m.replace(/^(Exception|Error):\s*/, '');
+    if (m.indexOf('SESSION:') >= 0) { clearSession(); render(); m = m.replace('SESSION:', '').trim(); }
+    throw new Error(m);
+  } finally {
+    if (--loadingCount <= 0) { loadingCount = 0; $('#loading').classList.remove('show'); }
+  }
+}
+
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = '', isErr ? 5000 : 3000);
+}
+const fail = e => toast(e.message || String(e), true);
+
+function openModal(html, small) {
+  $('#modalBox').className = 'box' + (small ? ' small' : '');
+  $('#modalBox').innerHTML = '<button class="x" onclick="closeModal()" title="Đóng">×</button>' + html;
+  $('#modal').classList.add('show');
+}
+function closeModal() { $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function pillClass(st) {
+  if (st === ST.CHO_TBP || st === ST.CHO_BGD) return 'p-wait';
+  if (st === ST.BGD_OK) return 'p-ok';
+  if (st === ST.NS_OK) return 'p-info';
+  return 'p-no';
+}
+function todayVN() { return S.pub && S.pub.today ? S.pub.today : new Date().toISOString().slice(0,10); }
+
+/* ===================== PHIÊN ĐĂNG NHẬP ===================== */
+function saveSession(token, user) {
+  S.token = token; S.user = user;
+  localStorage.setItem('tc_token', token); localStorage.setItem('tc_user', JSON.stringify(user));
+}
+function clearSession() {
+  S.token = ''; S.user = null; S.inbox = []; S.pending = 0; S.lastPending = -1; S.admin = null;
+  localStorage.removeItem('tc_token'); localStorage.removeItem('tc_user');
+  document.title = 'Đăng ký Tăng ca & Nghỉ phép';
+}
+
+/** Các tab theo vai trò. Chưa đăng nhập thì app bị khóa (chỉ có màn hình đăng nhập). */
+function tabs() {
+  const u = S.user, t = [];
+  if (!u) return t;
+  if (u.vaiTro === R.BGD) return [['pending','Chờ duyệt','pending'],['done','Đã xử lý']]; // Ban Giám Đốc không lập đơn
+  if (u.vaiTro === R.NS) {
+    if (u.laTbp) t.push(['pending','Chờ duyệt (Trưởng BP)','pendingTbp']);
+    t.push(['recv','Chờ tiếp nhận','pendingRecv'],['all','Tất cả đơn'],['report','Tổng hợp tháng'],['admin','Quản trị'],['|']);
+  } else if (u.vaiTro === R.TBP) t.push(['pending','Chờ duyệt','pending'],['done','Đã xử lý'],['|']);
+  t.push(['tc','Lập đơn tăng ca'],['np','Lập đơn nghỉ phép'],['ct','Giấy đi công tác'],['sent', u.laTbp ? 'Đơn của bộ phận' : 'Đơn đã gửi']);
+  return t;
+}
+/** Trưởng BP (kể cả Nhân sự kiêm Trưởng BP): mục "Đơn đã gửi" hiện mọi đơn của bộ phận mình. */
+function isLockedUser() { return !!(S.user && S.user.laTbp); }
+/** Các bộ phận người đang đăng nhập được lập đơn (bộ phận mình; Trưởng BP thêm bộ phận phụ trách; Nhân sự: tất cả). */
+function myDepartments() {
+  const ids = (S.user && S.user.bpIds) || [];
+  return S.pub.departments.filter(d => ids.includes(d.id));
+}
+function defaultBp() {
+  const list = myDepartments();
+  return list.some(d => d.id === S.user.bpId) ? S.user.bpId : list.length === 1 ? list[0].id : '';
+}
+
+function renderHeader() {
+  $('#who').innerHTML = S.user
+    ? `<span>👤 <b>${esc(S.user.ten)}</b> · ${esc(S.user.vaiTro)}</span>
+       <button onclick="showChangePin()">Đổi PIN</button><button onclick="doLogout()">Đăng xuất</button>`
+    : '';
+  const ts = tabs();
+  if (!ts.length) { S.view = null; $('#nav').innerHTML = ''; $('#nav').style.display = 'none'; return; }
+  $('#nav').style.display = '';
+  if (!S.view || !ts.some(t => t[0] === S.view)) S.view = ts[0][0];
+  $('#nav').innerHTML = ts.map(t => t[0] === '|' ? '<span class="sep"></span>' :
+    `<button class="${S.view === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${esc(t[1])}${t[2] && S[t[2]] ? `<span class="badge">${S[t[2]]}</span>` : ''}</button>`).join('');
+}
+
+function go(v) { S.view = v; render(); }
+
+function render() {
+  renderHeader();
+  const m = $('#main');
+  if (!S.pub) { m.innerHTML = '<div class="card empty">Đang tải dữ liệu…</div>'; return; }
+  if (!S.user) return viewLogin();
+  ({ tc: viewTC, np: viewNP, ct: viewCT, sent: viewSent, pending: viewPending, done: viewDone,
+     recv: viewRecv, all: viewAll, report: viewReport, admin: viewAdmin })[S.view]();
+}
+
+/* ===================== LẬP ĐƠN TĂNG CA ===================== */
+function bpOptions(sel, placeholder) {
+  const list = myDepartments();
+  if (!sel) sel = defaultBp();
+  return (list.length === 1 ? '' : `<option value="">${placeholder || '— Chọn bộ phận/tổ —'}</option>`) +
+    list.map(d => `<option value="${esc(d.id)}" ${d.id === sel ? 'selected' : ''}>${esc(d.ten)}</option>`).join('');
+}
+function empsOf(bpId) { return S.pub.employees.filter(e => e.bpId === bpId); }
+function personOptions(bpId, sel) {
+  const list = bpId ? empsOf(bpId) : [];
+  return '<option value="">— Chọn họ tên —</option>' +
+    list.map(e => `<option value="${esc(e.id)}" ${e.id === sel ? 'selected' : ''}>${esc(e.ten)}</option>`).join('');
+}
+function timeCells(c) {
+  return `<input type="time" class="vao" title="Giờ vào 1" ${c}><input type="time" class="ra" title="Giờ ra 1" ${c}>
+          <input type="time" class="vao2 k2" title="Giờ vào 2 (không bắt buộc)" ${c}><input type="time" class="ra2 k2" title="Giờ ra 2 (không bắt buộc)" ${c}>`;
+}
+const noBp = () => '<div class="card empty">Tài khoản của bạn chưa thuộc bộ phận nào nên chưa lập đơn được. Vui lòng báo Nhân sự.</div>';
+
+function viewTC() {
+  if (!myDepartments().length) return $('#main').innerHTML = noBp();
+  $('#main').innerHTML = `
+  <div class="card">
+    <h2>Biên bản đăng ký tăng ca <span class="muted">(BM-QT-NS-54-01)</span></h2>
+    <div class="grid">
+      <label class="f">Bộ phận / Tổ *<select id="tcBp">${bpOptions('')}</select></label>
+      <label class="f">Người đề nghị tăng ca<div class="lock">${esc(S.user.ten)}</div></label>
+      <label class="f">Ngày tăng ca *<input type="date" id="tcNgay" value="${todayVN()}"></label>
+    </div>
+    <div class="apply">
+      <div class="ttl">Giờ mặc định – tự điền khi tick chọn nhân viên (sửa lại từng người ở bảng dưới nếu khác). Khung 2 không bắt buộc.</div>
+      <label class="f">Giờ vào 1<input type="time" id="tcVao" value="17:00"></label>
+      <label class="f">Giờ ra 1<input type="time" id="tcRa" value="19:00"></label>
+      <label class="f">Giờ vào 2<input type="time" id="tcVao2"></label>
+      <label class="f">Giờ ra 2<input type="time" id="tcRa2"></label>
+      <label class="f wide">Nội dung tăng ca<input type="text" id="tcNd" placeholder="VD: Nhuộm cói, sửa hàng mẫu 072…"></label>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <label class="row"><input type="checkbox" id="tcAll"> <b>Chọn tất cả nhân viên của bộ phận</b></label>
+      <span class="muted" id="tcSum"></span>
+    </div>
+    <div class="emp head"><span></span><span>Họ tên</span><span>Nội dung tăng ca</span><span>Vào 1</span><span>Ra 1</span><span>Vào 2</span><span>Ra 2</span><span>Tổng giờ</span></div>
+    <div id="tcList"><div class="empty">Chọn bộ phận/tổ để hiện danh sách nhân viên.</div></div>
+    <label class="f" style="margin-top:14px">Ghi chú<textarea id="tcGhiChu" placeholder="(không bắt buộc)"></textarea></label>
+    <div class="row end" style="margin-top:14px"><button class="btn primary" id="tcSend">📨 Gửi đơn</button></div>
+  </div>`;
+  const FIELDS = ['nd','vao','ra','vao2','ra2'];
+  const DEF = { nd: 'tcNd', vao: 'tcVao', ra: 'tcRa', vao2: 'tcVao2', ra2: 'tcRa2' };
+  $('#tcBp').onchange = () => {
+    const bp = $('#tcBp').value;
+    // Được cử nhân viên mọi bộ phận, trừ Ban Giám Đốc.
+    const bgd = new Set(S.pub.users.filter(u => u.vaiTro === R.BGD).map(u => u.ten.toLowerCase()));
+    const emps = bp ? empsOf(bp).filter(e => !bgd.has(e.ten.toLowerCase())) : [];
+    $('#tcAll').checked = false;
+    $('#tcList').innerHTML = !bp ? '<div class="empty">Chọn bộ phận/tổ để hiện danh sách nhân viên.</div>'
+      : !emps.length ? '<div class="empty">Bộ phận này chưa có nhân viên. Vui lòng báo Nhân sự thêm danh sách.</div>'
+      : emps.map(e => `<div class="emp off" data-id="${esc(e.id)}">
+          <input type="checkbox" class="pick">
+          <span>${esc(e.ten)}</span>
+          <input type="text" class="nd" placeholder="Nội dung" disabled>
+          ${timeCells('disabled')}
+          <span class="hrs">–</span></div>`).join('');
+    $$('#tcList .emp').forEach(row => {
+      $('.pick', row).onchange = () => togglePick(row);
+      FIELDS.forEach(c => $('.' + c, row).oninput = () => calcRow(row));
+    });
+    tcSummary();
+  };
+  // Đổi giờ mặc định: cập nhật luôn những người đã tick mà chưa sửa riêng ô đó.
+  FIELDS.forEach(c => {
+    const inp = $('#' + DEF[c]);
+    inp.dataset.old = inp.value.trim();
+    inp.oninput = () => {
+      const nv = inp.value.trim();
+      $$('#tcList .emp').filter(r => $('.pick', r).checked).forEach(r => {
+        const f = $('.' + c, r);
+        if (f.value.trim() === inp.dataset.old) { f.value = nv; calcRow(r); }
+      });
+      inp.dataset.old = nv;
+    };
+  });
+  $('#tcAll').onchange = () => $$('#tcList .emp').forEach(row => { $('.pick', row).checked = $('#tcAll').checked; togglePick(row); });
+  $('#tcSend').onclick = sendTC;
+  if ($('#tcBp').value) $('#tcBp').onchange();
+}
+function togglePick(row) {
+  const on = $('.pick', row).checked;
+  row.classList.toggle('off', !on);
+  ['nd','vao','ra','vao2','ra2'].forEach(c => $('.' + c, row).disabled = !on);
+  if (on) {
+    [['vao','tcVao'],['ra','tcRa'],['vao2','tcVao2'],['ra2','tcRa2'],['nd','tcNd']].forEach(p => {
+      if (!$('.' + p[0], row).value) $('.' + p[0], row).value = $('#' + p[1]).value.trim();
+    });
+  }
+  calcRow(row);
+}
+function hoursOf(a, b) {
+  if (!a || !b) return 0;
+  const m = t => +t.split(':')[0] * 60 + +t.split(':')[1];
+  let d = m(b) - m(a); if (d <= 0) d += 1440;
+  return Math.round(d / 60 * 100) / 100;
+}
+/** Tổng giờ 1 người = khung 1 + khung 2. */
+function rowHours(r) {
+  return Math.round((hoursOf($('.vao', r).value, $('.ra', r).value) + hoursOf($('.vao2', r).value, $('.ra2', r).value)) * 100) / 100;
+}
+function calcRow(row) {
+  const on = $('.pick', row).checked;
+  $('.hrs', row).textContent = on ? num(rowHours(row)) : '–';
+  tcSummary();
+}
+function tcSummary() {
+  const rows = $$('#tcList .emp').filter(r => $('.pick', r).checked);
+  const h = rows.reduce((s, r) => s + rowHours(r), 0);
+  $('#tcSum').textContent = rows.length ? `Đã chọn ${rows.length} người · Tổng ${num(h)} giờ` : '';
+}
+async function sendTC() {
+  const bpId = $('#tcBp').value, ngay = $('#tcNgay').value;
+  if (!bpId) return toast('Vui lòng chọn bộ phận/tổ.', true);
+  if (!ngay) return toast('Vui lòng chọn ngày tăng ca.', true);
+  const rows = $$('#tcList .emp').filter(r => $('.pick', r).checked);
+  if (!rows.length) return toast('Vui lòng tick chọn ít nhất 1 nhân viên.', true);
+  const lines = rows.map(r => ({ nvId: r.dataset.id, noiDung: $('.nd', r).value.trim(), gioVao: $('.vao', r).value, gioRa: $('.ra', r).value,
+    gioVao2: $('.vao2', r).value, gioRa2: $('.ra2', r).value }));
+  const bad = lines.find(l => !l.noiDung || !l.gioVao || !l.gioRa);
+  if (bad) return toast('Vui lòng nhập đủ nội dung, giờ vào 1, giờ ra 1 cho mọi người đã chọn.', true);
+  const bad2 = lines.find(l => !l.gioVao2 !== !l.gioRa2);
+  if (bad2) return toast('Khung giờ 2: nhập đủ cả giờ vào và giờ ra, hoặc để trống cả hai.', true);
+  $('#tcSend').disabled = true;
+  try {
+    const d = await call('submitRequest', { loai: 'TANG_CA', bpId, ngay, lines, ghiChu: $('#tcGhiChu').value, token: S.token });
+    showSubmitted(d);
+    viewTC();
+  } catch (e) { fail(e); } finally { const b = $('#tcSend'); if (b) b.disabled = false; }
+}
+
+/* ===================== LẬP ĐƠN NGHỈ PHÉP ===================== */
+/** Số giờ nghỉ trong ngày, trừ giờ nghỉ trưa (máy chủ tính lại khi gửi đơn). */
+function gioNghi(a, b) {
+  const m = t => +t.split(':')[0] * 60 + +t.split(':')[1];
+  if (!a || !b || m(b) <= m(a)) return 0;
+  const tr = S.pub.nghiTrua || ['11:30','13:00'];
+  const trua = Math.max(0, Math.min(m(b), m(tr[1])) - Math.max(m(a), m(tr[0])));
+  return Math.round((m(b) - m(a) - trua) / 60 * 100) / 100;
+}
+/** Số giờ nghỉ qua nhiều ngày: mỗi ngày tính trong giờ làm 07:30–17:00, trừ nghỉ trưa 11:30–13:00, bỏ Chủ nhật / ngày lễ. */
+function gioNghiNhieuNgay(tu, gTu, den, gDen) {
+  if (!tu || !den || !gTu || !gDen || den < tu) return 0;
+  const gl = S.pub.gioLam || ['07:30', '17:00'];
+  let tong = 0;
+  for (let ms = Date.parse(tu), end = Date.parse(den), i = 0; i < 400 && ms <= end; i++, ms += 86400000) {
+    const s = new Date(ms).toISOString().slice(0, 10);
+    if (!gioiHanNghi(s, s).max) continue;
+    let a = s === tu ? gTu : gl[0], b = s === den ? gDen : gl[1];
+    if (a < gl[0]) a = gl[0];
+    if (b > gl[1]) b = gl[1];
+    tong += gioNghi(a, b);
+  }
+  return Math.round(tong * 100) / 100;
+}
+function viewNP() {
+  const meNv = S.pub.employees.find(e => e.id === S.user.nvId);
+  if (!meNv) return $('#main').innerHTML = `<div class="card"><h2>Đơn xin nghỉ phép</h2><p>Tên của bạn chưa có trong danh sách nhân viên nên chưa lập được đơn nghỉ phép. Vui lòng báo Nhân sự.</p></div>`;
+  const meBp = (S.pub.departments.find(d => d.id === meNv.bpId) || {}).ten || '';
+  const t = todayVN(), G = S.pub.gioMotNgay || 8, tr = S.pub.nghiTrua || ['11:30','13:00'];
+  $('#main').innerHTML = `
+  <div class="card">
+    <h2>Đơn xin nghỉ phép</h2>
+    <p class="muted" style="margin-top:-6px">Kính gửi: Ban Giám Đốc Công ty CP ARTEX Đồng Tháp; Phòng Hành chính Nhân sự.</p>
+    <div class="grid">
+      <label class="f">Họ tên người xin nghỉ<div class="lock">${esc(meNv.ten)}</div></label>
+      <label class="f">Bộ phận / Tổ<div class="lock">${esc(meBp)}</div></label>
+    </div>
+    <div style="margin-top:14px"><b class="muted">Ngày nghỉ *</b></div>
+    <div id="npGioBox" class="grid" style="margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <label class="f">Từ giờ *<input type="time" id="npGioTu" value="07:30"></label>
+      <label class="f">Từ ngày *<input type="date" id="npNgay" value="${t}"></label>
+      <label class="f">Đến giờ *<input type="time" id="npGioDen" value="17:00"></label>
+      <label class="f">Đến ngày *<input type="date" id="npNgayDen" value="${t}"></label>
+      <label class="f">Số giờ nghỉ *<input type="number" id="npGio" min="0.25" step="0.25" inputmode="decimal"></label>
+      <label class="f">Số ngày nghỉ *<input type="number" id="npSoNgay" min="0.01" step="0.01" inputmode="decimal"></label>
+    </div>
+    <div style="margin-top:14px"><b class="muted">Theo chế độ nghỉ phép *</b>
+      <div class="row" style="margin-top:6px">
+        <label class="row"><input type="radio" name="npLoai" value="${PHEP[0]}" checked> Ngày phép được hưởng lương</label>
+        <label class="row"><input type="radio" name="npLoai" value="${PHEP[1]}"> Ngày phép không hưởng lương</label>
+      </div>
+    </div>
+    <label class="f" style="margin-top:14px">Lý do nghỉ *<textarea id="npLyDo"></textarea></label>
+    <div class="row end" style="margin-top:14px"><button class="btn primary" id="npSend">📨 Gửi đơn</button></div>
+  </div>`;
+  const recalc = () => {
+    const tu = $('#npNgay').value, den = $('#npNgayDen').value;
+    const day = gioiHanNghi(tu, den);
+    const g = gioNghiNhieuNgay(tu, $('#npGioTu').value, den, $('#npGioDen').value);
+    $('#npGio').value = day && day.max && g ? g : '';
+    $('#npSoNgay').value = day && day.max && g ? Math.round(g / G * 100) / 100 : '';
+  };
+  // Tự tính nhưng cho sửa: sửa số giờ thì số ngày đổi theo (8 giờ = 1 ngày) và ngược lại.
+  $('#npGio').oninput = () => { const h = Number($('#npGio').value); $('#npSoNgay').value = h > 0 ? Math.round(h / G * 100) / 100 : ''; };
+  $('#npSoNgay').oninput = () => { const n = Number($('#npSoNgay').value); $('#npGio').value = n > 0 ? Math.round(n * G * 4) / 4 : ''; };
+  $('#npNgay').onchange = () => { if ($('#npNgayDen').value < $('#npNgay').value) $('#npNgayDen').value = $('#npNgay').value; recalc(); };
+  ['npNgayDen','npGioTu','npGioDen'].forEach(i => $('#' + i).onchange = recalc);
+  ['npGioTu','npGioDen'].forEach(i => $('#' + i).oninput = recalc);
+  recalc();
+  $('#npSend').onclick = () => sendNP('gio');
+}
+/* Số ngày nghỉ tối đa = đến ngày - từ ngày + 1 - Chủ nhật và ngày lễ trong khoảng (máy chủ kiểm tra lại khi gửi đơn). */
+function gioiHanNghi(tu, den) {
+  if (!tu || !den || den < tu) return null;
+  const le = [], cn = [], end = Date.parse(den);
+  let max = 0;
+  for (let ms = Date.parse(tu), i = 0; i < 400 && ms <= end; i++, ms += 86400000) {
+    const d = new Date(ms), s = d.toISOString().slice(0, 10);
+    if ((S.pub.leCoDinh || []).includes(s.slice(5)) || (S.pub.leTheoNam || []).includes(s)) le.push(s);
+    else if (d.getUTCDay() === 0) cn.push(s);
+    else max++;
+  }
+  return { max, le, cn };
+}
+async function sendNP(mode) {
+  // Nhân viên chỉ tự xin nghỉ cho chính mình.
+  const nId = S.user.nvId, bpId = S.user.bpId, G = S.pub.gioMotNgay || 8;
+  const line = { nvId: nId, loaiPhep: ($('input[name=npLoai]:checked') || {}).value, lyDo: $('#npLyDo').value.trim() };
+  if (mode === 'gio') {
+    Object.assign(line, { theoGio: true, tuNgay: $('#npNgay').value, denNgay: $('#npNgayDen').value, gioTu: $('#npGioTu').value, gioDen: $('#npGioDen').value });
+    const day = gioiHanNghi(line.tuNgay, line.denNgay), g = gioNghiNhieuNgay(line.tuNgay, line.gioTu, line.denNgay, line.gioDen);
+    if (!day) return toast('"Đến ngày" phải sau hoặc bằng "Từ ngày".', true);
+    if (!day.max) return toast('Khoảng ngày đã chọn là Chủ nhật / ngày lễ, không cần xin nghỉ phép.', true);
+    if (!g) return toast('Kiểm tra lại giờ bắt đầu / kết thúc nghỉ.', true);
+    const h = Number($('#npGio').value);
+    if (!(h > 0)) return toast('Vui lòng nhập số giờ nghỉ.', true);
+    if (h > day.max * G) return toast(`Số giờ nghỉ tối đa ${day.max * G} giờ trong khoảng ngày đã chọn.`, true);
+    line.soGioNghi = h;
+  } else {
+    Object.assign(line, { tuNgay: $('#npTu').value, denNgay: $('#npDen').value, soNgay: $('#npSo').value });
+    if (!line.tuNgay || !line.denNgay || line.denNgay < line.tuNgay) return toast('Kiểm tra lại từ ngày / đến ngày.', true);
+    const gh = gioiHanNghi(line.tuNgay, line.denNgay);
+    if (!gh.max) return toast('Khoảng ngày đã chọn là Chủ nhật / ngày lễ, không cần xin nghỉ phép.', true);
+    if (!(Number(line.soNgay) > 0)) return toast('Vui lòng nhập số ngày nghỉ.', true);
+    if (Number(line.soNgay) > gh.max) return toast(`Số ngày nghỉ không được vượt quá ${gh.max} ngày.`, true);
+  }
+  if (!line.lyDo) return toast('Vui lòng nhập lý do nghỉ.', true);
+  $('#npSend').disabled = true;
+  try {
+    const d = await call('submitRequest', { loai: 'NGHI_PHEP', bpId, lines: [line], token: S.token });
+    showSubmitted(d); viewNP();
+  } catch (e) { fail(e); } finally { const b = $('#npSend'); if (b) b.disabled = false; }
+}
+
+/* ===================== GIẤY ĐI CÔNG TÁC ===================== */
+function viewCT() {
+  const t = todayVN();
+  S.ctPick = S.ctPick || {};
+  $('#main').innerHTML = `
+  <div class="card">
+    <h2>Giấy cử nhân viên đi công tác</h2>
+    <p class="muted" style="margin-top:-6px">Giấy đi công tác chuyển thẳng <b>Ban Giám Đốc</b> phê duyệt (không qua Trưởng BP), sau đó Nhân sự tiếp nhận để chấm công.</p>
+    <div class="grid">
+      <label class="f">Chọn người theo bộ phận<select id="ctBp"><option value="">— Chọn bộ phận —</option>${S.pub.departments.map(d =>
+        `<option value="${esc(d.id)}" ${d.id === S.user.bpId ? 'selected' : ''}>${esc(d.ten)}</option>`).join('')}</select></label>
+      <label class="f">Người lập<div class="lock">${esc(S.user.ten)}</div></label>
+    </div>
+    <div id="ctList" style="margin-top:10px"></div>
+    <div style="margin-top:10px"><b class="muted">Nhân viên được cử:</b> <span id="ctPicked"></span></div>
+    <div class="grid" style="margin-top:14px">
+      <label class="f">Đi công tác từ ngày *<input type="date" id="ctTu" value="${t}"></label>
+      <label class="f">Đến ngày *<input type="date" id="ctDen" value="${t}"></label>
+    </div>
+    <p class="muted" id="ctSo" style="margin:6px 0 0"></p>
+    <label class="f" style="margin-top:12px">Nội dung công việc *<textarea id="ctNd" placeholder="VD: Làm việc với khách hàng, kiểm hàng tại xưởng gia công…"></textarea></label>
+    <label class="f" style="margin-top:12px">Nơi đến *<input type="text" id="ctNoi" placeholder="VD: Công ty ABC – KCN Sa Đéc, Đồng Tháp"></label>
+    <label class="row" style="margin-top:12px"><input type="checkbox" id="ctVt" checked style="width:18px;height:18px"> Không bấm vân tay vì đi công tác.</label>
+    <div class="row end" style="margin-top:14px"><button class="btn primary" id="ctSend">📨 Gửi Ban Giám Đốc</button></div>
+  </div>`;
+  const showPicked = () => {
+    const ps = Object.values(S.ctPick);
+    $('#ctPicked').innerHTML = ps.length ? ps.map((p, i) => `<span class="pill p-info" style="margin:2px">${i + 1}) ${esc(p.ten)} – ${esc(p.bp)}
+      <a href="#" onclick="delete S.ctPick['${esc(p.id)}'];viewCT();return false" title="Bỏ chọn" style="color:inherit;text-decoration:none">✕</a></span>`).join(' ')
+      : '<span class="muted">chưa chọn ai</span>';
+  };
+  $('#ctBp').onchange = () => {
+    const bp = $('#ctBp').value, bpTen = (S.pub.departments.find(d => d.id === bp) || {}).ten || '';
+    // Được cử nhân viên mọi bộ phận, trừ Ban Giám Đốc.
+    const bgd = new Set(S.pub.users.filter(u => u.vaiTro === R.BGD).map(u => u.ten.toLowerCase()));
+    const emps = bp ? empsOf(bp).filter(e => !bgd.has(e.ten.toLowerCase())) : [];
+    $('#ctList').innerHTML = !bp ? '' : !emps.length ? '<div class="muted">Bộ phận này chưa có nhân viên.</div>'
+      : `<div class="row" style="gap:6px 16px">${emps.map(e => `<label class="row" style="gap:6px"><input type="checkbox" class="ctp" value="${esc(e.id)}"
+          data-ten="${esc(e.ten)}" data-bp="${esc(bpTen)}" ${S.ctPick[e.id] ? 'checked' : ''}> ${esc(e.ten)}</label>`).join('')}</div>`;
+    $$('#ctList .ctp').forEach(c => c.onchange = () => {
+      if (c.checked) S.ctPick[c.value] = { id: c.value, ten: c.dataset.ten, bp: c.dataset.bp }; else delete S.ctPick[c.value];
+      showPicked();
+    });
+  };
+  const so = () => {
+    const a = $('#ctTu').value, b = $('#ctDen').value;
+    $('#ctSo').textContent = a && b && b >= a ? `Số ngày công tác: ${Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1} ngày.` : 'Kiểm tra lại từ ngày / đến ngày.';
+  };
+  $('#ctTu').onchange = () => { if ($('#ctDen').value < $('#ctTu').value) $('#ctDen').value = $('#ctTu').value; so(); };
+  $('#ctDen').onchange = so;
+  $('#ctBp').onchange(); showPicked(); so();
+  $('#ctSend').onclick = sendCT;
+}
+async function sendCT() {
+  const ids = Object.keys(S.ctPick || {});
+  const p = { loai: 'CONG_TAC', token: S.token, lines: ids.map(id => ({ nvId: id })), tuNgay: $('#ctTu').value, denNgay: $('#ctDen').value,
+    noiDung: $('#ctNd').value.trim(), noiDen: $('#ctNoi').value.trim(), khongVanTay: $('#ctVt').checked };
+  if (!ids.length) return toast('Vui lòng chọn nhân viên được cử đi công tác.', true);
+  if (!p.tuNgay || !p.denNgay || p.denNgay < p.tuNgay) return toast('Kiểm tra lại từ ngày / đến ngày.', true);
+  if (!p.noiDung) return toast('Vui lòng nhập nội dung công việc.', true);
+  if (!p.noiDen) return toast('Vui lòng nhập nơi đến.', true);
+  $('#ctSend').disabled = true;
+  try {
+    const d = await call('submitRequest', p);
+    S.ctPick = {}; showSubmitted(d); viewCT();
+  } catch (e) { fail(e); } finally { const b = $('#ctSend'); if (b) b.disabled = false; }
+}
+
+/* ===================== ĐƠN ĐÃ GỬI ===================== */
+function showSubmitted(d) {
+  openModal(`<h2 style="color:var(--ok)">✔ Đã gửi ${d.loai === L.CT ? 'giấy' : 'đơn'} thành công</h2>
+    <p>Mã: <b>${esc(d.ma)}</b> · ${esc(d.loai)} · ${esc(d.bpTen)}</p>
+    <p>Thời gian gửi: <b>${esc(fmtDT(d.guiLuc))}</b></p>
+    <p>Đã chuyển đến: <b>${esc(d.trangThai === ST.CHO_TBP ? 'Trưởng BP ' + d.tbpTen : 'Ban Giám Đốc')}</b>.</p>
+    <p class="muted">Xem tiến độ duyệt ở mục “${isLockedUser() ? 'Đơn của bộ phận' : 'Đơn đã gửi'}”.</p>
+    <div class="row end"><button class="btn" onclick="closeModal();go('sent')">Xem tiến độ</button><button class="btn primary" onclick="closeModal()">Đóng</button></div>`, true);
+}
+async function viewSent() {
+  const dept = isLockedUser();
+  const names = dept ? S.pub.departments.filter(d => S.user.tbpBpIds.includes(d.id)).map(d => d.ten).join(', ') : '';
+  $('#main').innerHTML = `<div class="card"><h2>${dept ? 'Đơn của bộ phận' : 'Đơn đã gửi'} <span class="muted">(10 ngày gần nhất)</span></h2>
+    <p class="muted" style="margin-top:-6px">${dept ? esc(names) + ' · cùng các đơn bạn lập hoặc có tên bạn.' : 'Các đơn bạn lập hoặc có tên bạn.'}</p>
+    <div id="sentList" class="list"><div class="empty">Đang tải…</div></div></div>`;
+  try {
+    const items = await call('listMyRequests', S.token);
+    S.sent = items;
+    if (S.view === 'sent') $('#sentList').innerHTML = listHtml(items, 'sent');
+  } catch (e) { fail(e); }
+}
+
+/* ===================== DANH SÁCH & CHI TIẾT ===================== */
+function itemSummary(d) {
+  if (d.loai === L.NP) {
+    const l = d.lines[0] || {};
+    return l.gioTu ? `${esc(l.hoTen)} · ${num(l.soGioNghi)} giờ (${esc(l.gioTu)} ${fmtD(l.tuNgay)} – ${esc(l.gioDen)} ${fmtD(l.denNgay)}) · ${esc(l.loaiPhep)}`
+      : `${esc(l.hoTen)} · ${num(l.soNgay)} ngày (${fmtD(l.tuNgay)}–${fmtD(l.denNgay)}) · ${esc(l.loaiPhep)}`;
+  }
+  if (d.loai === L.CT) {
+    const l = d.lines[0] || {};
+    return `${d.lines.length} người · ${fmtD(l.tuNgay)}–${fmtD(l.denNgay)} (${num(l.soNgay)} ngày) · Nơi đến: ${esc(d.noiDen)} · Người lập: ${esc(d.nguoiLap)}`;
+  }
+  return `${d.lines.length} người · ${num(d.tongGio)} giờ · Ngày ${fmtD(d.ngay)} · Người đề nghị: ${esc(d.nguoiLap)}`;
+}
+/* ----- Số thực tế Nhân sự ghi nhận khi tiếp nhận (chỉ đơn BGĐ đã duyệt) ----- */
+/** Đơn vị của ô thực tế: giờ (tăng ca, nghỉ theo giờ) hoặc ngày (nghỉ theo ngày, công tác). */
+const donVi = (d, l) => d.loai === L.TC || (d.loai === L.NP && (l || d.lines[0] || {}).gioTu) ? 'giờ' : 'ngày';
+function setAct(did, lid, v) { (S.recvActual[did] = S.recvActual[did] || {})[lid] = v; }
+function actInput(d, l) {
+  const v = (S.recvActual[d.id] || {})[l.id], gio = donVi(d, l) === 'giờ';
+  return `<input type="number" class="act-in" min="0" max="${d.loai === L.TC ? 24 : gio ? 480 : 60}" step="${gio ? 0.25 : 0.5}" inputmode="decimal"
+    value="${v == null ? '' : esc(v)}" placeholder="${num(l.goc)}" title="Để trống = đúng như đơn (${num(l.goc)} ${donVi(d, l)})"
+    onclick="event.stopPropagation()" oninput="setAct('${esc(d.id)}','${esc(l.id)}',this.value)">`;
+}
+function actLabel(d) {
+  if (d.loai === L.TC) return 'Giờ TC thực tế';
+  if (d.loai === L.CT) return 'Số ngày công tác thực tế';
+  return donVi(d) === 'giờ' ? 'Số giờ nghỉ thực tế' : 'Số ngày nghỉ thực tế';
+}
+/** Ô nhập số thực tế trong danh sách: đơn 1 người thì nhập ngay, đơn nhiều người thì mở đơn để nhập từng người. */
+function actListHtml(d) {
+  if (d.trangThai !== ST.BGD_OK) return '';
+  if (d.lines.length === 1) return `<label class="act-l">${actLabel(d)}${actInput(d, d.lines[0])}</label>`;
+  return `<span class="muted act-l">${d.lines.length} người: bấm vào đơn để nhập số thực tế từng người</span>`;
+}
+/** Bảng nhập số thực tế từng người trong cửa sổ chi tiết. */
+function actTableHtml(d) {
+  if (d.trangThai !== ST.BGD_OK) return '';
+  return `<table class="adm" style="margin-top:8px"><thead><tr><th>Họ tên</th><th>Theo đơn (${donVi(d)})</th><th>Thực tế (${donVi(d)})</th></tr></thead><tbody>
+    ${d.lines.map(l => `<tr><td>${esc(l.hoTen)}</td><td>${num(l.goc)}</td><td>${actInput(d, l)}</td></tr>`).join('')}</tbody></table>
+    <p class="muted" style="margin:4px 0 0">Để trống ô Thực tế nếu đúng như đơn. Bảng tổng hợp tháng sẽ tính theo số thực tế.</p>`;
+}
+/** Hiển thị số thực tế đã ghi nhận (sau khi tiếp nhận). */
+function actShown(d) {
+  if (!d.coThucTe) return '';
+  return `Thực tế: ${num(d.tongThucTe)} ${donVi(d)} (đơn: ${num(d.tongGoc)} ${donVi(d)})`;
+}
+
+/** recv = true: danh sách chờ tiếp nhận, mỗi đơn có ô chọn, ô ghi nhận thực tế và nút Tiếp nhận riêng. */
+function listHtml(items, src, recv) {
+  if (!items.length) return '<div class="empty">Không có đơn nào.</div>';
+  return items.map(d => `<div class="item${recv ? ' recv' : ''}" onclick="openDetail('${src}','${esc(d.id)}')">
+      ${recv ? `<input type="checkbox" class="rc" value="${esc(d.id)}" onclick="event.stopPropagation()" style="width:20px;height:20px">` : ''}
+      <div class="main"><div class="t">${esc(d.ma)} · ${esc(d.loai)} · ${esc(d.bpTen)}</div>
+      <div class="s">${itemSummary(d)}</div>
+      <div class="s">Gửi lúc ${esc(fmtDT(d.guiLuc))}</div>
+      ${d.coThucTe ? `<div class="s" style="color:var(--no);font-weight:600">${actShown(d)}</div>` : ''}
+      ${d.nsGhiChu ? `<div class="s" style="color:var(--no);font-weight:600">NS ghi nhận: ${esc(d.nsGhiChu)}</div>` : ''}</div>
+      <span class="pill ${pillClass(d.trangThai)}">${esc(d.trangThai)}</span>
+      ${recv ? `<div class="rcv" onclick="event.stopPropagation()">
+        ${actListHtml(d)}
+        <input type="text" class="rn" data-id="${esc(d.id)}" value="${esc(S.recvNotes[d.id] || '')}"
+          oninput="S.recvNotes['${esc(d.id)}']=this.value" placeholder="Ghi nhận thực tế (nếu khác đơn)…">
+        <button class="btn sm primary" onclick="doReceive(['${esc(d.id)}'])">📥 Tiếp nhận</button></div>` : ''}</div>`).join('');
+}
+function findItem(src, id) {
+  const pool = src === 'sent' ? (S.sent || []) : src === 'all' ? (S.allItems || []) : S.inbox;
+  return pool.find(d => d.id === id);
+}
+
+function stamp(kq, ten, luc, why, waitText, naText) {
+  if (kq === KQ.OK) return `<div class="stamp ok"><span class="ic">✔</span><b>Đã phê duyệt</b><br>${esc(ten)}<br>${esc(fmtDT(luc))}${why ? `<span class="why">Ý kiến: ${esc(why)}</span>` : ''}</div>`;
+  if (kq === KQ.SKIP) return `<div class="stamp na"><span class="ic">➜</span><b>Chuyển thẳng BGĐ</b><br>Đơn có Trưởng BP<br>${esc(ten)}</div>`;
+  if (kq === KQ.NO) return `<div class="stamp no"><span class="ic">✘</span><b>Không phê duyệt</b><br>${esc(ten)}<br>${esc(fmtDT(luc))}${why ? `<span class="why">Lý do: ${esc(why)}</span>` : ''}</div>`;
+  if (waitText) return `<div class="stamp wait"><span class="ic">⏳</span>${esc(waitText)}</div>`;
+  return `<div class="stamp na">${esc(naText || '—')}</div>`;
+}
+/** Dòng xác nhận số thực tế, đặt trong ô chữ ký Nhân sự. */
+function actStamp(d) {
+  if (!d.coThucTe) return '';
+  const dv = donVi(d);
+  const ten = d.loai === L.TC ? 'Giờ TC thực tế' : d.loai === L.CT ? 'Thực tế công tác' : 'Thực tế nghỉ';
+  if (d.lines.length === 1) {
+    const l = d.lines[0];
+    return `<span class="why"><b>${ten}: ${num(l.thucTe != null ? l.thucTe : l.goc)} ${dv}</b> (đơn: ${num(l.goc)} ${dv})</span>`;
+  }
+  const khac = d.lines.filter(l => l.thucTe != null && l.thucTe !== l.goc)
+    .map(l => `${esc(l.hoTen)}: ${num(l.thucTe)} ${dv} (đơn: ${num(l.goc)})`);
+  return `<span class="why"><b>${ten}: ${num(d.tongThucTe)} ${dv}</b> (đơn: ${num(d.tongGoc)} ${dv})${khac.length ? '<br>' + khac.join('<br>') : ''}</span>`;
+}
+function signsHtml(d) {
+  const ct = d.loai === L.CT;
+  const tbpWait = d.trangThai === ST.CHO_TBP ? 'Đang chờ ' + d.tbpTen : '';
+  const bgdWait = d.trangThai === ST.CHO_BGD ? 'Đang chờ Ban Giám Đốc duyệt' : '';
+  const tbpNa = d.tbpId ? (d.trangThai === ST.TBP_TC ? '—' : '') : 'Bộ phận chưa có Trưởng BP';
+  const bgdNa = d.trangThai === ST.CHO_TBP ? 'Chờ Trưởng BP duyệt trước' : '—';
+  const ns = d.nsLuc ? `<div class="stamp ok"><span class="ic">✔</span><b>Đã tiếp nhận</b><br>${esc(d.nsTen)}<br>${esc(fmtDT(d.nsLuc))}${
+      actStamp(d)}${d.nsGhiChu ? `<span class="why">NS ghi nhận: ${esc(d.nsGhiChu)}</span>` : ''}</div>`
+    : isRecv(d) ? '<div class="stamp wait"><span class="ic">⏳</span>Chờ Nhân sự tiếp nhận</div>' : '<div class="stamp na">—</div>';
+  return `<div class="signs${ct ? ' s3' : ''}">
+    <div class="sign"><div class="h">${d.loai === L.NP ? 'Người làm đơn' : d.loai === L.CT ? 'Người lập' : 'Người đề nghị'}</div>
+      <div class="stamp na" style="color:var(--ink)"><b>${esc(d.nguoiLap)}</b><br>Gửi lúc ${esc(fmtDT(d.guiLuc))}</div></div>
+    ${ct ? '' : `<div class="sign"><div class="h">Trưởng BP</div>${stamp(d.tbpKq, d.tbpTen, d.tbpLuc, d.tbpYk, tbpWait, tbpNa)}</div>`}
+    <div class="sign"><div class="h">Ban Giám Đốc</div>${stamp(d.bgdKq, d.bgdTen, d.bgdLuc, d.bgdLyDo, bgdWait, bgdNa)}</div>
+    <div class="sign"><div class="h">Nhân sự</div>${ns}</div></div>`;
+}
+function logoImg() { return `<img src="${$('#logo').src}" alt="Logo ARTEX Đồng Tháp">`; }
+function paperHtml(d) {
+  if (d.loai === L.CT) {
+    const l0 = d.lines[0] || {};
+    return `<div class="paper"><div class="row" style="justify-content:space-between;align-items:center">
+        <div class="co" style="font-weight:700;font-size:13px">${logoImg()}CÔNG TY CỔ PHẦN ARTEX<br>ĐỒNG THÁP</div>
+        <h2 style="flex:1;text-align:center;margin:0">GIẤY CỬ NHÂN VIÊN ĐI CÔNG TÁC</h2></div>
+      <div class="c muted" style="text-align:center;margin-top:6px">Mã giấy: ${esc(d.ma)}</div>
+      <div class="np"><p>BGĐ Công ty cổ phần Artex Đồng Tháp cử các nhân viên:</p>
+      <table><tbody>${d.lines.map((l, i) => `<tr><td style="width:55%">${i + 1}) <b>${esc(l.hoTen)}</b></td><td>Bộ phận: <b>${esc(l.bpNv)}</b></td></tr>`).join('')}</tbody></table>
+      <p>Đi công tác: từ ngày <b>${fmtD(l0.tuNgay)}</b> đến ngày <b>${fmtD(l0.denNgay)}</b> (${num(l0.soNgay)} ngày)</p>
+      <p>Nội dung công việc:<br><b style="white-space:pre-wrap">${esc(d.noiDungCT)}</b></p>
+      <p>${d.khongVanTay === 'Có' ? '☑' : '☐'} không bấm vân tay vì đi công tác.</p>
+      <p>Nơi đến:<br><b>${esc(d.noiDen)}</b></p>
+      <p style="text-align:right;font-style:italic">Đồng Tháp, ngày ${d.ngay.slice(8,10)} tháng ${d.ngay.slice(5,7)} năm ${d.ngay.slice(0,4)}</p></div>
+      ${signsHtml(d)}</div>`;
+  }
+  if (d.loai === L.NP) {
+    const l = d.lines[0] || {};
+    return `<div class="paper"><div class="row" style="justify-content:space-between;align-items:flex-start;font-weight:700;font-size:13px">
+      <div class="co">${logoImg()}Công ty CP ARTEX Đồng Tháp</div><div class="qh">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><span>Độc lập - Tự do - Hạnh phúc</span></div></div>
+      <h2 style="text-align:center;margin:16px 0 6px">ĐƠN XIN NGHỈ PHÉP</h2>
+      <div class="c muted" style="text-align:center">Mã đơn: ${esc(d.ma)}</div>
+      <div class="np"><p>Kính gửi: – Ban Giám Đốc Công ty Cổ phần ARTEX Đồng Tháp;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;– Phòng Hành chính Nhân sự.</p>
+      <p>Tôi tên: <b>${esc(l.hoTen)}</b> &nbsp; nhân viên phòng (tổ): <b>${esc(d.bpTen)}</b></p>
+      ${l.gioTu ? `<p>Xin phép nghỉ: <b>${num(l.soGioNghi)}</b> giờ (quy đổi ${num(l.soNgay)} ngày), từ <b>${esc(l.gioTu)}</b> ngày <b>${fmtD(l.tuNgay)}</b> đến <b>${esc(l.gioDen)}</b> ngày <b>${fmtD(l.denNgay)}</b></p>`
+        : `<p>Xin phép nghỉ: <b>${num(l.soNgay)}</b> ngày, từ ngày: <b>${fmtD(l.tuNgay)}</b> đến hết ngày: <b>${fmtD(l.denNgay)}</b></p>`}
+      ${d.nguoiLap.toLowerCase() !== String(l.hoTen).toLowerCase() ? `<p class="muted">(Người lập đơn: ${esc(d.nguoiLap)})</p>` : ''}
+      <p>Theo chế độ nghỉ phép: ${l.loaiPhep === PHEP[0] ? '☑' : '☐'} ngày phép được hưởng lương &nbsp;&nbsp; ${l.loaiPhep === PHEP[1] ? '☑' : '☐'} ngày phép không hưởng lương</p>
+      <p>Lý do nghỉ: <b>${esc(l.lyDo)}</b></p>
+      <p>Rất mong được sự chấp thuận của Giám đốc.</p>
+      <p style="text-align:right;font-style:italic">Đồng Tháp, ngày ${d.ngay.slice(8,10)} tháng ${d.ngay.slice(5,7)} năm ${d.ngay.slice(0,4)}</p></div>
+      ${signsHtml(d)}</div>`;
+  }
+  return `<div class="paper">
+    <table class="ph"><tr><td rowspan="4" class="ttl"><div class="ttlbox">${logoImg()}<span>BIÊN BẢN ĐĂNG KÝ TĂNG CA</span></div></td><td>Mã tài liệu: BM-QT-NS-54-01</td></tr>
+      <tr><td>Phiên bản: 01</td></tr><tr><td>Ngày ban hành: 28/02/2024</td></tr><tr><td>Ngày hiệu lực: 01/03/2024</td></tr></table>
+    <div class="meta"><span>BỘ PHẬN/TỔ: ${esc(d.bpTen)}</span><span>NGÀY TĂNG CA: ${fmtD(d.ngay)}</span><span>Mã đơn: ${esc(d.ma)}</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th rowspan="3">STT</th><th rowspan="3">HỌ TÊN</th><th rowspan="3">NỘI DUNG TĂNG CA</th><th colspan="4">THỜI GIAN TĂNG CA</th><th rowspan="3">TỔNG SỐ GIỜ</th></tr>
+      <tr><th colspan="2">KHUNG 1</th><th colspan="2">KHUNG 2</th></tr>
+      <tr><th>GIỜ VÀO</th><th>GIỜ RA</th><th>GIỜ VÀO</th><th>GIỜ RA</th></tr></thead><tbody>
+      ${d.lines.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.hoTen)}</td><td>${esc(l.noiDung)}</td><td class="c">${esc(l.gioVao)}</td><td class="c">${esc(l.gioRa)}</td>
+        <td class="c">${esc(l.gioVao2)}</td><td class="c">${esc(l.gioRa2)}</td><td class="r">${num(l.soGio)}</td></tr>`).join('')}
+      <tr><td colspan="7" class="r"><b>Tổng cộng</b></td><td class="r"><b>${num(d.tongGio)}</b></td></tr></tbody></table></div>
+    ${d.ghiChu ? `<p><b>Ghi chú:</b> ${esc(d.ghiChu)}</p>` : ''}
+    ${signsHtml(d)}</div>`;
+}
+
+function openDetail(src, id) {
+  const d = findItem(src, id);
+  if (!d) return;
+  let act = '';
+  const u = S.user;
+  if (u && myPending(d)) {
+    act = `<div class="actbox"><b>${d.trangThai === ST.CHO_BGD ? 'Ban Giám Đốc phê duyệt' : 'Trưởng BP phê duyệt'}</b>
+      <label class="f" style="margin-top:8px">Ý kiến / Lý do không phê duyệt <span style="font-weight:400">(bắt buộc nếu không phê duyệt)</span>
+      <textarea id="actNote"></textarea></label>
+      <div class="row end" style="margin-top:10px">
+        <button class="btn no" onclick="doDecide('${esc(d.id)}',false)">✘ Không phê duyệt</button>
+        <button class="btn ok" onclick="doDecide('${esc(d.id)}',true)">✔ Phê duyệt</button></div></div>`;
+  } else if (u && u.vaiTro === R.NS && isRecv(d)) {
+    act = `<div class="actbox"><span>Đơn đã có kết quả. Nhân sự xác nhận tiếp nhận để đưa vào chấm công.</span>
+      ${actTableHtml(d)}
+      <div class="rcv" style="margin-top:8px">
+        <input type="text" class="rn" data-id="${esc(d.id)}" value="${esc(S.recvNotes[d.id] || '')}"
+          oninput="S.recvNotes['${esc(d.id)}']=this.value"
+          placeholder="Ghi nhận thực tế (nếu khác đơn). VD: Thực tế nghỉ 1 ngày (26/12/2026)">
+        <button class="btn primary" onclick="doReceive(['${esc(d.id)}'])">📥 Tiếp nhận</button></div></div>`;
+  }
+  openModal(`<div class="row" style="justify-content:space-between;margin-bottom:10px;padding-right:30px">
+      <span class="pill ${pillClass(d.trangThai)}">${esc(d.trangThai)}</span>
+      <button class="btn sm" onclick="printPaper('${src}','${esc(d.id)}')">🖨 In đơn</button></div>
+    ${paperHtml(d)}${act}`);
+}
+async function printPaper(src, id) {
+  const d = findItem(src, id);
+  $('#printArea').innerHTML = paperHtml(d);
+  await Promise.all($$('#printArea img').map(i => i.decode().catch(() => {}))); // chờ logo tải xong mới in
+  document.body.classList.add('print-paper');
+  window.print();
+  setTimeout(() => document.body.classList.remove('print-paper'), 500);
+}
+
+async function doDecide(id, ok) {
+  const note = ($('#actNote') || {}).value || '';
+  if (!ok && !note.trim()) { toast('Vui lòng nhập lý do không phê duyệt.', true); $('#actNote').focus(); return; }
+  if (!confirm(ok ? 'Xác nhận PHÊ DUYỆT đơn này?' : 'Xác nhận KHÔNG PHÊ DUYỆT đơn này?')) return;
+  try {
+    await call('decide', S.token, id, ok, note);
+    closeModal(); toast(ok ? 'Đã phê duyệt.' : 'Đã ghi nhận không phê duyệt.');
+    await loadInbox(); render();
+  } catch (e) { fail(e); }
+}
+async function doReceive(ids) {
+  if (!ids.length) return toast('Chưa chọn đơn nào.', true);
+  const notes = {}, actuals = {};
+  ids.forEach(id => {
+    const t = (S.recvNotes[id] || '').trim(); if (t) notes[id] = t;
+    const a = S.recvActual[id] || {}, keep = {};
+    Object.keys(a).forEach(k => { if (String(a[k]).trim() !== '') keep[k] = a[k]; });
+    if (Object.keys(keep).length) actuals[id] = keep;
+  });
+  try {
+    const n = await call('hrReceive', S.token, ids, notes, actuals);
+    ids.forEach(id => { delete S.recvNotes[id]; delete S.recvActual[id]; });
+    closeModal(); toast(`Đã tiếp nhận ${n} đơn.`);
+    await loadInbox(); render();
+  } catch (e) { fail(e); }
+}
+
+/* ===================== NGƯỜI DUYỆT ===================== */
+async function loadInbox() {
+  if (!S.token) return;
+  const r = await call('getInbox', S.token);
+  S.inbox = r.items; S.pending = r.pending; S.lastPending = r.pending;
+  S.pendingTbp = r.pendingTbp; S.pendingRecv = r.pendingRecv;
+  if (r.user) { S.user = r.user; localStorage.setItem('tc_user', JSON.stringify(r.user)); }
+  updateTitle();
+}
+function updateTitle() { document.title = (S.pending ? `(${S.pending}) ` : '') + 'Đăng ký Tăng ca & Nghỉ phép'; }
+function inboxView(title, items, hint) {
+  $('#main').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">${title}</h2><button class="btn sm" onclick="refreshInbox()">↻ Làm mới</button></div>
+    ${hint ? `<p class="muted">${hint}</p>` : '<div style="height:12px"></div>'}
+    <div class="list">${listHtml(items, 'inbox')}</div></div>`;
+}
+async function refreshInbox() { try { await loadInbox(); render(); } catch (e) { fail(e); } }
+function myPending(d) {
+  const u = S.user;
+  return (d.trangThai === ST.CHO_TBP && d.tbpId === u.id) ||
+    (u.vaiTro === R.BGD && d.trangThai === ST.CHO_BGD); // BGĐ duyệt được đơn của mọi bộ phận
+}
+function viewPending() { inboxView('Đơn chờ tôi duyệt', S.inbox.filter(myPending), 'Bấm vào đơn để xem chi tiết và phê duyệt / không phê duyệt.'); }
+function viewDone() {
+  inboxView(`Đơn đã xử lý (${S.user.vaiTro === R.BGD ? 10 : 62} ngày gần nhất)`, S.inbox.filter(d => !myPending(d)));
+}
+
+/* ===================== NHÂN SỰ ===================== */
+function viewRecv() {
+  const items = S.inbox.filter(isRecv);
+  $('#main').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Đơn chờ Nhân sự tiếp nhận</h2>
+      <div class="row"><button class="btn sm" onclick="refreshInbox()">↻ Làm mới</button>
+      <button class="btn sm primary" onclick="doReceive($$('.rc:checked').map(c=>c.value))">📥 Tiếp nhận các đơn đã chọn</button></div></div>
+    <p class="muted">Gồm các đơn BGĐ đã duyệt / không duyệt, và đơn Trưởng BP không duyệt.
+      Nếu thực tế khác đơn (VD xin nghỉ 2 ngày nhưng chỉ nghỉ 1 ngày), nhập <b>số ngày / giờ thực tế</b> (và ghi chú nếu cần) của đơn đó trước khi bấm Tiếp nhận.
+      Để trống = đúng như đơn. Bảng tổng hợp tháng tính theo số thực tế.
+      <label class="row" style="display:inline-flex"><input type="checkbox" onchange="$$('.rc').forEach(c=>c.checked=this.checked)"> Chọn tất cả</label></p>
+    <div class="list">${listHtml(items, 'inbox', true)}</div></div>`;
+}
+function viewAll() {
+  const m = S.allMonth || todayVN().slice(0, 7);
+  $('#main').innerHTML = `<div class="card"><h2>Tất cả đơn</h2>
+    <div class="filters">
+      <label class="f">Tháng<input type="month" id="aMonth" value="${m}"></label>
+      <label class="f">Loại<select id="aLoai"><option value="">Tất cả</option><option>Tăng ca</option><option>Nghỉ phép</option><option>Công tác</option></select></label>
+      <label class="f">Trạng thái<select id="aSt"><option value="">Tất cả</option>${Object.values(ST).map(s => `<option>${s}</option>`).join('')}</select></label>
+      <label class="f">Tìm (mã, tên, bộ phận)<input type="text" id="aQ"></label>
+      <button class="btn primary" id="aLoad">Xem</button>
+    </div><div id="aList" class="list"></div></div>`;
+  const show = () => {
+    const loai = $('#aLoai').value, st = $('#aSt').value, q = $('#aQ').value.trim().toLowerCase();
+    const items = (S.allItems || []).filter(d => (!loai || d.loai === loai) && (!st || d.trangThai === st) &&
+      (!q || [d.ma, d.bpTen, d.nguoiLap].concat(d.lines.map(l => l.hoTen)).join(' ').toLowerCase().includes(q)));
+    $('#aList').innerHTML = `<p class="muted">${items.length} đơn</p>` + listHtml(items, 'all');
+  };
+  const load = async () => {
+    S.allMonth = $('#aMonth').value;
+    try { S.allItems = await call('listRequests', S.token, S.allMonth); if (S.view === 'all') show(); } catch (e) { fail(e); }
+  };
+  $('#aLoad').onclick = load;
+  ['aLoai','aSt'].forEach(i => $('#' + i).onchange = show);
+  $('#aQ').oninput = show;
+  load();
+}
+function viewReport() {
+  const m = S.repMonth || todayVN().slice(0, 7);
+  $('#main').innerHTML = `<div class="card"><h2>Tổng hợp tháng để chấm công</h2>
+    <div class="filters">
+      <label class="f">Tháng<input type="month" id="rMonth" value="${m}"></label>
+      <label class="f">Loại đơn<select id="rLoai"><option value="TANG_CA">Tăng ca</option><option value="NGHI_PHEP">Nghỉ phép</option><option value="CONG_TAC">Đi công tác</option></select></label>
+      <button class="btn primary" id="rView">Xem tổng hợp</button>
+      <button class="btn" id="rPdf" disabled>⬇ Tải file PDF</button>
+      <button class="btn" id="rPrint" disabled>🖨 In</button>
+    </div>
+    <p class="muted">Gồm mọi đơn trong tháng đã có kết quả (BGĐ duyệt / không duyệt, Trưởng BP không duyệt) kèm trạng thái.
+      Bảng tổng giờ / ngày phép theo nhân viên chỉ tính đơn BGĐ đã duyệt.</p>
+    <div id="rInfo"></div><div id="reportBox" style="display:none"></div></div>`;
+  if (S.repLoai) $('#rLoai').value = S.repLoai;
+  $('#rView').onclick = async () => {
+    S.repMonth = $('#rMonth').value; S.repLoai = $('#rLoai').value;
+    try {
+      const r = await call('getMonthlyReport', S.token, S.repMonth, S.repLoai);
+      S.repHtml = r.html;
+      const doc = new DOMParser().parseFromString(r.html, 'text/html');
+      const style = doc.querySelector('style') ? doc.querySelector('style').textContent.replace(/@page[^}]*}/, '').replace(/body\{/g, '.rep{') : '';
+      $('#reportBox').innerHTML = `<style>${style}</style><div class="rep">${doc.body.innerHTML}</div>`;
+      $('#reportBox').style.display = 'block';
+      $('#rInfo').innerHTML = `<p><b>${r.rows}</b> dòng.${r.pending ? ` <span style="color:var(--no)">Còn ${r.pending} đơn đang chờ duyệt (chưa đưa vào).</span>` : ''}</p>`;
+      $('#rPdf').disabled = false; $('#rPrint').disabled = false;
+    } catch (e) { fail(e); }
+  };
+  $('#rPrint').onclick = async () => {
+    $('#printArea').innerHTML = $('#reportBox').innerHTML;
+    await Promise.all($$('#printArea img').map(i => i.decode().catch(() => {}))); // chờ logo tải xong mới in
+    document.body.classList.add('print-report'); window.print();
+    setTimeout(() => document.body.classList.remove('print-report'), 500);
+  };
+  $('#rPdf').onclick = async () => {
+    try {
+      const r = await call('exportMonthlyPdf', S.token, S.repMonth, S.repLoai); toast('Đã mở bản in A4 / Lưu PDF.'); } catch (e) { fail(e); }
+  };
+}
+
+/* ===================== QUẢN TRỊ ===================== */
+async function viewAdmin() {
+  $('#main').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Quản trị danh mục</h2>
+      <button class="btn no" onclick="askDeleteOld()" title="Xóa đơn tăng ca & nghỉ phép của các tháng trước 2 tháng so với tháng hiện tại">🗑 Xóa dữ liệu cũ</button></div>
+    <div class="subnav">${[['bp','Bộ phận & người duyệt'],['nv','Nhân viên'],['nd','Tài khoản duyệt']].map(t =>
+      `<button class="${S.adminTab === t[0] ? 'on' : ''}" onclick="S.adminTab='${t[0]}';viewAdmin()">${t[1]}</button>`).join('')}</div>
+    <div id="admBody"><div class="empty">Đang tải…</div></div></div>`;
+  try {
+    if (!S.admin) S.admin = await call('adminGetData', S.token);
+    if (S.view !== 'admin') return;
+    ({ bp: admBP, nv: admNV, nd: admND })[S.adminTab]();
+  } catch (e) { fail(e); }
+}
+/* Xóa đơn của các tháng trước 2 tháng so với tháng hiện tại (VD tháng 12 -> xóa tháng 10 trở về trước). */
+async function askDeleteOld() {
+  try {
+    const r = await call('deleteOldData', S.token, false);
+    const th = r.thangCuoi.slice(5) + '/' + r.thangCuoi.slice(0, 4);
+    if (!(r.tangCa + r.nghiPhep + (r.congTac || 0))) return toast(`Không có dữ liệu nào từ tháng ${th} trở về trước để xóa.`);
+    openModal(`<h2 style="color:var(--no)">⚠ Bạn có chắc chắn xóa dữ liệu không?</h2>
+      <p>App sẽ xóa dữ liệu tăng ca, nghỉ phép & đi công tác <b>từ tháng ${th} trở về trước</b>:</p>
+      <ul><li><b>${r.tangCa}</b> đơn tăng ca</li><li><b>${r.nghiPhep}</b> đơn nghỉ phép</li><li><b>${r.congTac || 0}</b> giấy đi công tác</li></ul>
+      <p class="muted">Dữ liệu đã xóa không khôi phục được. Nếu cần lưu, hãy tải PDF ở mục “Tổng hợp tháng” trước khi xóa.</p>
+      <div class="row end"><button class="btn" onclick="closeModal()">Không</button>
+        <button class="btn primary" style="background:var(--no);border-color:var(--no)" id="delYes">Có</button></div>`, true);
+    $('#delYes').onclick = async () => {
+      $('#delYes').disabled = true;
+      try {
+        const k = await call('deleteOldData', S.token, true);
+        closeModal(); S.allItems = null;
+        toast(`Đã xóa ${k.tangCa} đơn tăng ca, ${k.nghiPhep} đơn nghỉ phép và ${k.congTac || 0} giấy đi công tác (từ tháng ${th} trở về trước).`);
+        await loadInbox(); render();
+      } catch (e) { fail(e); const b = $('#delYes'); if (b) b.disabled = false; }
+    };
+  } catch (e) { fail(e); }
+}
+function userOpts(role, sel, emptyText) {
+  const roles = [].concat(role);
+  return `<option value="">${emptyText}</option>` + S.admin.users.filter(u => roles.includes(u.vaiTro) && u.active)
+    .map(u => `<option value="${esc(u.id)}" ${u.id === sel ? 'selected' : ''}>${esc(u.ten)}</option>`).join('');
+}
+async function admSave(fn, obj, msg) {
+  try { S.admin = await call(fn, S.token, obj); S.pub = await call('getPublicData'); toast(msg || 'Đã lưu.'); viewAdmin(); }
+  catch (e) { fail(e); }
+}
+function admBP() {
+  const A = S.admin;
+  $('#admBody').innerHTML = `
+    <p class="muted">Đơn của bộ phận sẽ đi: Trưởng BP (nếu có) → BGĐ được chọn. Bộ phận chưa chọn BGĐ sẽ do BGĐ mặc định duyệt.
+      Chọn thêm <b>BGĐ duyệt 2</b> nếu bộ phận có 2 Giám đốc cùng nhận đơn – ai duyệt trước thì đơn được tính theo người đó.</p>
+    <div class="row" style="margin-bottom:12px"><b>BGĐ mặc định (bộ phận khác):</b>
+      <select id="defBgd" style="max-width:260px">${userOpts(R.BGD, A.defaultBgd, '— Chọn —')}</select>
+      <button class="btn sm" onclick="admSave('adminSetDefaultBgd',$('#defBgd').value)">Lưu</button></div>
+    <div style="overflow:auto"><table class="adm"><thead><tr><th>Tên bộ phận / tổ</th><th>Trưởng BP</th><th>BGĐ duyệt</th><th>BGĐ duyệt 2</th><th>Hoạt động</th><th></th></tr></thead><tbody>
+    ${A.departments.map(d => `<tr data-id="${esc(d.id)}">
+      <td><input type="text" class="ten" value="${esc(d.ten)}"></td>
+      <td><select class="tbp">${userOpts([R.TBP, R.NS], d.tbpId, '(không có – gửi thẳng BGĐ)')}</select></td>
+      <td><select class="bgd">${userOpts(R.BGD, d.bgdId, '(BGĐ mặc định)')}</select></td>
+      <td><select class="bgd2">${userOpts(R.BGD, d.bgdId2, '(không có)')}</select></td>
+      <td><input type="checkbox" class="act" ${d.active ? 'checked' : ''}></td>
+      <td><button class="btn sm" onclick="saveBP(this)">Lưu</button></td></tr>`).join('')}
+    <tr data-id=""><td><input type="text" class="ten" placeholder="+ Thêm bộ phận mới"></td>
+      <td><select class="tbp">${userOpts([R.TBP, R.NS], '', '(không có – gửi thẳng BGĐ)')}</select></td>
+      <td><select class="bgd">${userOpts(R.BGD, '', '(BGĐ mặc định)')}</select></td>
+      <td><select class="bgd2">${userOpts(R.BGD, '', '(không có)')}</select></td>
+      <td><input type="checkbox" class="act" checked></td>
+      <td><button class="btn sm primary" onclick="saveBP(this)">Thêm</button></td></tr>
+    </tbody></table></div>`;
+}
+function saveBP(btn) {
+  const tr = btn.closest('tr');
+  admSave('adminSaveDepartment', { id: tr.dataset.id, ten: $('.ten', tr).value, tbpId: $('.tbp', tr).value, bgdId: $('.bgd', tr).value, bgdId2: $('.bgd2', tr).value, active: $('.act', tr).checked });
+}
+function admNV() {
+  const A = S.admin, f = S.nvFilter || '';
+  const bpName = id => (A.departments.find(d => d.id === id) || {}).ten || '?';
+  const bpSel = sel => A.departments.map(d => `<option value="${esc(d.id)}" ${d.id === sel ? 'selected' : ''}>${esc(d.ten)}</option>`).join('');
+  const list = A.employees.filter(e => !f || e.bpId === f);
+  $('#admBody').innerHTML = `
+    <details style="margin-bottom:14px"><summary><b>📋 Dán danh sách từ Excel</b> (thêm nhiều nhân viên một lần)</summary>
+      <p class="muted">Copy 2 cột trong Excel: <b>Họ tên</b> | <b>Bộ phận</b> rồi dán vào ô dưới (mỗi dòng 1 người). Bộ phận chưa có sẽ tự tạo mới. Người đã có sẽ được bỏ qua.</p>
+      <textarea id="imp" style="width:100%;min-height:140px" placeholder="Nguyễn Văn A&#9;Sản xuất&#10;Trần Thị B&#9;Phòng QA"></textarea>
+      <div class="row end"><button class="btn primary" onclick="doImport()">Nhập danh sách</button></div></details>
+    <div class="filters"><label class="f">Lọc theo bộ phận<select id="nvF"><option value="">Tất cả (${A.employees.length})</option>${bpSel(f)}</select></label></div>
+    <p class="muted">Mỗi nhân viên đăng nhập bằng <b>PIN riêng</b> (app tự tạo 6 số khi thêm nhân viên; để trống ô PIN mới nếu không đổi).
+      Người có <b>tài khoản duyệt</b> (Trưởng BP / BGĐ / Nhân sự) cùng họ tên thì đăng nhập bằng PIN của tài khoản duyệt (xem tab “Tài khoản duyệt”).</p>
+    <div style="overflow:auto"><table class="adm"><thead><tr><th>Họ tên</th><th>Bộ phận</th><th>PIN hiện tại</th><th>PIN mới</th><th>Đang làm</th><th></th></tr></thead><tbody>
+    <tr data-id=""><td><input type="text" class="ten" placeholder="+ Thêm nhân viên"></td><td><select class="bp">${bpSel(f)}</select></td>
+      <td class="muted">tự tạo</td><td><input type="text" class="pin" inputmode="numeric" placeholder="(tự tạo)"></td>
+      <td><input type="checkbox" class="act" checked></td><td><button class="btn sm primary" onclick="saveNV(this)">Thêm</button></td></tr>
+    ${list.map(e => `<tr data-id="${esc(e.id)}"><td><input type="text" class="ten" value="${esc(e.ten)}"></td>
+      <td><select class="bp">${bpSel(e.bpId)}</select></td>
+      ${e.tkDuyet ? `<td colspan="2" class="muted">Dùng PIN tài khoản duyệt (${esc(e.tkDuyet)})<input type="hidden" class="pin" value=""></td>`
+        : `<td>${e.pin ? `<b style="font-family:Consolas,monospace;font-size:16px;letter-spacing:1px">${esc(e.pin)}</b>` : '<span class="muted">Chưa có</span>'}</td>
+           <td><input type="text" class="pin" inputmode="numeric" placeholder="(giữ nguyên)"></td>`}
+      <td><input type="checkbox" class="act" ${e.active ? 'checked' : ''}></td>
+      <td><button class="btn sm" onclick="saveNV(this)">Lưu</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+  $('#nvF').onchange = () => { S.nvFilter = $('#nvF').value; admNV(); };
+}
+function saveNV(btn) {
+  const tr = btn.closest('tr');
+  admSave('adminSaveEmployee', { id: tr.dataset.id, ten: $('.ten', tr).value, bpId: $('.bp', tr).value, pin: $('.pin', tr).value.trim(), active: $('.act', tr).checked });
+}
+async function doImport() {
+  const text = $('#imp').value;
+  if (!text.trim()) return toast('Chưa dán dữ liệu.', true);
+  try {
+    const r = await call('adminImportEmployees', S.token, text);
+    S.admin = r.data; S.pub = await call('getPublicData');
+    toast(`Đã thêm ${r.added} nhân viên, bỏ qua ${r.skipped} dòng.` + (r.newDepartments.length ? ` Tạo mới bộ phận: ${r.newDepartments.join(', ')}` : ''));
+    viewAdmin();
+  } catch (e) { fail(e); }
+}
+function admND() {
+  const A = S.admin;
+  const roleSel = sel => [R.TBP, R.BGD, R.NS].map(r => `<option ${r === sel ? 'selected' : ''}>${r}</option>`).join('');
+  $('#admBody').innerHTML = `
+    <p class="muted">Tài khoản đăng nhập bằng PIN (4–8 số) cho Trưởng BP, Ban Giám Đốc, Nhân sự. Để trống ô PIN mới nếu không muốn đổi.
+      Sau khi tạo Trưởng BP, vào tab “Bộ phận & người duyệt” để gán cho bộ phận.
+      Cột <b>PIN hiện tại</b> là mã đang dùng để vào hệ thống (tự cập nhật khi người dùng tự đổi PIN).</p>
+    <div style="overflow:auto"><table class="adm"><thead><tr><th>Họ tên</th><th>Vai trò</th><th>PIN hiện tại</th><th>PIN mới</th><th>Hoạt động</th><th></th></tr></thead><tbody>
+    <tr data-id=""><td><input type="text" class="ten" placeholder="+ Thêm tài khoản"></td><td><select class="vt">${roleSel(R.TBP)}</select></td>
+      <td></td><td><input type="text" class="pin" inputmode="numeric" placeholder="PIN"></td><td><input type="checkbox" class="act" checked></td>
+      <td><button class="btn sm primary" onclick="saveND(this)">Thêm</button></td></tr>
+    ${A.users.map(u => `<tr data-id="${esc(u.id)}"><td><input type="text" class="ten" value="${esc(u.ten)}"></td>
+      <td><select class="vt">${roleSel(u.vaiTro)}</select></td>
+      <td>${u.pin ? `<b style="font-family:Consolas,monospace;font-size:16px;letter-spacing:1px">${esc(u.pin)}</b>`
+        : '<span class="muted">Chưa rõ – đặt PIN mới</span>'}</td>
+      <td><input type="text" class="pin" inputmode="numeric" placeholder="(giữ nguyên)"></td>
+      <td><input type="checkbox" class="act" ${u.active ? 'checked' : ''}></td>
+      <td><button class="btn sm" onclick="saveND(this)">Lưu</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function saveND(btn) {
+  const tr = btn.closest('tr');
+  admSave('adminSaveUser', { id: tr.dataset.id, ten: $('.ten', tr).value, vaiTro: $('.vt', tr).value, pin: $('.pin', tr).value.trim(), active: $('.act', tr).checked });
+}
+
+/* ===================== ĐĂNG NHẬP / PIN ===================== */
+/** Màn hình khóa: chọn tên trong danh sách nhân viên (theo bộ phận) hoặc Ban Giám Đốc, nhập PIN. */
+function viewLogin() {
+  const nvNames = new Set(S.pub.employees.map(e => e.ten.toLowerCase()));
+  const groups = S.pub.departments.map(d => {
+    const es = empsOf(d.id);
+    return es.length ? `<optgroup label="${esc(d.ten)}">${es.map(e => `<option value="E:${esc(e.id)}">${esc(e.ten)}</option>`).join('')}</optgroup>` : '';
+  }).join('') + [R.BGD, R.NS, R.TBP].map(r => {
+    const us = S.pub.users.filter(u => u.vaiTro === r && !nvNames.has(u.ten.toLowerCase())); // người không có trong danh sách nhân viên
+    return us.length ? `<optgroup label="${r}">${us.map(u => `<option value="U:${esc(u.id)}">${esc(u.ten)}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  $('#main').innerHTML = `<div class="card login"><h2>🔒 Đăng nhập</h2>
+    <p class="muted" style="margin-top:-6px">Chọn họ tên của bạn và nhập mã PIN do Nhân sự cấp.</p>
+    <label class="f">Họ tên<select id="lgU"><option value="">— Chọn tên —</option>${groups}</select></label>
+    <label class="f" style="margin-top:10px">Mã PIN<input type="password" id="lgP" inputmode="numeric" autocomplete="current-password"></label>
+    <div class="row end" style="margin-top:14px"><button class="btn primary" id="lgBtn">Đăng nhập</button></div></div>`;
+  const go_ = async () => {
+    if (!$('#lgU').value) return toast('Vui lòng chọn tên.', true);
+    $('#lgBtn').disabled = true;
+    try {
+      const r = await call('login', $('#lgU').value, $('#lgP').value);
+      saveSession(r.token, r.user); S.view = null;
+      await loadInbox(); render(); toast('Xin chào ' + r.user.ten);
+      if (window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) {}
+    } catch (e) { fail(e); const b = $('#lgBtn'); if (b) b.disabled = false; }
+  };
+  $('#lgBtn').onclick = go_;
+  $('#lgP').onkeydown = e => { if (e.key === 'Enter') go_(); };
+  if (sessionStorage.getItem('dd_master_admin_session') === 'admin' && $('#lgBtn')) {
+    const sb = document.createElement('button');
+    sb.type = 'button';
+    sb.className = 'btn';
+    sb.style.cssText = 'width:100%;margin-top:8px;background:#f0fdf4;border-color:#86efac;color:#166534;';
+    sb.textContent = '👑 Vào thẳng Quản trị Nhân sự (từ app chính)';
+    sb.onclick = async () => {
+      try {
+        const r = await call('ssoFromMainAdmin');
+        saveSession(r.token, r.user); S.view = null;
+        await loadInbox(); render(); toast('Đã vào quyền Quản trị Nhân sự: ' + r.user.ten);
+      } catch (e) { fail(e); }
+    };
+    $('#lgBtn').parentNode.insertBefore(sb, $('#lgBtn').nextSibling);
+  }
+}
+async function doLogout() {
+  try { await call('logout', S.token); } catch (e) {}
+  clearSession(); S.view = null; render();
+}
+function showChangePin() {
+  openModal(`<h2>Đổi mã PIN</h2>
+    <label class="f">PIN hiện tại<input type="password" id="cp0" inputmode="numeric"></label>
+    <label class="f" style="margin-top:10px">PIN mới (4–8 số)<input type="password" id="cp1" inputmode="numeric"></label>
+    <label class="f" style="margin-top:10px">Nhập lại PIN mới<input type="password" id="cp2" inputmode="numeric"></label>
+    <div class="row end" style="margin-top:14px"><button class="btn primary" id="cpBtn">Lưu</button></div>`, true);
+  $('#cpBtn').onclick = async () => {
+    if ($('#cp1').value !== $('#cp2').value) return toast('PIN mới nhập lại không khớp.', true);
+    try { await call('changePin', S.token, $('#cp0').value, $('#cp1').value); closeModal(); toast('Đã đổi PIN.'); } catch (e) { fail(e); }
+  };
+}
+
+/* ===================== THÔNG BÁO ĐƠN MỚI ===================== */
+async function poll() {
+  if (!S.token || document.hidden) return;
+  try {
+    const n = await call('pendingCount', S.token);
+    if (n > S.lastPending && S.lastPending >= 0) {
+      const msg = 'Có đơn mới cần bạn xử lý';
+      toast('🔔 ' + msg + ` (${n})`);
+      try { if (window.Notification && Notification.permission === 'granted') new Notification(msg, { body: `${n} đơn đang chờ` }); } catch (e) {}
+    }
+    if (n !== S.lastPending) {
+      await loadInbox();
+      if (['pending','done','recv'].includes(S.view) && !$('#modal').classList.contains('show')) render(); else renderHeader();
+    }
+  } catch (e) { /* bỏ qua lỗi mạng tạm thời */ }
+}
+setInterval(poll, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+/* ===================== KHỞI ĐỘNG ===================== */
+(async function init() {
+  render();
+  try {
+    S.pub = await call('getPublicData');
+    if (S.token) { try { await loadInbox(); } catch (e) {} }
+    render();
+  } catch (e) {
+    $('#main').innerHTML = `<div class="card empty">Không tải được dữ liệu: ${esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>

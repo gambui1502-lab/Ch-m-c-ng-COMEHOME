@@ -1891,6 +1891,10 @@ html { -webkit-text-size-adjust: 100%; }
           <span style="font-size: 16px;">🚢</span>
           <span>Nhập Đóng Cont / Xe (Xưởng 1 &amp; Xưởng 3 — dùng PIN)</span>
         </button>
+        <a href="van-phong.html?v=20270102" class="login-unit-btn" style="grid-column: 1 / -1; justify-content: center; background: #eff6ff; border-color: #93c5fd; color: #1e40af; text-decoration: none;">
+          <span style="font-size: 16px;">📝</span>
+          <span>Tăng ca / Nghỉ phép / Công tác Văn phòng</span>
+        </a>
       </div>
     </div>
 
@@ -4323,6 +4327,10 @@ function render() {
         <span class="tab-icon">${isPureView()?'🚢':'🚚'}</span>
         <span>${isPureView()?'Xem Đóng Cont':'Duyệt Đóng Cont'} ${!isPureView()&&typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML(isAdmin()?'hr':'ql'):''}</span>
       </button>
+      <a href="van-phong.html?v=20270102" class="tab-btn tab-hub" style="background:#eff6ff;border-color:#93c5fd;color:#1e40af;text-decoration:none;" title="Mở app Tăng ca, Nghỉ phép &amp; Công tác Văn phòng">
+        <span class="tab-icon">📝</span>
+        <span>Đơn VP (TC/Phép/CT)</span>
+      </a>
     `;
   } else {
     const myTeam = S.teams.find(t => t.id == role) || { name: 'Tổ của bạn' };
@@ -4337,7 +4345,7 @@ function render() {
           ${isDone ? '<span style="background: rgba(16,185,129,0.25); color: #d1fae5; padding: 2px 8px; border-radius: 9999px; font-size: 11px;">✔ Đã chấm</span>' : ''}
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          ${(UK === 'vp' && (role === 'adt' || role === 'ch')) ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Kiểm tra &amp; chốt Đóng Cont / Xe (quyền ngang nhau cho VP1 &amp; VP3)">🚢 Đóng Cont / Xe</button>` : ''}${(UK === 'x1' || UK === 'x3') ? `<button type="button" class="btn-phep-nav" data-do="open-phep" title="Tạo &amp; duyệt phép online tổ mình">📋 Phép ${typeof phepBadgeHTML==='function'?phepBadgeHTML('team'):''}</button>` : ''}${((UK === 'x1' || UK === 'x3') && role === 'dg') ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Tổ trưởng Tổ Đóng Gói duyệt cấp 1 Đóng Cont / Cơm nước">🚚 Duyệt Đóng Cont ${typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML('tt'):''}</button>` : ''}
+          ${(UK === 'vp' && (role === 'adt' || role === 'ch')) ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Kiểm tra &amp; chốt Đóng Cont / Xe (quyền ngang nhau cho VP1 &amp; VP3)">🚢 Đóng Cont / Xe</button><a href="van-phong.html?v=20270102" class="btn-dc-nav" style="background:#1d4ed8;text-decoration:none;" title="Mở app Tăng ca, Nghỉ phép &amp; Công tác Văn phòng">📝 Đơn VP</a>` : ''}${(UK === 'x1' || UK === 'x3') ? `<button type="button" class="btn-phep-nav" data-do="open-phep" title="Tạo &amp; duyệt phép online tổ mình">📋 Phép ${typeof phepBadgeHTML==='function'?phepBadgeHTML('team'):''}</button>` : ''}${((UK === 'x1' || UK === 'x3') && role === 'dg') ? `<button type="button" class="btn-dc-nav" data-do="open-dc" title="Tổ trưởng Tổ Đóng Gói duyệt cấp 1 Đóng Cont / Cơm nước">🚚 Duyệt Đóng Cont ${typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML('tt'):''}</button>` : ''}
           <button class="btn-guide-tl" data-do="show-guide" title="Xem hướng dẫn sử dụng và quy định chấm công">
             📖 Hướng dẫn &amp; Quy định
           </button>
@@ -7349,18 +7357,20 @@ async function backupAllUnits() {
   try {
     if (FB && typeof firebase !== 'undefined') {
       const db = firebase.database();
-      const [s1, s3, svp, sdc, sph] = await Promise.all([
+      const [s1, s3, svp, sdc, sph, svpd] = await Promise.all([
         db.ref(UNITS.x1.root).once('value'),
         db.ref(UNITS.x3.root).once('value'),
         db.ref(UNITS.vp.root).once('value'),
         db.ref('dongcont').once('value'),
-        db.ref('phep').once('value').catch(() => ({ val: () => null }))
+        db.ref('phep').once('value').catch(() => ({ val: () => null })),
+        db.ref('vp_don').once('value').catch(() => ({ val: () => null }))
       ]);
       out.units.x1 = s1.val() || null;
       out.units.x3 = s3.val() || null;
       out.units.vp = svp.val() || null;
       out.dongcont = sdc.val() || null;
       out.phep = sph.val() || null;
+      out.vp_don = svpd.val() || null;
     } else {
       UORDER.forEach(k => {
         if (k === UK) out.units[k] = S;
