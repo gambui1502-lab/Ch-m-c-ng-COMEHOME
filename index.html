@@ -1132,7 +1132,7 @@ body.locked #lock { display: flex; }
   justify-content: center;
   gap: 4px;
   color: var(--tx);
-  transition: all 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .login-unit-btn:hover {
   border-color: var(--pr);
@@ -1163,6 +1163,12 @@ body.locked #lock { display: flex; }
   color: #ffffff !important;
   border-color: #1e3a8a;
   box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+}
+.login-unit-btn.admin-btn.active span,
+.login-unit-btn.vpdon-unit-btn.active span,
+.login-unit-btn.dc-unit-btn.active span,
+.login-unit-btn.active span {
+  color: #ffffff !important;
 }
 .login-special-row {
   grid-column: 1 / -1;
@@ -2003,9 +2009,9 @@ html { -webkit-text-size-adjust: 100%; }
 
     <!-- Step 2: Team Selection Grid -->
     <div id="login-team-section">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <label style="font-size: 12px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: 0.5px; margin: 0;" id="login-team-lbl">2. Chọn Tổ của bạn</label>
-        <span id="login-selected-badge" style="font-size: 12px; font-weight: 600; color: var(--pr);">Chưa chọn</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+        <label style="font-size: 11.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: 0.4px; margin: 0; white-space: nowrap;" id="login-team-lbl">2. Chọn Tổ của bạn</label>
+        <span id="login-selected-badge" style="font-size: 11.5px; font-weight: 600; color: var(--pr); white-space: nowrap;">Chưa chọn</span>
       </div>
       <div class="login-teams-grid" id="login-teams-grid">
         <!-- Rendered dynamically -->
@@ -6386,7 +6392,7 @@ document.addEventListener('click', e => {
     const tname = tbtn.dataset.tname || tbtn.innerText.trim();
     if ($('#lr')) $('#lr').value = tid;
     const selBadge = $('#login-selected-badge');
-    if (selBadge) selBadge.textContent = `Đã chọn: ${tname}`;
+    if (selBadge) selBadge.textContent = `${tname}`;
     if (tid && tid.indexOf('vpdon_bgd:') === 0) {
       if ($('#lp')) {
         $('#lp').placeholder = `Nhập mã PIN 6 số của ${tname}...`;
@@ -6470,7 +6476,7 @@ document.addEventListener('click', e => {
       const firstBgd = VP_DON_BGD_ORDER[0];
       if ($('#lr')) $('#lr').value = 'vpdon_bgd:' + firstBgd.key;
       const selBadge = $('#login-selected-badge');
-      if (selBadge) selBadge.textContent = `Đã chọn: ${firstBgd.short}`;
+      if (selBadge) selBadge.textContent = `${firstBgd.short}`;
       if ($('#lp')) {
         $('#lp').placeholder = `Nhập mã PIN 6 số của ${firstBgd.short}...`;
         $('#lp').value = '';
