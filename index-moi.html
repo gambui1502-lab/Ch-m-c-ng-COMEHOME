@@ -1145,19 +1145,117 @@ body.locked #lock { display: flex; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 .login-unit-btn.admin-btn {
-  grid-column: span 3;
+  grid-column: 1 / -1;
   flex-direction: row;
-  padding: 8px 12px;
+  padding: 10px 14px;
   font-size: 13px;
   font-weight: 700;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
+.login-unit-btn.admin-btn:hover {
+  border-color: #1d4ed8;
+  background: #dbeafe;
+}
+.login-unit-btn.admin-btn.active {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+  color: #ffffff !important;
+  border-color: #1e3a8a;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+}
+.login-special-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.login-unit-btn.dc-unit-btn,
+.login-unit-btn.vpdon-unit-btn {
+  flex-direction: row;
+  gap: 6px;
+  padding: 9px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+}
+.login-unit-btn.vpdon-unit-btn {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+.login-unit-btn.vpdon-unit-btn:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+.login-unit-btn.vpdon-unit-btn.active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff !important;
+  border-color: #1d4ed8;
 }
 .login-teams-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 6px;
-  max-height: 220px;
+  max-height: 360px;
   overflow-y: auto;
   padding: 2px;
+}
+.login-teams-grid.vp-don-mode {
+  grid-template-columns: 1fr;
+  max-height: none;
+  overflow: visible;
+}
+.login-team-btn.exec-bgd-btn {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border-color: #bfdbfe;
+}
+.login-team-btn.exec-bgd-btn.active {
+  background: #dbeafe;
+  border-color: #1d4ed8;
+  color: #1e3a8a;
+}
+.vp-don-select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--bd);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
+  background: var(--card);
+  outline: none;
+  cursor: pointer;
+}
+.vp-don-select:focus {
+  border-color: var(--pr);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.login-vp-hint {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: #eff6ff;
+  border: 1px dashed #93c5fd;
+  font-size: 11.5px;
+  color: #1e40af;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.login-vp-hint button {
+  background: #1d4ed8;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 .login-team-btn {
   padding: 10px 12px;
@@ -1657,8 +1755,9 @@ body.locked #lock { display: flex; }
 #lock { overflow-y: auto !important; align-items: safe center !important; padding: 16px !important; }
 .login-box { margin: auto !important; }
 #lp::placeholder { font-size: 13px !important; letter-spacing: 0 !important; font-weight: 500 !important; }
-.login-unit-btn.dc-unit-btn { grid-column: span 3; flex-direction: row; gap: 6px; padding: 9px; background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
-.login-unit-btn.dc-unit-btn.active { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #ffffff; border-color: #0f766e; }
+.login-unit-btn.dc-unit-btn { background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
+.login-unit-btn.dc-unit-btn:hover { background: #ccfbf1; border-color: #0d9488; }
+.login-unit-btn.dc-unit-btn.active { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #ffffff !important; border-color: #0f766e; }
 .btn-dc-nav {
   background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
   color: #ffffff !important;
@@ -1770,7 +1869,9 @@ html { -webkit-text-size-adjust: 100%; }
   #lock { padding: 10px !important; }
   .login-box { padding: 16px 14px !important; gap: 11px !important; border-radius: 14px !important; }
   .login-unit-btn { padding: 7px 4px !important; font-size: 12px !important; min-height: 44px; }
-  .login-unit-btn.dc-unit-btn { font-size: 12.5px !important; padding: 9px 8px !important; }
+  .login-special-row { grid-template-columns: 1fr !important; }
+  .login-unit-btn.dc-unit-btn,
+  .login-unit-btn.vpdon-unit-btn { font-size: 12.5px !important; padding: 9px 10px !important; }
   .login-teams-grid { grid-template-columns: 1fr !important; gap: 6px !important; }
   .login-team-btn { grid-column: auto !important; min-height: 44px; padding: 9px 11px !important; }
   .app-header-inner { gap: 8px !important; padding: 8px 10px !important; }
@@ -1862,15 +1963,19 @@ html { -webkit-text-size-adjust: 100%; }
 <div id="lock">
   <div class="login-box">
     <div style="text-align: center; margin-bottom: 2px;">
-      <div style="font-size: 36px; margin-bottom: 4px;">🏢</div>
-      <h2 style="margin: 0; font-size: 19px; font-weight: 700; color: var(--tx);">Đăng nhập Chấm công</h2>
-      <p style="font-size: 13px; color: var(--mu); margin: 4px 0 0;">Chọn Đơn vị &amp; Tổ của bạn để vào chấm công</p>
+      <div style="font-size: 34px; margin-bottom: 4px;">🏢</div>
+      <h2 style="margin: 0; font-size: 19px; font-weight: 700; color: var(--tx);">Đăng nhập COMEHOME / ARTEX</h2>
+      <p style="font-size: 12.5px; color: var(--mu); margin: 4px 0 0;">Chọn cấp quản lý, đơn vị hoặc bộ phận của bạn</p>
     </div>
 
-    <!-- Step 1: Unit Selector Tabs -->
+    <!-- Step 1: Unit / Level Selector Tabs (Org Hierarchy) -->
     <div>
-      <label style="font-size: 12px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">1. Chọn Đơn vị làm việc</label>
+      <label style="font-size: 11.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">1. Chọn Cấp / Đơn vị làm việc</label>
       <div class="login-unit-grid" id="login-unit-grid">
+        <button type="button" class="login-unit-btn admin-btn" data-unit="admin">
+          <span style="font-size: 16px;">🏛</span>
+          <span>Ban Giám Đốc · QLSX · Quản trị</span>
+        </button>
         <button type="button" class="login-unit-btn active" data-unit="x1">
           <span style="font-size: 18px;">🏭</span>
           <span>Xưởng 1</span>
@@ -1883,18 +1988,16 @@ html { -webkit-text-size-adjust: 100%; }
           <span style="font-size: 18px;">🏢</span>
           <span>Văn phòng</span>
         </button>
-        <button type="button" class="login-unit-btn admin-btn" data-unit="admin">
-          <span style="font-size: 16px;">👑</span>
-          <span>Quản trị / Nhân sự (Kiểm tra &amp; Chốt)</span>
-        </button>
-        <button type="button" class="login-unit-btn dc-unit-btn" data-unit="dc">
-          <span style="font-size: 16px;">🚢</span>
-          <span>Nhập Đóng Cont / Xe (Xưởng 1 &amp; Xưởng 3 — dùng PIN)</span>
-        </button>
-        <a href="van-phong.html?v=20270102" class="login-unit-btn" style="grid-column: 1 / -1; justify-content: center; background: #eff6ff; border-color: #93c5fd; color: #1e40af; text-decoration: none;">
-          <span style="font-size: 16px;">📝</span>
-          <span>Tăng ca / Nghỉ phép / Công tác Văn phòng</span>
-        </a>
+        <div class="login-special-row">
+          <button type="button" class="login-unit-btn dc-unit-btn" data-unit="dc">
+            <span style="font-size: 15px;">🚢</span>
+            <span>Đóng Cont / Xe</span>
+          </button>
+          <button type="button" class="login-unit-btn vpdon-unit-btn" data-unit="vp_don">
+            <span style="font-size: 15px;">📝</span>
+            <span>Đơn VP (TC/Phép/CT)</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1920,11 +2023,11 @@ html { -webkit-text-size-adjust: 100%; }
       </div>
     </div>
 
-    <div style="display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
       <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mu); cursor: pointer; user-select: none;">
         <input type="checkbox" id="lrem" checked style="cursor: pointer;"> Ghi nhớ đăng nhập trên máy này
       </label>
-      <span style="font-size: 11px; color: var(--mu);">Mã PIN mặc định: trống hoặc quản trị cấp</span>
+      <span style="font-size: 11px; color: var(--mu); white-space: nowrap;">Liên hệ Admin nếu quên PIN</span>
     </div>
 
     <button class="btn-primary" id="lg" style="padding: 12px; font-size: 15px; font-weight: 700; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--shadow-md); cursor: pointer;">
@@ -2693,6 +2796,248 @@ function initRole() {
   else if (role) tab = role;
 }
 
+function setLoginBtnLabel(txt) {
+  const sp = $('#lg span:first-child');
+  if (sp) sp.textContent = txt || 'Vào chấm công';
+}
+
+// =========================================================================
+// INLINE OFFICE (Đơn VP: Tăng ca / Nghỉ phép / Công tác) & BGĐ SSO LOGIN
+// Đọc/xác thực trực tiếp từ nhánh Firebase '/vp_don' và chuyển thẳng đã đăng nhập
+// =========================================================================
+const VP_DON_DB_URL = 'https://comehome-diemdanh-default-rtdb.firebaseio.com/vp_don';
+const VP_DON_SESS_KEY = 'vp_don_sessions_v1';
+const VP_DON_BGD_ORDER = [
+  { key: 'Nguyễn Hữu Hưng', label: 'BGĐ — Anh Nguyễn Hữu Hưng', short: 'Anh Nguyễn Hữu Hưng' },
+  { key: 'Nguyễn Hữu Hiếu', label: 'BGĐ — Anh Nguyễn Hữu Hiếu', short: 'Anh Nguyễn Hữu Hiếu' },
+  { key: 'Dương Nguyên Minh', label: 'BGĐ — Anh Dương Nguyên Minh', short: 'Anh Dương Nguyên Minh' }
+];
+let _vpDonCache = null;
+
+function vpDonHash(salt, id, pin) {
+  const s = String(salt || '') + ':' + String(id || '') + ':' + String(pin || '');
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 'h2_' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function vpDonUuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'vp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+}
+function vpDonNowStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function vpDonFmtDT(s) {
+  s = String(s || '');
+  return s.length >= 16 ? s.slice(11,16) + ' ' + s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(0,4) : s;
+}
+function vpDonArr(map) { return map ? Object.values(map).filter(Boolean) : []; }
+function vpDonAct(o) { return o && o.active !== 'Không'; }
+function vpDonSortVi(arr) { arr.sort((a, b) => String(a.ten || '').localeCompare(String(b.ten || ''), 'vi')); return arr; }
+
+async function vpDonFetchData(force) {
+  if (!force && _vpDonCache && _vpDonCache.bp && _vpDonCache.nd) return _vpDonCache;
+  let data = null;
+  if (typeof firebase !== 'undefined' && firebase.database) {
+    try {
+      const snap = await firebase.database().ref('vp_don').once('value');
+      data = snap.val();
+    } catch (e) {}
+  }
+  if (!data) {
+    const res = await fetch(VP_DON_DB_URL + '.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('Không kết nối được dữ liệu Văn phòng (HTTP ' + res.status + ').');
+    data = await res.json();
+  }
+  _vpDonCache = data || {};
+  return _vpDonCache;
+}
+
+async function vpDonPatch(patch) {
+  if (typeof firebase !== 'undefined' && firebase.database) {
+    try {
+      await firebase.database().ref('vp_don').update(patch);
+      return;
+    } catch (e) {}
+  }
+  // REST fallback (update each nested field safely)
+  const tree = {};
+  Object.keys(patch).forEach(k => {
+    const parts = k.split('/');
+    let cur = tree;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!cur[parts[i]]) cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = patch[k];
+  });
+  await fetch(VP_DON_DB_URL + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(tree)
+  });
+}
+
+function vpDonPubUser(data, u) {
+  const activeBps = vpDonArr(data.bp).filter(vpDonAct);
+  const tbpBpIds = (u.vaiTro === 'Trưởng BP' || u.vaiTro === 'Nhân sự')
+    ? activeBps.filter(b => b.tbpId === u.id).map(b => b.id)
+    : [];
+  const nv = u._nv || vpDonArr(data.nv).find(n => vpDonAct(n) && String(n.ten || '').toLowerCase() === String(u.ten || '').toLowerCase()) || null;
+  let bpIds = [];
+  if (u.vaiTro === 'Ban Giám Đốc') bpIds = [];
+  else if (u.vaiTro === 'Nhân sự') bpIds = activeBps.map(b => b.id);
+  else {
+    bpIds = tbpBpIds.slice();
+    if (nv && bpIds.indexOf(nv.bpId) < 0 && activeBps.some(b => b.id === nv.bpId)) bpIds.push(nv.bpId);
+  }
+  return {
+    id: u.id, ten: u.ten, vaiTro: u.vaiTro,
+    laTbp: tbpBpIds.length > 0, tbpBpIds,
+    nvId: nv ? nv.id : '', bpId: nv ? nv.bpId : '', bpIds
+  };
+}
+
+async function vpDonDoLogin(refId, pin) {
+  const lm = $('#lm');
+  const lgBtn = $('#lg');
+  if (lm) { lm.style.color = 'var(--mu)'; lm.textContent = '⏳ Đang xác thực tài khoản Văn phòng...'; }
+  if (lgBtn) lgBtn.disabled = true;
+  try {
+    const data = await vpDonFetchData(true);
+    const salt = (data.meta && data.meta.salt) || 'comehome_vp';
+    const ndArr = vpDonArr(data.nd).filter(vpDonAct);
+    let u = null, mapKey = 'nd';
+    if (refId.indexOf('vpdon_bgd:') === 0) {
+      const targetName = refId.slice('vpdon_bgd:'.length).trim().toLowerCase();
+      u = ndArr.find(x => x.vaiTro === 'Ban Giám Đốc' && String(x.ten || '').toLowerCase() === targetName) || null;
+    } else if (refId.indexOf('vpdon:E:') === 0) {
+      const nvId = refId.slice('vpdon:E:'.length);
+      const nv = data.nv && data.nv[nvId];
+      if (!nv || !vpDonAct(nv)) throw new Error('Tài khoản nhân viên không tồn tại hoặc đã ngưng.');
+      u = ndArr.find(x => String(x.ten || '').toLowerCase() === String(nv.ten || '').toLowerCase()) || null;
+      if (!u) { u = nv; mapKey = 'nv'; }
+    } else if (refId.indexOf('vpdon:U:') === 0) {
+      const ndId = refId.slice('vpdon:U:'.length);
+      u = data.nd && data.nd[ndId];
+    }
+    if (!u || !vpDonAct(u)) throw new Error('Không tìm thấy tài khoản trong hệ thống Đơn Văn phòng.');
+    if (!u.pinHash) throw new Error('Tài khoản chưa được cấp PIN. Vui lòng liên hệ Nhân sự.');
+    const now = vpDonNowStr();
+    if (u.khoaDen && u.khoaDen > now) {
+      throw new Error('Nhập sai PIN quá nhiều lần. Thử lại sau ' + vpDonFmtDT(u.khoaDen) + '.');
+    }
+    if (!pin) throw new Error('Vui lòng nhập mã PIN 6 số.');
+    if (vpDonHash(salt, u.id, String(pin)) !== u.pinHash) {
+      const sai = Number(u.sai || 0) + 1;
+      const patch = {};
+      if (sai >= 5) {
+        const d = new Date(Date.now() + 10 * 60000);
+        const p = x => String(x).padStart(2, '0');
+        patch[`${mapKey}/${u.id}/sai`] = '0';
+        patch[`${mapKey}/${u.id}/khoaDen`] = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      } else {
+        patch[`${mapKey}/${u.id}/sai`] = String(sai);
+        patch[`${mapKey}/${u.id}/khoaDen`] = '';
+      }
+      try { await vpDonPatch(patch); } catch (e) {}
+      throw new Error(sai >= 5 ? 'Sai PIN 5 lần, tài khoản bị khóa 10 phút.' : 'Sai mã PIN (lần ' + sai + '/5).');
+    }
+    if (String(u.sai || '0') !== '0' || u.khoaDen) {
+      try { await vpDonPatch({ [`${mapKey}/${u.id}/sai`]: '0', [`${mapKey}/${u.id}/khoaDen`]: '' }); } catch (e) {}
+    }
+    const token = vpDonUuid() + vpDonUuid();
+    const uid = (mapKey === 'nv' ? 'E:' : '') + u.id;
+    const pubUser = vpDonPubUser(data, mapKey === 'nv' ? { id: u.id, ten: u.ten, vaiTro: 'Nhân viên', _nv: u } : u);
+    const sessMap = (() => { try { return JSON.parse(localStorage.getItem(VP_DON_SESS_KEY) || '{}'); } catch (e) { return {}; } })();
+    sessMap[token] = { uid, exp: Date.now() + 21600 * 1000 };
+    localStorage.setItem(VP_DON_SESS_KEY, JSON.stringify(sessMap));
+    localStorage.setItem('tc_token', token);
+    localStorage.setItem('tc_user', JSON.stringify(pubUser));
+    if (lm) { lm.style.color = '#166534'; lm.textContent = '✓ Đăng nhập thành công! Đang mở trang Văn phòng...'; }
+    location.href = 'van-phong.html?v=20270102';
+  } catch (err) {
+    if (lm) { lm.style.color = 'var(--ck)'; lm.textContent = err && err.message ? err.message : 'Lỗi đăng nhập Văn phòng.'; }
+    if ($('#lp')) { $('#lp').value = ''; $('#lp').focus(); }
+    if (lgBtn) lgBtn.disabled = false;
+  }
+}
+
+async function renderVpDonLoginPanel() {
+  const grid = $('#login-teams-grid');
+  const lbl = $('#login-team-lbl');
+  const selBadge = $('#login-selected-badge');
+  if (lbl) lbl.textContent = '2. Chọn Họ tên Văn phòng (TC / Phép / CT)';
+  if (selBadge) selBadge.textContent = 'Đang tải danh sách...';
+  if (grid) {
+    grid.classList.add('vp-don-mode');
+    grid.innerHTML = `<div style="padding: 12px; text-align: center; font-size: 13px; color: var(--mu); border: 1.5px dashed var(--bd); border-radius: var(--radius-sm);">⏳ Đang tải danh sách bộ phận &amp; nhân viên Văn phòng...</div>`;
+  }
+  if ($('#lr')) $('#lr').value = '';
+  if ($('#lp')) {
+    $('#lp').value = '';
+    $('#lp').placeholder = 'Chọn họ tên ở trên rồi nhập PIN 6 số...';
+  }
+  if ($('#lm')) { $('#lm').style.color = 'var(--ck)'; $('#lm').textContent = ''; }
+  setLoginBtnLabel('Vào Đơn Văn phòng');
+  try {
+    const data = await vpDonFetchData(false);
+    const bps = vpDonSortVi(vpDonArr(data.bp).filter(vpDonAct));
+    const nvs = vpDonSortVi(vpDonArr(data.nv).filter(vpDonAct));
+    const nds = vpDonSortVi(vpDonArr(data.nd).filter(vpDonAct));
+    const nvNames = new Set(nvs.map(e => String(e.ten || '').toLowerCase()));
+    let optHtml = '<option value="">— Chọn họ tên của bạn —</option>';
+    bps.forEach(bp => {
+      const es = nvs.filter(e => e.bpId === bp.id);
+      if (es.length) {
+        optHtml += `<optgroup label="${esc(bp.ten)}">${es.map(e => `<option value="vpdon:E:${esc(e.id)}">${esc(e.ten)}</option>`).join('')}</optgroup>`;
+      }
+    });
+    ['Ban Giám Đốc', 'Nhân sự', 'Trưởng BP'].forEach(rName => {
+      const us = nds.filter(u => u.vaiTro === rName && !nvNames.has(String(u.ten || '').toLowerCase()));
+      if (us.length) {
+        optHtml += `<optgroup label="${esc(rName)}">${us.map(u => `<option value="vpdon:U:${esc(u.id)}">${esc(u.ten)}</option>`).join('')}</optgroup>`;
+      }
+    });
+    if (grid) {
+      grid.innerHTML = `
+        <select id="vp-don-sel" class="vp-don-select">${optHtml}</select>
+        <div style="font-size: 11px; color: var(--mu); margin-top: 6px; line-height: 1.4;">
+          Đăng nhập 1 lần tại đây sẽ mở thẳng hệ thống <b>Tăng ca · Nghỉ phép · Công tác</b> (không cần đăng nhập lại).
+        </div>
+      `;
+      const sel = $('#vp-don-sel');
+      if (sel) {
+        sel.addEventListener('change', () => {
+          const val = sel.value;
+          const label = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+          if ($('#lr')) $('#lr').value = val;
+          if (selBadge) selBadge.textContent = val ? `Đã chọn: ${label}` : 'Chưa chọn';
+          if ($('#lp')) {
+            $('#lp').placeholder = val ? `Nhập mã PIN 6 số của ${label}...` : 'Chọn họ tên trước...';
+            if (val) $('#lp').focus();
+          }
+          if ($('#lm')) $('#lm').textContent = '';
+        });
+      }
+    }
+    if (selBadge) selBadge.textContent = `${nvs.length} nhân sự`;
+  } catch (e) {
+    if (grid) {
+      grid.innerHTML = `<div style="padding: 10px; font-size: 12.5px; color: var(--ck); border: 1px solid #fecaca; background: #fef2f2; border-radius: var(--radius-sm);">Không tải được danh sách Văn phòng: ${esc(e.message || 'Lỗi mạng')}. <a href="van-phong.html?v=20270102" style="font-weight:700;color:#1d4ed8;">Mở trang VP →</a></div>`;
+    }
+    if (selBadge) selBadge.textContent = 'Lỗi kết nối';
+  }
+}
+
 function showLock() {
   const grid = $('#login-teams-grid');
   const selBadge = $('#login-selected-badge');
@@ -2703,14 +3048,18 @@ function showLock() {
   });
 
   if (lbl) lbl.textContent = `2. Chọn ${UTERM()} của bạn (${U.name})`;
-
   if (grid) {
-    grid.innerHTML = S.teams.map((t, idx) => `
+    grid.classList.remove('vp-don-mode');
+    const teamBtns = S.teams.map((t, idx) => `
       <button type="button" class="login-team-btn ${idx === 0 ? 'active' : ''}" data-tid="${esc(t.id)}" data-tname="${esc(t.name)}">
         <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(t.name)}</span>
         <span class="btn-check">✔</span>
       </button>
     `).join('');
+    const vpHint = UK === 'vp'
+      ? `<div class="login-vp-hint"><span>📝 Cần lập/duyệt đơn Tăng ca, Nghỉ phép, Công tác?</span><button type="button" id="btn-jump-vpdon">Mở Đơn VP →</button></div>`
+      : '';
+    grid.innerHTML = teamBtns + vpHint;
   }
 
   const firstT = S.teams[0];
@@ -2723,7 +3072,8 @@ function showLock() {
     $('#lp').value = '';
     setTimeout(() => { try { $('#lp').focus(); } catch(e){} }, 200);
   }
-  if ($('#lm')) $('#lm').textContent = '';
+  if ($('#lm')) { $('#lm').style.color = 'var(--ck)'; $('#lm').textContent = ''; }
+  setLoginBtnLabel('Vào chấm công');
 }
 
 function setNewAdminPin(np) {
@@ -2750,6 +3100,18 @@ function tryLogin() {
   if (connecting) return;
   const r = $('#lr') ? $('#lr').value : 'admin';
   const p = $('#lp') ? $('#lp').value.trim() : '';
+  if ($('#lm')) $('#lm').style.color = 'var(--ck)';
+
+  // -1. Inline Office (Đơn VP) & Ban Giám Đốc SSO login directly against /vp_don
+  if (r.indexOf('vpdon_bgd:') === 0 || r.indexOf('vpdon:') === 0) {
+    vpDonDoLogin(r, p);
+    return;
+  }
+  if ($('#login-teams-grid') && $('#login-teams-grid').classList.contains('vp-don-mode')) {
+    if ($('#lm')) $('#lm').textContent = 'Vui lòng chọn họ tên Văn phòng trước khi nhập mã PIN.';
+    return;
+  }
+
   const masterPin = localStorage.getItem(MASTER_PIN_KEY);
   const curAdminHash = (S && S.auth && S.auth.admin) || masterPin || '';
 
@@ -6010,6 +6372,12 @@ $('#main').addEventListener('click', e => {
 
 // Global document click dispatcher (Tabs, Date shift, Settings, Login)
 document.addEventListener('click', e => {
+  if (e.target && (e.target.id === 'btn-jump-vpdon' || e.target.closest('#btn-jump-vpdon'))) {
+    const vpBtn = document.querySelector('.login-unit-btn[data-unit="vp_don"]');
+    if (vpBtn) vpBtn.click();
+    return;
+  }
+
   const tbtn = e.target.closest('.login-team-btn');
   if (tbtn) {
     document.querySelectorAll('.login-team-btn').forEach(x => x.classList.remove('active'));
@@ -6019,56 +6387,97 @@ document.addEventListener('click', e => {
     if ($('#lr')) $('#lr').value = tid;
     const selBadge = $('#login-selected-badge');
     if (selBadge) selBadge.textContent = `Đã chọn: ${tname}`;
-    const defP = (tid === 'admin' || tid === 'qlsx' || tid === 'view') ? '' : getDefaultPin(UK, tid);
+    if (tid && tid.indexOf('vpdon_bgd:') === 0) {
+      if ($('#lp')) {
+        $('#lp').placeholder = `Nhập mã PIN 6 số của ${tname}...`;
+        $('#lp').value = '';
+        $('#lp').focus();
+      }
+      if ($('#lm')) $('#lm').textContent = '';
+      setLoginBtnLabel('Vào duyệt đơn (BGĐ)');
+      return;
+    }
+    if (tid === 'admin' || tid === 'qlsx' || tid === 'view') {
+      if ($('#lp')) {
+        $('#lp').placeholder = `Nhập mã PIN của ${tname}...`;
+        $('#lp').focus();
+      }
+      if ($('#lm')) $('#lm').textContent = '';
+      setLoginBtnLabel(tid === 'qlsx' ? 'Vào duyệt (QLSX)' : tid === 'view' ? 'Vào xem báo cáo' : 'Vào Quản trị');
+      return;
+    }
+    if (tid === 'dc_x1' || tid === 'dc_x3') return;
+    const defP = getDefaultPin(UK, tid);
     const hintP = defP ? ` (Mặc định: ${defP})` : '';
     if ($('#lp')) {
       $('#lp').placeholder = `Nhập mã PIN của ${tname}${hintP}...`;
       $('#lp').focus();
     }
+    setLoginBtnLabel('Vào chấm công');
     return;
   }
 
   const ubtn = e.target.closest('.login-unit-btn');
   if (ubtn) {
     const u = ubtn.dataset.unit;
+    if (u === 'vp_don') {
+      document.querySelectorAll('.login-unit-btn').forEach(x => x.classList.remove('active'));
+      ubtn.classList.add('active');
+      renderVpDonLoginPanel();
+      return;
+    }
     if (u === 'admin') {
       document.querySelectorAll('.login-unit-btn').forEach(x => x.classList.remove('active'));
       ubtn.classList.add('active');
       const grid = $('#login-teams-grid');
       const lbl = $('#login-team-lbl');
-      if (lbl) lbl.textContent = '2. Quyền Quản trị toàn công ty';
+      if (lbl) lbl.textContent = '2. Ban Giám Đốc · QLSX · Quản trị';
       if (grid) {
-        grid.innerHTML = `
-          <button type="button" class="login-team-btn active" data-tid="admin" data-tname="Quản trị viên" style="grid-column: span 2;">
+        grid.classList.remove('vp-don-mode');
+        const bgdCards = VP_DON_BGD_ORDER.map((b, i) => `
+          <button type="button" class="login-team-btn exec-bgd-btn ${i === 0 ? 'active' : ''}" data-tid="vpdon_bgd:${esc(b.key)}" data-tname="${esc(b.short)}" style="grid-column: span 2;">
             <div>
-              <div style="font-weight: 700;">👑 Quản trị toàn quyền</div>
-              <div style="font-size: 11px; color: var(--mu);">1 mã PIN duy nhất cho cả 2 Xưởng &amp; VP</div>
+              <div style="font-weight: 700; color: #1e3a8a;">🏛 ${esc(b.label)}</div>
+              <div style="font-size: 11px; color: var(--mu);">Duyệt đơn Tăng ca · Nghỉ phép · Công tác (Văn phòng)</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
+        `).join('');
+        grid.innerHTML = bgdCards + `
           <button type="button" class="login-team-btn" data-tid="qlsx" data-tname="Quản lý sản xuất" style="grid-column: span 2;">
             <div>
               <div style="font-weight: 700;">✅ Quản lý sản xuất (Duyệt Phép &amp; Cont)</div>
-              <div style="font-size: 11px; color: var(--mu);">1 người duy nhất — xem X1/X3/VP &amp; duyệt phép, Đóng Cont cấp 2</div>
+              <div style="font-size: 11px; color: var(--mu);">Xem X1/X3/VP · duyệt phép &amp; Đóng Cont cấp 2</div>
+            </div>
+            <span class="btn-check">✔</span>
+          </button>
+          <button type="button" class="login-team-btn" data-tid="admin" data-tname="Quản trị viên" style="grid-column: span 2;">
+            <div>
+              <div style="font-weight: 700;">👑 Quản trị toàn quyền</div>
+              <div style="font-size: 11px; color: var(--mu);">1 mã PIN duy nhất toàn hệ thống (X1, X3, VP &amp; đổi PIN)</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
           <button type="button" class="login-team-btn" data-tid="view" data-tname="Quản trị xem" style="grid-column: span 2;">
             <div>
               <div style="font-weight: 700;">👁 Quản trị xem (CHỈ XEM)</div>
-              <div style="font-size: 11px; color: var(--mu);">Chỉ xem X1, X3, VP &amp; xuất báo cáo Excel — KHÔNG duyệt phép/cont</div>
+              <div style="font-size: 11px; color: var(--mu);">Chỉ xem X1, X3, VP &amp; xuất Excel — KHÔNG duyệt phép/cont</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
         `;
       }
-      if ($('#lr')) $('#lr').value = 'admin';
+      const firstBgd = VP_DON_BGD_ORDER[0];
+      if ($('#lr')) $('#lr').value = 'vpdon_bgd:' + firstBgd.key;
       const selBadge = $('#login-selected-badge');
-      if (selBadge) selBadge.textContent = 'Quản trị viên';
+      if (selBadge) selBadge.textContent = `Đã chọn: ${firstBgd.short}`;
       if ($('#lp')) {
-        $('#lp').placeholder = 'Nhập mã PIN Quản trị...';
+        $('#lp').placeholder = `Nhập mã PIN 6 số của ${firstBgd.short}...`;
+        $('#lp').value = '';
         $('#lp').focus();
       }
+      if ($('#lm')) { $('#lm').style.color = 'var(--ck)'; $('#lm').textContent = ''; }
+      setLoginBtnLabel('Vào duyệt đơn (BGĐ)');
       return;
     }
     if (u !== UK) {
@@ -7508,6 +7917,7 @@ document.addEventListener('click', e => {
     if (lbl) lbl.textContent = '2. Chọn Xưởng nhập Đóng Cont / Xe';
     const grid = $('#login-teams-grid');
     if (grid) {
+      grid.classList.remove('vp-don-mode');
       grid.innerHTML = `
         <button type="button" class="login-team-btn active" data-tid="dc_x1" data-tname="Đóng Cont Xưởng 1" style="grid-column: span 2;">
           <div>
