@@ -726,6 +726,15 @@ const VP_API = {
     vpSetSess(token, ns.id);
     return { token, user: vpPubUser(ns) };
   },
+  async ssoFromMainQLSX() {
+    await vpConnect();
+    if (sessionStorage.getItem('dd_master_qlsx_session') !== 'qlsx') throw new Error('Chưa đăng nhập Quản lý sản xuất ở app chính.');
+    const ql = vpToArr(VP_DATA.nd).find(u => vpIsAct(u) && u.vaiTro === VP_R.TBP && String(u.ten || '').toLowerCase() === 'trần hoàng em');
+    if (!ql) throw new Error('Chưa tìm thấy tài khoản Trưởng BP Trần Hoàng Em trong /vp_don.');
+    const token = vpUuid() + vpUuid();
+    vpSetSess(token, ql.id);
+    return { token, user: vpPubUser(ql) };
+  },
   async logout(token) { vpDelSess(token); return true; },
   async whoAmI(token) { await vpConnect(); return vpPubUser(vpAuth(token)); },
   async changePin(token, oldPin, newPin) {
@@ -1125,6 +1134,7 @@ function saveSession(token, user) {
 }
 function clearSession() {
   const wasBgd = (S.user && S.user.vaiTro === R.BGD) || sessionStorage.getItem('dd_bgd_session') === '1' || localStorage.getItem('dd_master_saved_pin') === 'bgd_sso';
+  const wasQlsxSso = sessionStorage.getItem('dd_qlsx_vpdon_sso') === '1' || (sessionStorage.getItem('dd_master_qlsx_session') === 'qlsx' && S.user && String(S.user.ten || '').toLowerCase() === 'trần hoàng em');
   S.token = ''; S.user = null; S.inbox = []; S.pending = 0; S.lastPending = -1; S.admin = null;
   localStorage.removeItem('tc_token'); localStorage.removeItem('tc_user');
   if (wasBgd) {
@@ -1133,6 +1143,16 @@ function clearSession() {
       sessionStorage.removeItem('dd_bgd_session');
       localStorage.removeItem('dd_bgd_display_name');
       if (localStorage.getItem('dd_master_saved_role') === 'view') {
+        localStorage.removeItem('dd_master_saved_role');
+        localStorage.removeItem('dd_master_saved_pin');
+      }
+    } catch (e) {}
+  }
+  if (wasQlsxSso) {
+    try {
+      sessionStorage.removeItem('dd_master_qlsx_session');
+      sessionStorage.removeItem('dd_qlsx_vpdon_sso');
+      if (localStorage.getItem('dd_master_saved_role') === 'qlsx') {
         localStorage.removeItem('dd_master_saved_role');
         localStorage.removeItem('dd_master_saved_pin');
       }
@@ -2073,6 +2093,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) poll
   try {
     S.pub = await call('getPublicData');
     if (S.token) { try { await loadInbox(); } catch (e) {} }
+    if (!S.user && sessionStorage.getItem('dd_master_qlsx_session') === 'qlsx') {
+      try {
+        const r = await call('ssoFromMainQLSX');
+        saveSession(r.token, r.user);
+        sessionStorage.setItem('dd_qlsx_vpdon_sso', '1');
+        S.view = null;
+        await loadInbox();
+        toast('Đã vào thẳng Trưởng BP: ' + r.user.ten);
+      } catch (e) {}
+    }
     render();
   } catch (e) {
     $('#main').innerHTML = `<div class="card empty">Không tải được dữ liệu: ${esc(e.message)}</div>`;

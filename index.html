@@ -2594,6 +2594,7 @@ const MASTER_QLSX_KEY = 'dd_master_qlsx_session';
 const MASTER_VIEW_KEY = 'dd_master_view_session';
 const BGD_SESSION_KEY = 'dd_bgd_session';
 const BGD_NAME_KEY = 'dd_bgd_display_name';
+const QLSX_VP_SSO_KEY = 'dd_qlsx_vpdon_sso';
 const MASTER_SAVED_ROLE_KEY = 'dd_master_saved_role';
 const MASTER_SAVED_PIN_KEY = 'dd_master_saved_pin';
 const MASTER_PIN_KEY = 'dd_master_admin_pin';
@@ -2641,12 +2642,38 @@ const DEFAULT_LOGICAL_PINS = {
   vp: { adt: '8001', ch: '8002' }
 };
 
+function isQlsxVpSso() {
+  if (role !== 'qlsx') return false;
+  try {
+    if (sessionStorage.getItem(QLSX_VP_SSO_KEY) === '1') return true;
+    const usr = JSON.parse(localStorage.getItem('tc_user') || 'null');
+    return !!(usr && String(usr.ten || '').toLowerCase() === 'trần hoàng em');
+  } catch (e) { return false; }
+}
+async function vpDonSsoForQLSX() {
+  try {
+    const data = await vpDonFetchData(true);
+    const ndArr = vpDonArr(data.nd).filter(vpDonAct);
+    const u = ndArr.find(x => x.vaiTro === 'Trưởng BP' && String(x.ten || '').toLowerCase() === 'trần hoàng em');
+    if (!u) return false;
+    const token = vpDonUuid() + vpDonUuid();
+    const pubUser = vpDonPubUser(data, u);
+    const sessMap = (() => { try { return JSON.parse(localStorage.getItem(VP_DON_SESS_KEY) || '{}'); } catch (e) { return {}; } })();
+    sessMap[token] = { uid: u.id, exp: Date.now() + 21600 * 1000 };
+    localStorage.setItem(VP_DON_SESS_KEY, JSON.stringify(sessMap));
+    localStorage.setItem('tc_token', token);
+    localStorage.setItem('tc_user', JSON.stringify(pubUser));
+    sessionStorage.setItem(QLSX_VP_SSO_KEY, '1');
+    return true;
+  } catch (e) { return false; }
+}
 function clearAllSessions() {
   try {
     sessionStorage.removeItem(MASTER_ADMIN_KEY);
     sessionStorage.removeItem(MASTER_QLSX_KEY);
     sessionStorage.removeItem(MASTER_VIEW_KEY);
     sessionStorage.removeItem(BGD_SESSION_KEY);
+    sessionStorage.removeItem(QLSX_VP_SSO_KEY);
     localStorage.removeItem(BGD_NAME_KEY);
     localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
     localStorage.removeItem(MASTER_SAVED_PIN_KEY);
@@ -2993,8 +3020,12 @@ async function vpDonDoLogin(refId, pin) {
     if (u.khoaDen && u.khoaDen > now) {
       throw new Error('Nhập sai PIN quá nhiều lần. Thử lại sau ' + vpDonFmtDT(u.khoaDen) + '.');
     }
-    if (!pin) throw new Error('Vui lòng nhập mã PIN 6 số.');
-    if (vpDonHash(salt, u.id, String(pin)) !== u.pinHash) {
+    if (!pin) throw new Error('Vui lòng nhập mã PIN.');
+    // Cho phép anh Trần Hoàng Em (Quản lý sản xuất) dùng luôn mã QLSX hiện tại ở danh sách Đơn VP!
+    const isQlsxName = mapKey === 'nd' && String(u.ten || '').toLowerCase() === 'trần hoàng em' && u.vaiTro === 'Trưởng BP';
+    const qlsxHash = (S && S.auth && S.auth.qlsx) || (DEFAULT_LOGICAL_PINS.qlsx ? hp(DEFAULT_LOGICAL_PINS.qlsx) : '');
+    const matchedQlsxPin = isQlsxName && !!qlsxHash && (hp(String(pin)) === qlsxHash);
+    if (!matchedQlsxPin && vpDonHash(salt, u.id, String(pin)) !== u.pinHash) {
       const sai = Number(u.sai || 0) + 1;
       const patch = {};
       if (sai >= 5) {
@@ -3024,6 +3055,7 @@ async function vpDonDoLogin(refId, pin) {
     if (pubUser.vaiTro === 'Ban Giám Đốc') {
       sessionStorage.removeItem(MASTER_ADMIN_KEY);
       sessionStorage.removeItem(MASTER_QLSX_KEY);
+      sessionStorage.removeItem(QLSX_VP_SSO_KEY);
       sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
       sessionStorage.setItem(BGD_SESSION_KEY, '1');
       localStorage.setItem(BGD_NAME_KEY, pubUser.ten);
@@ -3035,12 +3067,26 @@ async function vpDonDoLogin(refId, pin) {
         localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
         localStorage.removeItem(MASTER_SAVED_PIN_KEY);
       }
+    } else if (isQlsxName && matchedQlsxPin) {
+      sessionStorage.removeItem(MASTER_ADMIN_KEY);
+      sessionStorage.removeItem(MASTER_VIEW_KEY);
+      sessionStorage.removeItem(BGD_SESSION_KEY);
+      localStorage.removeItem(BGD_NAME_KEY);
+      sessionStorage.setItem(MASTER_QLSX_KEY, 'qlsx');
+      sessionStorage.setItem(QLSX_VP_SSO_KEY, '1');
+      const rem = $('#lrem');
+      if (!rem || rem.checked) {
+        localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'qlsx');
+        localStorage.setItem(MASTER_SAVED_PIN_KEY, hp(String(pin)));
+      }
     }
     if (lm) {
       lm.style.color = '#166534';
       lm.textContent = pubUser.vaiTro === 'Ban Giám Đốc'
         ? '✓ Đăng nhập BGĐ + Quyền xem chấm công! Đang mở trang duyệt đơn...'
-        : '✓ Đăng nhập thành công! Đang mở trang Văn phòng...';
+        : (isQlsxName && matchedQlsxPin)
+          ? '✓ Đăng nhập QLSX + Trưởng BP Đơn VP! Đang mở trang Văn phòng...'
+          : '✓ Đăng nhập thành công! Đang mở trang Văn phòng...';
     }
     location.href = 'van-phong.html?v=20270102';
   } catch (err) {
@@ -3269,10 +3315,13 @@ function tryLogin() {
       const rem = $('#lrem');
       if (r === 'qlsx') {
         sessionStorage.setItem(MASTER_QLSX_KEY, 'qlsx');
+        sessionStorage.setItem(QLSX_VP_SSO_KEY, '1');
         if (rem && rem.checked) {
           localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'qlsx');
           localStorage.setItem(MASTER_SAVED_PIN_KEY, hp(p));
         }
+        // Tự động mở sẵn phiên Trưởng BP (Trần Hoàng Em) bên Đơn VP — 1 lần đăng nhập
+        vpDonSsoForQLSX();
       } else if (r === 'view') {
         sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
         if (rem && rem.checked) {
@@ -4699,7 +4748,7 @@ function render() {
   }
 
   const bgdUsr = vw ? getActiveBgdInfo() : null;
-  $('#who-t').textContent = adm ? 'Quản trị viên' : isQLSX() ? 'Quản lý sản xuất' : bgdUsr ? `BGĐ · ${bgdUsr.ten} (Chỉ xem)` : vw ? 'Quản trị xem (chỉ xem)' : (S.teams.find(t => t.id == role) || {}).name;
+  $('#who-t').textContent = adm ? 'Quản trị viên' : isQLSX() ? 'QLSX · Trần Hoàng Em' : bgdUsr ? `BGĐ · ${bgdUsr.ten} (Chỉ xem)` : vw ? 'Quản trị xem (chỉ xem)' : (S.teams.find(t => t.id == role) || {}).name;
 
   if (adm && $('#pins')) {
     $('#pins').innerHTML = S.teams.map(t => {
@@ -4769,9 +4818,9 @@ function render() {
         <span class="tab-icon">${isPureView()?'🚢':'🚚'}</span>
         <span>${isPureView()?'Xem Đóng Cont':'Duyệt Đóng Cont'} ${!isPureView()&&typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML(isAdmin()?'hr':'ql'):''}</span>
       </button>
-      <a href="van-phong.html?v=20270102" class="tab-btn tab-hub" style="${isBGDSession() ? 'background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);border-color:#1e3a8a;color:#ffffff;' : 'background:#eff6ff;border-color:#93c5fd;color:#1e40af;'}text-decoration:none;" title="Mở app Tăng ca, Nghỉ phép &amp; Công tác Văn phòng">
-        <span class="tab-icon">${isBGDSession() ? '🏛' : '📝'}</span>
-        <span>${isBGDSession() ? 'Duyệt đơn VP' : 'Đơn VP (TC/Phép/CT)'}</span>
+      <a href="van-phong.html?v=20270102" class="tab-btn tab-hub" style="${isBGDSession() ? 'background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);border-color:#1e3a8a;color:#ffffff;' : isQLSX() ? 'background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);border-color:#0f766e;color:#ffffff;' : 'background:#eff6ff;border-color:#93c5fd;color:#1e40af;'}text-decoration:none;" title="Mở app Tăng ca, Nghỉ phép &amp; Công tác Văn phòng">
+        <span class="tab-icon">${isBGDSession() ? '🏛' : isQLSX() ? '📋' : '📝'}</span>
+        <span>${isBGDSession() ? 'Duyệt đơn VP' : isQLSX() ? 'Đơn VP (Trưởng BP)' : 'Đơn VP (TC/Phép/CT)'}</span>
       </a>
     `;
   } else {
@@ -6527,7 +6576,7 @@ document.addEventListener('click', e => {
           <button type="button" class="login-team-btn" data-tid="qlsx" data-tname="Quản lý sản xuất" style="grid-column: span 2;">
             <div>
               <div style="font-weight: 700;">✅ Quản lý sản xuất (Duyệt Phép &amp; Cont)</div>
-              <div style="font-size: 11px; color: var(--mu);">Xem X1/X3/VP · duyệt phép &amp; Đóng Cont cấp 2</div>
+              <div style="font-size: 11px; color: var(--mu);">Xem X1/X3/VP · Duyệt Phép/Cont cấp 2 &amp; Trưởng BP Đơn VP (1 lần đăng nhập)</div>
             </div>
             <span class="btn-check">✔</span>
           </button>
@@ -6594,13 +6643,13 @@ document.addEventListener('click', e => {
   if (!b) return;
 
   if (b.dataset.act == 'logout') {
-    const wasBgd = isBGDSession();
+    const wasLinkedVp = isBGDSession() || isQlsxVpSso();
     clearAllSessions();
-    if (wasBgd) clearBgdVpDonSession();
+    if (wasLinkedVp) clearBgdVpDonSession();
     role = null;
     edit = false;
     render();
-    showToast(wasBgd ? 'Đã đăng xuất khỏi cả Chấm công & Đơn Văn phòng' : 'Đã đăng xuất', 'info');
+    showToast(wasLinkedVp ? 'Đã đăng xuất khỏi cả Chấm công & Đơn Văn phòng' : 'Đã đăng xuất', 'info');
     return;
   }
 
