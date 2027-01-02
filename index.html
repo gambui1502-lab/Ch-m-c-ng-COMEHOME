@@ -2998,7 +2998,8 @@ function showGuideDialog() {
           <ul style="margin: 0; padding-left: 18px; color: #431407; font-size: 12.5px;">
             <li><b>Hàng ngày:</b> Tạo đơn ngay cạnh tên (nút <b>＋ Phép</b>) → <b>Tổ trưởng duyệt cấp 1</b> (PIN xác nhận 4 số) → <b>QLSX duyệt cấp 2</b> ngay trong ngày.</li>
             <li><b>Riêng Bảo Vệ &amp; Tạp Vụ (X1) và Phụ trợ (X3):</b> Người chấm công trực tiếp duyệt phép có hiệu lực ngay (<b>không chờ QLSX duyệt</b>), chỉ cần xuất in bảng 10 ngày để ký lưu.</li>
-            <li><b>Chỉ 1 tờ / tổ mỗi 10 ngày:</b> Ngày <b>10, 20 và cuối tháng</b> vào mục <b>Phép → Tổng hợp 10 ngày / In A4</b> để in cho NLĐ ký xác nhận từng dòng; Tổ trưởng, QLSX &amp; Nhân sự ký chốt cuối bảng.</li>
+            <li><b>Xưởng 1 (ADT):</b> <b>Bắt buộc in đơn lẻ từng người từng ngày</b> (2 đơn/A4 hoặc 1/2 A4, mẫu <code>BM/MH-10</code>).</li>
+            <li><b>Xưởng 3 (CH):</b> Dùng <b>bảng tổng hợp 10 ngày/lần</b> (ngày 10, 20 và cuối tháng, <b>không bắt buộc</b> in từng người từng ngày).</li>
             <li><b>Cảnh báo — KHÔNG tự phạt KP:</b> Đơn tạo trong ngày/sau ngày nghỉ tự gắn <b>⚠ Đột xuất/tạo muộn</b> &amp; đếm số lần/tháng. Đơn quên duyệt quá 48h chỉ báo đỏ nhắc nhở, <b>chỉ chuyển KP khi chủ động bấm Không duyệt kèm lý do</b>.</li>
             <li><b>Đơn nghỉ đột xuất chưa ký được:</b> Duyệt online trước, khi NLĐ đi làm lại ký bù rồi tick <b>✓ Đã xác nhận</b>. Không ai ký thay.</li>
           </ul>
@@ -7975,7 +7976,7 @@ function phepQueueHTML(list) {
   });
   const zaloBtn = isRO ? '' : `<button type="button" class="phep-btn-sec" id="phep-copy-zalo">📨 Copy nhắc duyệt gửi Zalo</button>`;
   const daySlips = sorted.filter(p => p.status !== 'rejected' && date >= p.fromDate && date <= p.toDate);
-  const printDayBtn = `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="date" id="phep-slip-date" value="${esc(window._PHEP_SLIP_DATE || date)}" style="padding:4px 7px;border-radius:6px;border:1px solid #cbd5e1;font-size:12px;" title="Chọn ngày để in đơn phép (2 đơn/A4)"><button type="button" class="phep-btn-sec" style="background:#eff6ff;border-color:#93c5fd;color:#1e40af;" id="phep-print-day-slips">🖨 In đơn ngày (2/A4)</button>${zaloBtn}</div>`;
+  const printDayBtn = `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="date" id="phep-slip-date" value="${esc(window._PHEP_SLIP_DATE || date)}" style="padding:4px 7px;border-radius:6px;border:1px solid #cbd5e1;font-size:12px;" title="Chọn ngày để in đơn phép (2 đơn/A4)"><button type="button" class="phep-btn-sec" style="background:#eff6ff;border-color:#93c5fd;color:#1e40af;" id="phep-print-day-slips">🖨 In đơn ngày (2/A4)${UK==='x1'?' · Bắt buộc':' · Tuỳ chọn'}</button>${zaloBtn}</div>`;
   if (!sorted.length) {
     return `<div style="text-align:center;padding:24px;color:#64748b;">Chưa có đơn phép nào.${isRO ? '' : ' Bấm <b>"＋ Tạo đơn phép"</b> hoặc nút <b>"＋ Phép"</b> ngay cạnh tên công nhân.'}</div>`;
   }
@@ -8141,7 +8142,8 @@ function phepGuideHTML() {
           • Trợ lý lập đơn → <b>Tổ trưởng duyệt cấp 1</b> *(gõ PIN xác nhận 4 số, nhớ tạm 15 phút)* → <b>Quản lý sản xuất duyệt cấp 2</b>.<br>
           • Chính Tổ trưởng lập đơn → tự chuyển thẳng lên <b>Quản lý sản xuất duyệt</b>.<br>
           • <b>Riêng Bảo Vệ &amp; Tạp Vụ (X1) và Phụ trợ (X3):</b> Người chấm công trực tiếp duyệt phép và <b>có hiệu lực ngay (P)</b>, không chờ QLSX duyệt — chỉ cần xuất in danh sách 10 ngày để ký lưu.</li>
-        <li><b>Ngày 10, ngày 20 và cuối tháng:</b> Mở tab <b>Tổng hợp 10 ngày / In A4</b> → bấm <b>In A4</b> để in <b>duy nhất 1 tờ / tổ</b>. NLĐ ký xác nhận trực tiếp ở cột <b>NLĐ ký xác nhận</b>; <b>Tổ trưởng, QLSX &amp; Nhân sự</b> ký chốt ở cuối bảng.</li>
+        <li><b>Xưởng 1 (ADT):</b> <b>BẮT BUỘC</b> in đơn phép <b>từng người từng ngày</b> (mẫu ARTEX Đồng Tháp <code>BM/MH-10</code>, ghép 2 đơn/tờ A4 hoặc 1/2 A4 nếu lẻ 1 đơn).</li>
+        <li><b>Xưởng 3 (CH):</b> Chốt theo <b>danh sách tổng hợp 10 ngày / lần</b> (ngày 10, 20 &amp; cuối tháng — <b>KHÔNG bắt buộc</b> in đơn lẻ từng người từng ngày; chỉ in lẻ khi cần).</li>
       </ol>
     </div>
 
