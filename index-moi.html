@@ -2389,9 +2389,9 @@ function cleanNovemberQuitWorkers() {
 function saveRules(newRules) {
   S.rules = newRules;
   save();
-  if (FB) {
+  if (FB && typeof firebase !== 'undefined') {
     ['x1', 'cc', 'vp'].forEach(rt => {
-      FB.ref(rt + '/rules').set(newRules).catch(() => {});
+      firebase.database().ref(rt + '/rules').set(newRules).catch(() => {});
     });
   }
 }
@@ -2730,9 +2730,9 @@ function setNewAdminPin(np) {
     sessionStorage.setItem(MASTER_ADMIN_KEY, 'admin');
   } catch(e) {}
   if (S && S.auth) S.auth.admin = hashed;
-  if (FB) {
+  if (FB && typeof firebase !== 'undefined') {
     ['x1', 'cc', 'vp'].forEach(rt => {
-      FB.ref(rt + '/auth/admin').set(hashed).catch(() => {});
+      firebase.database().ref(rt + '/auth/admin').set(hashed).catch(() => {});
     });
   }
   role = 'admin';
@@ -3622,7 +3622,7 @@ function applyRemote(v) {
   Object.keys(v.xt || {}).forEach(k => S.xt[dec(k)] = v.xt[k]);
   S.set = { m: '', e: '', tot: '', ...(v.set || S.set), def: { late: 0, out: 0, down: 0, ot: 0 } };
   const vAuth = (typeof v.auth === 'string') ? (() => { try { return JSON.parse(v.auth); } catch(e) { return {}; } })() : (v.auth || {});
-  S.auth = { admin: vAuth.admin || '', view: vAuth.view || '', teams: vAuth.teams || {} };
+  S.auth = { admin: vAuth.admin || '', qlsx: vAuth.qlsx || '', view: vAuth.view || '', teams: vAuth.teams || {}, ...(vAuth.dcPins ? { dcPins: vAuth.dcPins } : {}) };
   try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
   prev = flat();
   if (ensureX1CatTiaGroups() || ensureVpAdtList()) {
@@ -6273,13 +6273,12 @@ function doAct(a) {
       const hashed = hp(p);
       S.auth.admin = hashed;
       try { localStorage.setItem(MASTER_PIN_KEY, hashed); } catch (e) {}
-      if (FB) {
-        ['x1', 'cc', 'vp'].forEach(rt => {
-          FB.ref(rt + '/auth/admin').set(hashed).catch(() => {});
-        });
+      if (FB && typeof firebase !== 'undefined') {
+        Promise.all(['x1', 'cc', 'vp'].map(rt => firebase.database().ref(rt + '/auth/admin').set(hashed)))
+          .then(() => showToast('Đã đồng bộ mã quản trị toàn quyền cho X1, X3, VP!', 'success'))
+          .catch(err => showToast('Lỗi đồng bộ Firebase: ' + (err?.message || err), 'error'));
       }
       save(); render();
-      showToast('Đã cập nhật mã quản trị toàn quyền cho tất cả đơn vị', 'success');
     });
     return;
   }
@@ -6288,13 +6287,12 @@ function doAct(a) {
       if (!p || p.length < 4) { showToast('Mã quá ngắn', 'error'); return; }
       const hashed = hp(p);
       S.auth.qlsx = hashed;
-      if (FB) {
-        ['x1', 'cc', 'vp'].forEach(rt => {
-          FB.ref(rt + '/auth/qlsx').set(hashed).catch(() => {});
-        });
+      if (FB && typeof firebase !== 'undefined') {
+        Promise.all(['x1', 'cc', 'vp'].map(rt => firebase.database().ref(rt + '/auth/qlsx').set(hashed)))
+          .then(() => showToast('Đã đồng bộ mã Quản lý sản xuất lên Firebase (X1, X3, VP)!', 'success'))
+          .catch(err => showToast('Lỗi đồng bộ Firebase: ' + (err?.message || err), 'error'));
       }
       save(); render();
-      showToast('Đã cập nhật mã Quản lý sản xuất cho toàn hệ thống!', 'success');
     });
     return;
   }
@@ -6303,13 +6301,12 @@ function doAct(a) {
       if (!p || p.length < 4) { showToast('Mã quá ngắn', 'error'); return; }
       const hashed = hp(p);
       S.auth.view = hashed;
-      if (FB) {
-        ['x1', 'cc', 'vp'].forEach(rt => {
-          FB.ref(rt + '/auth/view').set(hashed).catch(() => {});
-        });
+      if (FB && typeof firebase !== 'undefined') {
+        Promise.all(['x1', 'cc', 'vp'].map(rt => firebase.database().ref(rt + '/auth/view').set(hashed)))
+          .then(() => showToast('Đã đồng bộ mã Quản trị xem lên Firebase (X1, X3, VP)!', 'success'))
+          .catch(err => showToast('Lỗi đồng bộ Firebase: ' + (err?.message || err), 'error'));
       }
       save(); render();
-      showToast('Đã cập nhật mã Quản trị xem (chỉ xem) cho toàn hệ thống!', 'success');
     });
     return;
   }
