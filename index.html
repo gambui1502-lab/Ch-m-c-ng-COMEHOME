@@ -8043,7 +8043,7 @@ function phepNewFormHTML() {
         <label>Người đang lập đơn</label>
         <div class="phep-chips">
           <button type="button" data-pby="0" class="${!d.byLeader?'on':''}">Trợ lý điểm danh</button>
-          <button type="button" data-pby="1" class="${d.byLeader?'on':''}">Chính Tổ trưởng (chuyển thẳng QLSX)</button>
+          <button type="button" data-pby="1" class="${d.byLeader?'on':''}">Chính Tổ trưởng (cần PIN → thẳng QLSX)</button>
         </div>
       </div>`}
       <div class="phep-fld">
@@ -8417,6 +8417,8 @@ document.addEventListener('click', e => {
     if (dup && !confirm('Công nhân này đã có đơn phép trùng ngày! Vẫn muốn tạo thêm?')) return;
     const tm = S.teams.find(t => t.id === PHEP_DRAFT.teamId) || { name: '' };
     const isSelfRec = phepIsSelfApprove(UK, PHEP_DRAFT.teamId);
+    // Chặn trợ lý chọn "Chính Tổ trưởng" gửi thẳng QLSX mà không có PIN xác nhận của Tổ trưởng!
+    if (!isSelfRec && PHEP_DRAFT.byLeader && !isAdmin() && !phepCheckTTPin(UK)) return;
     const nowIso = phepNowISO();
     const rec = {
       id: 'ph_' + Date.now().toString(36),
