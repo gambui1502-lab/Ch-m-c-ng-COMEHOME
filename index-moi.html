@@ -2595,6 +2595,7 @@ const MASTER_VIEW_KEY = 'dd_master_view_session';
 const BGD_SESSION_KEY = 'dd_bgd_session';
 const BGD_NAME_KEY = 'dd_bgd_display_name';
 const QLSX_VP_SSO_KEY = 'dd_qlsx_vpdon_sso';
+const NS_VIEW_SSO_KEY = 'dd_ns_vp_view_sso';
 const MASTER_SAVED_ROLE_KEY = 'dd_master_saved_role';
 const MASTER_SAVED_PIN_KEY = 'dd_master_saved_pin';
 const MASTER_PIN_KEY = 'dd_master_admin_pin';
@@ -2612,6 +2613,26 @@ function getActiveBgdInfo() {
     if (!ss || Date.now() > ss.exp) return null;
     return usr;
   } catch (e) { return null; }
+}
+function getActiveNsViewInfo() {
+  try {
+    const tok = localStorage.getItem('tc_token');
+    const usrRaw = localStorage.getItem('tc_user');
+    if (!tok || !usrRaw) return null;
+    const usr = JSON.parse(usrRaw);
+    if (!usr || usr.vaiTro !== 'Nhân sự') return null;
+    const sessMap = JSON.parse(localStorage.getItem('vp_don_sessions_v1') || '{}');
+    const ss = sessMap && sessMap[tok];
+    if (!ss || Date.now() > ss.exp) return null;
+    return usr;
+  } catch (e) { return null; }
+}
+function isNsViewSession() {
+  if (role !== 'view') return false;
+  try {
+    if (sessionStorage.getItem(NS_VIEW_SSO_KEY) === '1' && getActiveNsViewInfo()) return true;
+    return !!getActiveNsViewInfo() && localStorage.getItem(MASTER_SAVED_PIN_KEY) === 'ns_sso';
+  } catch (e) { return false; }
 }
 function isBGDSession() {
   if (role !== 'view') return false;
@@ -2674,6 +2695,7 @@ function clearAllSessions() {
     sessionStorage.removeItem(MASTER_VIEW_KEY);
     sessionStorage.removeItem(BGD_SESSION_KEY);
     sessionStorage.removeItem(QLSX_VP_SSO_KEY);
+    sessionStorage.removeItem(NS_VIEW_SSO_KEY);
     localStorage.removeItem(BGD_NAME_KEY);
     localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
     localStorage.removeItem(MASTER_SAVED_PIN_KEY);
@@ -2796,6 +2818,11 @@ function initRole() {
         role = null;
         return;
       }
+      if (mPinCheck === 'ns_sso' && !getActiveNsViewInfo()) {
+        clearAllSessions();
+        role = null;
+        return;
+      }
       role = 'view';
       tab = 'sum';
       return;
@@ -2826,10 +2853,18 @@ function initRole() {
         tab = 'sum';
         return;
       }
+      const nsLive = getActiveNsViewInfo();
+      if (nsLive) {
+        role = 'view';
+        sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
+        sessionStorage.setItem(NS_VIEW_SSO_KEY, '1');
+        tab = 'sum';
+        return;
+      }
       const mRole = localStorage.getItem(MASTER_SAVED_ROLE_KEY);
       const mPin = localStorage.getItem(MASTER_SAVED_PIN_KEY);
       if ((mRole === 'admin' || mRole === 'qlsx' || mRole === 'view') && mPin) {
-        if (mRole === 'view' && (mPin === hp('6666') || (mPin === 'bgd_sso' && !bgdLive))) {
+        if (mRole === 'view' && (mPin === hp('6666') || (mPin === 'bgd_sso' && !bgdLive) || (mPin === 'ns_sso' && !nsLive))) {
           clearAllSessions();
           role = null;
           return;
@@ -3051,11 +3086,12 @@ async function vpDonDoLogin(refId, pin) {
     localStorage.setItem(VP_DON_SESS_KEY, JSON.stringify(sessMap));
     localStorage.setItem('tc_token', token);
     localStorage.setItem('tc_user', JSON.stringify(pubUser));
-    // Tích hợp quyền Quản trị xem (CHỈ XEM) tự động cho Ban Giám Đốc — không cần đăng nhập 2 lần!
+    // Tích hợp quyền Quản trị xem (CHỈ XEM) tự động cho Ban Giám Đốc & Nhân sự (Cao Thị Trúc Linh)
     if (pubUser.vaiTro === 'Ban Giám Đốc') {
       sessionStorage.removeItem(MASTER_ADMIN_KEY);
       sessionStorage.removeItem(MASTER_QLSX_KEY);
       sessionStorage.removeItem(QLSX_VP_SSO_KEY);
+      sessionStorage.removeItem(NS_VIEW_SSO_KEY);
       sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
       sessionStorage.setItem(BGD_SESSION_KEY, '1');
       localStorage.setItem(BGD_NAME_KEY, pubUser.ten);
@@ -3067,10 +3103,27 @@ async function vpDonDoLogin(refId, pin) {
         localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
         localStorage.removeItem(MASTER_SAVED_PIN_KEY);
       }
+    } else if (pubUser.vaiTro === 'Nhân sự') {
+      sessionStorage.removeItem(MASTER_ADMIN_KEY);
+      sessionStorage.removeItem(MASTER_QLSX_KEY);
+      sessionStorage.removeItem(QLSX_VP_SSO_KEY);
+      sessionStorage.removeItem(BGD_SESSION_KEY);
+      localStorage.removeItem(BGD_NAME_KEY);
+      sessionStorage.setItem(MASTER_VIEW_KEY, 'view');
+      sessionStorage.setItem(NS_VIEW_SSO_KEY, '1');
+      const rem = $('#lrem');
+      if (!rem || rem.checked) {
+        localStorage.setItem(MASTER_SAVED_ROLE_KEY, 'view');
+        localStorage.setItem(MASTER_SAVED_PIN_KEY, 'ns_sso');
+      } else {
+        localStorage.removeItem(MASTER_SAVED_ROLE_KEY);
+        localStorage.removeItem(MASTER_SAVED_PIN_KEY);
+      }
     } else if (isQlsxName && matchedQlsxPin) {
       sessionStorage.removeItem(MASTER_ADMIN_KEY);
       sessionStorage.removeItem(MASTER_VIEW_KEY);
       sessionStorage.removeItem(BGD_SESSION_KEY);
+      sessionStorage.removeItem(NS_VIEW_SSO_KEY);
       localStorage.removeItem(BGD_NAME_KEY);
       sessionStorage.setItem(MASTER_QLSX_KEY, 'qlsx');
       sessionStorage.setItem(QLSX_VP_SSO_KEY, '1');
@@ -3084,9 +3137,11 @@ async function vpDonDoLogin(refId, pin) {
       lm.style.color = '#166534';
       lm.textContent = pubUser.vaiTro === 'Ban Giám Đốc'
         ? '✓ Đăng nhập BGĐ + Quyền xem chấm công! Đang mở trang duyệt đơn...'
-        : (isQlsxName && matchedQlsxPin)
-          ? '✓ Đăng nhập QLSX + Trưởng BP Đơn VP! Đang mở trang Văn phòng...'
-          : '✓ Đăng nhập thành công! Đang mở trang Văn phòng...';
+        : pubUser.vaiTro === 'Nhân sự'
+          ? '✓ Đăng nhập Nhân sự + Quyền xem chấm công! Đang mở trang Văn phòng...'
+          : (isQlsxName && matchedQlsxPin)
+            ? '✓ Đăng nhập QLSX + Trưởng BP Đơn VP! Đang mở trang Văn phòng...'
+            : '✓ Đăng nhập thành công! Đang mở trang Văn phòng...';
     }
     location.href = 'van-phong.html?v=20270102';
   } catch (err) {
@@ -4748,7 +4803,8 @@ function render() {
   }
 
   const bgdUsr = vw ? getActiveBgdInfo() : null;
-  $('#who-t').textContent = adm ? 'Quản trị viên' : isQLSX() ? 'QLSX · Trần Hoàng Em' : bgdUsr ? `BGĐ · ${bgdUsr.ten} (Chỉ xem)` : vw ? 'Quản trị xem (chỉ xem)' : (S.teams.find(t => t.id == role) || {}).name;
+  const nsUsr = (vw && !bgdUsr) ? getActiveNsViewInfo() : null;
+  $('#who-t').textContent = adm ? 'Quản trị viên' : isQLSX() ? 'QLSX · Trần Hoàng Em' : bgdUsr ? `BGĐ · ${bgdUsr.ten} (Chỉ xem)` : nsUsr ? `Nhân sự · ${nsUsr.ten} (Chỉ xem)` : vw ? 'Quản trị xem (chỉ xem)' : (S.teams.find(t => t.id == role) || {}).name;
 
   if (adm && $('#pins')) {
     $('#pins').innerHTML = S.teams.map(t => {
@@ -4818,9 +4874,9 @@ function render() {
         <span class="tab-icon">${isPureView()?'🚢':'🚚'}</span>
         <span>${isPureView()?'Xem Đóng Cont':'Duyệt Đóng Cont'} ${!isPureView()&&typeof dcPendBadgeHTML==='function'?dcPendBadgeHTML(isAdmin()?'hr':'ql'):''}</span>
       </button>
-      <a href="van-phong.html?v=20270102" class="tab-btn tab-hub" style="${isBGDSession() ? 'background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);border-color:#1e3a8a;color:#ffffff;' : isQLSX() ? 'background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);border-color:#0f766e;color:#ffffff;' : 'background:#eff6ff;border-color:#93c5fd;color:#1e40af;'}text-decoration:none;" title="Mở app Tăng ca, Nghỉ phép &amp; Công tác Văn phòng">
-        <span class="tab-icon">${isBGDSession() ? '🏛' : isQLSX() ? '📋' : '📝'}</span>
-        <span>${isBGDSession() ? 'Duyệt đơn VP' : isQLSX() ? 'Đơn VP (Trưởng BP)' : 'Đơn VP (TC/Phép/CT)'}</span>
+      <a href="van-phong.html?v=20270102" class="tab-btn tab-hub" style="${isBGDSession() ? 'background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);border-color:#1e3a8a;color:#ffffff;' : isQLSX() ? 'background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);border-color:#0f766e;color:#ffffff;' : isNsViewSession() ? 'background:linear-gradient(135deg,#4338ca 0%,#2563eb 100%);border-color:#4338ca;color:#ffffff;' : 'background:#eff6ff;border-color:#93c5fd;color:#1e40af;'}text-decoration:none;" title="Mở app Tăng ca, Nghỉ phép &amp; Công tác Văn phòng">
+        <span class="tab-icon">${isBGDSession() ? '🏛' : isQLSX() ? '📋' : isNsViewSession() ? '👩‍💼' : '📝'}</span>
+        <span>${isBGDSession() ? 'Duyệt đơn VP' : isQLSX() ? 'Đơn VP (Trưởng BP)' : isNsViewSession() ? 'Đơn VP (Nhân sự)' : 'Đơn VP (TC/Phép/CT)'}</span>
       </a>
     `;
   } else {
@@ -6643,7 +6699,7 @@ document.addEventListener('click', e => {
   if (!b) return;
 
   if (b.dataset.act == 'logout') {
-    const wasLinkedVp = isBGDSession() || isQlsxVpSso();
+    const wasLinkedVp = isBGDSession() || isQlsxVpSso() || isNsViewSession();
     clearAllSessions();
     if (wasLinkedVp) clearBgdVpDonSession();
     role = null;

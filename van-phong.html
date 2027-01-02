@@ -1119,21 +1119,33 @@ function todayVN() { return S.pub && S.pub.today ? S.pub.today : new Date().toIS
 function saveSession(token, user) {
   S.token = token; S.user = user;
   localStorage.setItem('tc_token', token); localStorage.setItem('tc_user', JSON.stringify(user));
-  // Ban Giám Đốc tự động có quyền Quản trị xem (CHỈ XEM) ở app Chấm công X1/X3/VP
+  // Ban Giám Đốc & Nhân sự (không ghi đè nếu đang đăng nhập Quản trị toàn quyền) tự động có quyền Quản trị xem (CHỈ XEM) ở app Chấm công X1/X3/VP
   if (user && user.vaiTro === R.BGD) {
     try {
       sessionStorage.removeItem('dd_master_admin_session');
       sessionStorage.removeItem('dd_master_qlsx_session');
+      sessionStorage.removeItem('dd_ns_vp_view_sso');
       sessionStorage.setItem('dd_master_view_session', 'view');
       sessionStorage.setItem('dd_bgd_session', '1');
       localStorage.setItem('dd_bgd_display_name', user.ten || '');
       localStorage.setItem('dd_master_saved_role', 'view');
       localStorage.setItem('dd_master_saved_pin', 'bgd_sso');
     } catch (e) {}
+  } else if (user && user.vaiTro === R.NS && sessionStorage.getItem('dd_master_admin_session') !== 'admin') {
+    try {
+      sessionStorage.removeItem('dd_master_qlsx_session');
+      sessionStorage.removeItem('dd_bgd_session');
+      localStorage.removeItem('dd_bgd_display_name');
+      sessionStorage.setItem('dd_master_view_session', 'view');
+      sessionStorage.setItem('dd_ns_vp_view_sso', '1');
+      localStorage.setItem('dd_master_saved_role', 'view');
+      localStorage.setItem('dd_master_saved_pin', 'ns_sso');
+    } catch (e) {}
   }
 }
 function clearSession() {
   const wasBgd = (S.user && S.user.vaiTro === R.BGD) || sessionStorage.getItem('dd_bgd_session') === '1' || localStorage.getItem('dd_master_saved_pin') === 'bgd_sso';
+  const wasNsView = ((S.user && S.user.vaiTro === R.NS) || sessionStorage.getItem('dd_ns_vp_view_sso') === '1' || localStorage.getItem('dd_master_saved_pin') === 'ns_sso') && sessionStorage.getItem('dd_master_admin_session') !== 'admin';
   const wasQlsxSso = sessionStorage.getItem('dd_qlsx_vpdon_sso') === '1' || (sessionStorage.getItem('dd_master_qlsx_session') === 'qlsx' && S.user && String(S.user.ten || '').toLowerCase() === 'trần hoàng em');
   S.token = ''; S.user = null; S.inbox = []; S.pending = 0; S.lastPending = -1; S.admin = null;
   localStorage.removeItem('tc_token'); localStorage.removeItem('tc_user');
@@ -1142,6 +1154,16 @@ function clearSession() {
       sessionStorage.removeItem('dd_master_view_session');
       sessionStorage.removeItem('dd_bgd_session');
       localStorage.removeItem('dd_bgd_display_name');
+      if (localStorage.getItem('dd_master_saved_role') === 'view') {
+        localStorage.removeItem('dd_master_saved_role');
+        localStorage.removeItem('dd_master_saved_pin');
+      }
+    } catch (e) {}
+  }
+  if (wasNsView) {
+    try {
+      sessionStorage.removeItem('dd_master_view_session');
+      sessionStorage.removeItem('dd_ns_vp_view_sso');
       if (localStorage.getItem('dd_master_saved_role') === 'view') {
         localStorage.removeItem('dd_master_saved_role');
         localStorage.removeItem('dd_master_saved_pin');
