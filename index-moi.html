@@ -8582,6 +8582,9 @@ function printQuitForm(wid) {
   const nd = String(now.getDate()).padStart(2, '0');
   const nm = String(now.getMonth() + 1).padStart(2, '0');
   const ny = now.getFullYear();
+  const isADT = (UK === 'x1') || (UK === 'vp' && t.id === 'adt');
+  const coHeader = isADT ? 'CÔNG TY CỔ PHẦN ARTEX ĐỒNG THÁP' : 'CTY TNHH COMEHOME.VN';
+  const coKinhGui = isADT ? 'Ban Giám Đốc Công Ty Cổ Phần ARTEX Đồng Tháp;' : 'Ban Giám Đốc Công Ty TNHH COMEHOME.VN;';
   const chucVu = (w.note && !/^ht\s/i.test(w.note.trim())) ? w.note : (g.t === 'TV' ? 'Công nhân thời vụ' : 'Công nhân');
   const boPhan = `${t.name} – ${U.name}`;
   const area = $('#phep-print-area');
@@ -8590,8 +8593,8 @@ function printQuitForm(wid) {
   area.innerHTML = `
     <div style="max-width:740px;margin:0 auto;padding:24px 36px;font:15px/1.85 'Times New Roman',serif;color:#000;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
-        <div style="font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;padding-top:10px;white-space:nowrap;">
-          CTY TNHH COMEHOME.VN
+        <div style="font-weight:700;font-size:${isADT ? '13.5px' : '14.5px'};text-decoration:underline;text-underline-offset:4px;padding-top:10px;white-space:nowrap;">
+          ${coHeader}
         </div>
         <div style="text-align:center;font-size:14.5px;line-height:1.45;">
           <div style="font-weight:700;white-space:nowrap;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
@@ -8603,7 +8606,7 @@ function printQuitForm(wid) {
       <h1 style="text-align:center;font-size:26px;font-weight:700;letter-spacing:0.5px;margin:34px 0 28px;">ĐƠN XIN NGHỈ VIỆC</h1>
 
       <div style="margin:0 0 18px 46px;font-size:15px;line-height:1.75;">
-        <div><b><i><u>Kính gửi :</u></i> &nbsp;- Ban Giám Đốc Công Ty TNHH COMEHOME.VN;</b></div>
+        <div><b><i><u>Kính gửi :</u></i> &nbsp;- ${coKinhGui}</b></div>
         <div style="padding-left:78px;"><b>- Phòng Hành Chính Nhân Sự.</b></div>
       </div>
 
